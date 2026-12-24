@@ -40,7 +40,11 @@ def test_pages_render(settings, transport):
         assert tc.get("/p/123456789").status_code == 404
         good = tc.get(f"/p/{UID}/export/good.json")
         assert good.json()["format"] == "GOOD"
-        assert len(tc.get(f"/api/profiles/{UID}/characters").json()) == 3
+        api = tc.get(f"/api/profiles/{UID}/characters").json()
+        assert len(api) == 3 and all("shield_strength" in b["stats"] and "base_atk" in b["stats"] for b in api)
+        exported = tc.get(f"/p/{UID}/export/builds.json")
+        assert exported.json() == api and "attachment" in exported.headers["content-disposition"]
+        assert "All stats" in char.text and "Shield Strength" in char.text and "Pyro RES" in char.text
 
 
 def test_turkish_interface(settings, transport):
@@ -49,6 +53,7 @@ def test_turkish_interface(settings, transport):
         tc.cookies.set("lang", "tr")
         page = tc.get(f"/p/{UID}/c/10000046")
         assert "Yetenekler" in page.text and "Kritik Oranı" in page.text
+        assert "İstatistikler" in page.text and "Tüm istatistikler" in page.text and "Kalkan Gücü" in page.text
         for target in ("//evil.example", "/\\evil.example", "https://evil.example"):
             r = tc.get("/lang/en", params={"next": target}, follow_redirects=False)
             assert r.headers["location"] == "/"
@@ -128,6 +133,7 @@ def test_mcp_tools_in_process(settings, transport):
                 build = json.loads((await c.call_tool("get_build", {"character": "hu tao"})).content[0].text)
                 assert build["character"] == "Hu Tao" and build["weapon"]["name"] == "Staff of Homa"
                 assert build["stats"]["cr"] > 50
+                assert {"base_hp", "hp_percent", "em", "shield_strength", "pyro_res", "hydro_dmg"} <= set(build["stats"])
                 res = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "main team"})
                 assert json.loads(res.content[0].text) == {"changed": True}
                 missing = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "nope"})

@@ -138,7 +138,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         snap = snaps[0] if snapshot_id is None else next((s for s in snaps if s["id"] == snapshot_id), None)
         if not snap:
             raise ArchiveError(f"snapshot_not_found: {snapshot_id}")
-        build = presenter.build_dict(snap["data"], snap["id"], snap["fetched_at"])
+        build = presenter.build_dict(snap["data"], snap["id"], snap["fetched_at"], snap["raw"])
         build["tags"] = [t["name"] for t in next(
             (c["tags"] for c in archive.list_characters(profile["id"]) if c["char_key"] == key), [])]
         build["note"] = archive.get_note(profile["id"], key) or None

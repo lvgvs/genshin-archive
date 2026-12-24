@@ -256,3 +256,26 @@ def test_safe_icon_rejects_markup():
     assert safe_icon("UI_AvatarIcon_Hutao") == "UI_AvatarIcon_Hutao"
     assert safe_icon("UI_x');alert(1);//") is None
     assert safe_icon(None) is None
+
+
+def test_full_stats_from_raw(upstream):
+    from genshin_archive.stats import PROPS, full_stats
+
+    raw = upstream.avatar("10000046")
+    stats = full_stats(raw)
+    assert set(stats) == {key for _, key, _ in PROPS}
+    assert "80" not in raw["fightPropMap"] and stats["cd_reduction"] == 0
+    assert {"base_hp", "hp", "atk_percent", "pyro_dmg", "pyro_res", "shield_strength", "cd_reduction"} <= set(stats)
+    assert stats["cr"] == round(raw["fightPropMap"]["20"] * 100, 1)
+    assert stats["hp"] == round(raw["fightPropMap"]["2000"], 1)
+
+
+def test_good_export_keeps_every_substat(settings, transport, upstream):
+    archive, presenter, profile = refreshed(settings, transport)
+    good, skipped = export_good(archive.meta, archive.list_characters(profile["id"]))
+    source = sum(len(a["subs"]) for c in archive.list_characters(profile["id"]) for a in c["data"]["artifacts"])
+    exported = sum(len(a["substats"]) for a in good["artifacts"])
+    assert source == exported and skipped == []
+    pieces = sum(len(c["data"]["artifacts"]) for c in archive.list_characters(profile["id"]))
+    assert len(good["artifacts"]) == pieces
+    assert all(a["mainStatKey"] for a in good["artifacts"])

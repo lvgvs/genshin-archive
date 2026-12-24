@@ -18,15 +18,15 @@ Bir UID girdiğinde uygulama, o oyuncunun oyundaki vitrininde duran karakterleri
 
 Her yenilemede karakterin silahı, artifact'ları, statları, yetenekleri ve constellation'ı değiştiyse tarihli bir snapshot kaydedilir. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece vitrine sırayla başka karakterler koyup zamanla bütün kadronu arşivleyebilirsin. Karakter sayfası her snapshot'ı ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah ve hangi artifact'ın değişip hangisinin geliştirildiği.
 
-Build'ler splash art, silah ve artifact ikonları, oyundaki stat paneli, set bonusları ve her artifact'ın kritik değeriyle görünür. Görseller bir kez indirilip diskte tutulur.
+Build'ler splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifact'ın kritik değeriyle görünür. Altındaki "Tüm istatistikler" bölümü Enka'nın bildirdiği her istatistiği listeler: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, ayrıca iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler. Görseller bir kez indirilip diskte tutulur.
 
 Etiketleri sen tanımlarsın: "ana takım", "build'lenecek" gibi, her biri kendi rengiyle. Bir karaktere istediğin kadar etiket verebilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. Her karakterin bir de serbest not alanı var.
 
 MCP sunucusu sayesinde bir yapay zeka asistanı build'leri, geçmişi ve etiketleri okuyabilir, yenilemeyi başlatabilir, var olan etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
 
-Build'leri GOOD formatında dışa aktarıp [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a yükleyebilirsin.
+Build'leri GOOD formatında dışa aktarıp [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a yükleyebilir ya da her karakterin tüm istatistikleriyle JSON olarak indirebilirsin.
 
-Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve stat isimleri de seçtiğin dilde gelir.
+Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve istatistik isimleri de seçtiğin dilde gelir.
 
 | Karakter sayfası | Türkçe arayüz |
 |---|---|
@@ -113,7 +113,7 @@ Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngili
 |---|---|---|
 | `list_profiles` | okuma | Kayıtlı UID'ler: takma ad, Macera Seviyesi, karakter sayısı ve son yenileme. |
 | `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, snapshot tarihi ve şu an vitrinde olup olmadığı. İsteğe bağlı etiket süzgeci. |
-| `get_build` | okuma | Bir karakterin tamamı: yetenekler (taban ve constellation bonusu), silah, panel statları, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. İsteğe bağlı `snapshot_id`. |
+| `get_build` | okuma | Bir karakterin tamamı: yetenekler (taban ve constellation bonusu), silah, Enka'nın bildirdiği bütün istatistikler, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. İsteğe bağlı `snapshot_id`. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarındaki değişiklikler. |
 | `list_tags` | okuma | Etiketler: açıklama, renk ve üyeler. |
 | `export_good` | okuma | En son build'ler GOOD JSON olarak, atlananların listesiyle. |
@@ -139,7 +139,7 @@ Uygulama yalnızca şu adreslere istek gönderir:
 
 - Yalnızca vitrindeki karakterler okunabilir, aynı anda 12 tane. Enka ve oyun böyle çalışıyor.
 - Enka'nın meta verisinden yeni bir karakterde yetenek sırası ve constellation yetenek bonusu Enka güncellenene kadar bilinmez. Karakter sayfası bunu belirtir.
-- Statlar Enka'nın bildirdiği oyun içi panel değerleri. Uygulama bunları yeniden hesaplamaz.
+- İstatistikler Enka'nın bildirdiği oyun içi değerler. Uygulama bunları yeniden hesaplamaz. Enka'nın göndermediği bir istatistik 0 olarak görünür.
 - `/data`'yı yerel diskte tut. Ağ paylaşımındaki SQLite kilitlenebilir.
 
 ## Geliştirme

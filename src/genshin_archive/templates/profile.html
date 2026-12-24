@@ -61,6 +61,7 @@
 
 <section class="profile-foot">
   <a class="button ghost" href="/p/{{ profile.uid }}/export/good.json">{{ t('profile.export') }}</a>
+  <a class="button ghost" href="/p/{{ profile.uid }}/export/builds.json">{{ t('profile.export_json') }}</a>
   <form method="post" action="/p/{{ profile.uid }}/delete" onsubmit='return confirm({{ t("profile.delete_confirm")|tojson }})'>
     <button type="submit" class="danger ghost">{{ t('profile.delete') }}</button>
   </form>

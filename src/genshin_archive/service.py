@@ -170,7 +170,7 @@ class Archive:
     # ---------------------------------------------------------- characters
 
     def list_characters(self, profile_id: int, tag_id: int | None = None) -> list[dict[str, Any]]:
-        sql = """SELECT c.*, s.fetched_at, s.data FROM characters c
+        sql = """SELECT c.*, s.fetched_at, s.data, s.raw FROM characters c
                  JOIN snapshots s ON s.id = c.latest_snapshot_id WHERE c.profile_id = ?"""
         args: list[Any] = [profile_id]
         if tag_id is not None:
@@ -191,6 +191,7 @@ class Archive:
         for r in rows:
             item = dict(r)
             item["data"] = json.loads(item["data"])
+            item["raw"] = json.loads(item["raw"])
             item["tags"] = tags.get(item["char_key"], [])
             result.append(item)
         return result
@@ -205,10 +206,11 @@ class Archive:
     def snapshots(self, profile_id: int, char_key: str) -> list[dict[str, Any]]:
         with self.db.connect() as conn:
             rows = conn.execute(
-                "SELECT id, fetched_at, data FROM snapshots WHERE profile_id = ? AND char_key = ? ORDER BY id DESC",
+                "SELECT id, fetched_at, data, raw FROM snapshots WHERE profile_id = ? AND char_key = ? ORDER BY id DESC",
                 (profile_id, char_key),
             ).fetchall()
-        return [{"id": r["id"], "fetched_at": r["fetched_at"], "data": json.loads(r["data"])} for r in rows]
+        return [{"id": r["id"], "fetched_at": r["fetched_at"], "data": json.loads(r["data"]), "raw": json.loads(r["raw"])}
+                for r in rows]
 
     def find_char_key(self, profile_id: int, query: str) -> str | None:
         """Match a character by key (avatar ID) or by English/Turkish name, case-insensitive."""

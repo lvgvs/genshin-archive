@@ -7,6 +7,7 @@ from collections import Counter
 from typing import Any
 
 from .meta import TRAVELER_IDS, MetaStore
+from .stats import GROUPS, PERCENT, base_rows, full_stats
 
 # Enka FIGHT_PROP -> (stat key, is percent)
 STATS: dict[str, tuple[str, bool]] = {
@@ -154,7 +155,18 @@ class Presenter:
             "cv": crit_value(data.get("artifacts", [])),
         }
 
-    def detail(self, data: dict[str, Any], lang: str) -> dict[str, Any]:
+    def all_stats(self, raw: dict[str, Any] | None, lang: str) -> dict[str, Any]:
+        stats = full_stats(raw)
+        groups = []
+        for name, keys in GROUPS:
+            rows = [{"key": k, "text": fmt_value(stats[k], k in PERCENT, lang)} for k in keys if k in stats]
+            if rows:
+                groups.append({"name": name, "rows": rows})
+        base = [{**r, "base_text": fmt_value(r["base"], False, lang), "bonus_text": fmt_value(r["bonus"], False, lang),
+                 "total_text": fmt_value(r["total"], False, lang)} for r in base_rows(stats)]
+        return {"base": base, "groups": groups}
+
+    def detail(self, data: dict[str, Any], lang: str, raw: dict[str, Any] | None = None) -> dict[str, Any]:
         info = self.meta.character(data["avatar_id"], data.get("depot"), data.get("costume_id"))
         name, resolved = self.char_name(data, lang)
         weapon = data.get("weapon")
@@ -214,12 +226,13 @@ class Presenter:
             "artifacts": arts,
             "sets": self.set_bonuses(data.get("artifacts", []), lang),
             "cv": crit_value(data.get("artifacts", [])),
+            "all_stats": self.all_stats(raw, lang),
         }
 
     # ----------------------------------------------------------- MCP / JSON
 
     def build_dict(self, data: dict[str, Any], snapshot_id: int | None = None,
-                   fetched_at: str | None = None) -> dict[str, Any]:
+                   fetched_at: str | None = None, raw: dict[str, Any] | None = None) -> dict[str, Any]:
         """Language-neutral build description with English names, for MCP clients."""
         info = self.meta.character(data["avatar_id"], data.get("depot"))
         name, resolved = self.char_name(data, "en")
@@ -268,8 +281,10 @@ class Presenter:
             "talent_note": "level = base + constellation bonus" if info.skill_order
             else "talent order and constellation bonus unknown for this character (metadata missing)",
             "weapon": weapon_out,
-            "stats": {k: v for k, v in panel.items() if v is not None},
-            "stats_note": "Panel values from the in-game profile (Enka). cr/cd/er/dmg/heal are percents.",
+            "stats": full_stats(raw) if raw else {k: v for k, v in panel.items() if v is not None and k != "dmg_key"},
+            "stats_note": "In-game stat values from Enka. hp/atk/def are totals; base_* is character plus weapon base, "
+                          "*_flat and *_percent are the bonuses on top. Keys ending in _percent, cr, cd, er, heal, "
+                          "*_dmg, *_res, shield_strength and cd_reduction are percents.",
             "artifacts": artifacts,
             "set_bonuses": [{"set": s["name"], "pieces": s["pieces"]} for s in self.set_bonuses(
                 data.get("artifacts", []), "en")],

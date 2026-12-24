@@ -82,6 +82,30 @@
   </div>
 </section>
 
+{% if view.all_stats.base or view.all_stats.groups %}
+    <details class="panel all-stats">
+      <summary><h2>{{ t('char.all_stats') }}</h2></summary>
+      {% if view.all_stats.base %}
+      <table class="stat-table">
+        <thead><tr><th></th><th>{{ t('stats.base') }}</th><th>{{ t('stats.bonus') }}</th><th>{{ t('stats.total') }}</th></tr></thead>
+        <tbody>
+        {% for r in view.all_stats.base %}<tr><th>{{ t('stat.' ~ r.key) }}</th><td>{{ r.base_text }}</td><td class="plus">+{{ r.bonus_text }}</td><td><strong>{{ r.total_text }}</strong></td></tr>{% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+      <div class="stat-groups">
+      {% for g in view.all_stats.groups %}
+      <div>
+      <h3>{{ t('stats.group.' ~ g.name) }}</h3>
+      <dl class="stats compact">
+        {% for r in g.rows %}<div><dt>{{ t('stat.' ~ r.key) }}</dt><dd>{{ r.text }}</dd></div>{% endfor %}
+      </dl>
+      </div>
+      {% endfor %}
+      </div>
+    </details>
+    {% endif %}
+
 <h2>{{ t('char.artifacts') }}</h2>
 <section class="artifacts">
   {% for a in view.artifacts %}

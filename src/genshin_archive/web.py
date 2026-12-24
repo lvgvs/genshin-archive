@@ -191,7 +191,7 @@ async def character_page(request: Request, uid: str, key: str, snapshot: int | N
     char_tags = {t["id"] for c in archive.list_characters(profile["id"]) if c["char_key"] == key for t in c["tags"]}
     return render(
         request, "character.html", profile=profile, char=char, key=key,
-        view=presenter.detail(current["data"], lang), snapshot=current, latest=current["id"] == snaps[0]["id"],
+        view=presenter.detail(current["data"], lang, current["raw"]), snapshot=current, latest=current["id"] == snaps[0]["id"],
         history=history, tags=archive.list_tags(profile["id"]), char_tags=char_tags,
         note=archive.get_note(profile["id"], key),
     )
@@ -321,11 +321,24 @@ async def image(request: Request, name: str) -> Response:
     return FileResponse(path, media_type="image/png", headers={"Cache-Control": "public, max-age=604800"})
 
 
-@router.get("/api/profiles/{uid}/characters")
-async def api_characters(request: Request, uid: str) -> JSONResponse:
-    """Small read-only JSON view, handy for scripts."""
-    profile = profile_or_404(request, uid)
+def builds_json(request: Request, profile: dict[str, Any]) -> list[dict[str, Any]]:
     presenter = presenter_of(request)
     items = archive_of(request).list_characters(profile["id"])
-    return JSONResponse([presenter.build_dict(i["data"], i["latest_snapshot_id"], i["fetched_at"]) for i in items])
+    return [presenter.build_dict(i["data"], i["latest_snapshot_id"], i["fetched_at"], i["raw"]) for i in items]
+
+
+@router.get("/api/profiles/{uid}/characters")
+async def api_characters(request: Request, uid: str) -> JSONResponse:
+    """Read-only JSON with the latest build and full stats of every archived character."""
+    return JSONResponse(builds_json(request, profile_or_404(request, uid)))
+
+
+@router.get("/p/{uid}/export/builds.json")
+async def builds_export(request: Request, uid: str) -> Response:
+    profile = profile_or_404(request, uid)
+    return Response(
+        json.dumps(builds_json(request, profile), ensure_ascii=False, indent=1),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="genshin-archive-{uid}-builds.json"'},
+    )
 

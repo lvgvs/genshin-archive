@@ -18,13 +18,13 @@ You enter a UID and the app reads the characters in that player's in-game showca
 
 Each refresh saves a dated snapshot of a character's weapon, artifacts, stats, talents and constellation when any of them changed. Characters you take off the showcase keep their last snapshot, so you can swap characters in and out and archive your whole roster over time. The character page lists every snapshot and what changed between them: level, talents, weapon, and which artifact was replaced or upgraded.
 
-Builds are shown with splash art, weapon and artifact icons, the in-game stat panel, set bonuses and the crit value of each artifact. Images are downloaded once and kept on disk.
+Builds are shown with splash art, weapon and artifact icons, the main stats, set bonuses and the crit value of each artifact. An "All stats" section below lists every stat Enka reports: HP, ATK and DEF split into base and bonus, plus healing, shield strength, cooldown reduction, all DMG bonuses and all resistances. Images are downloaded once and kept on disk.
 
 You define your own tags, such as "main team" or "to build", each with a colour. A character can have any number of them. The grid filters by tag or element and sorts by level, constellation, crit value or last update. Every character also has a free-text note.
 
 The MCP server lets an AI assistant read builds, history and tags, start a refresh, and add or remove existing tags. It can't create or delete tags, edit notes or change build data. Each tag change it makes shows up in a log on the tags page, with an undo button.
 
-Builds can be exported in the GOOD format and imported into [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/).
+Builds can be exported in the GOOD format and imported into [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/), or downloaded as JSON with the full stats of every character.
 
 The interface comes in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the chosen language.
 
@@ -113,7 +113,7 @@ When the archive holds a single profile, no tool needs a `uid`. Characters can b
 |---|---|---|
 | `list_profiles` | read | Stored UIDs with nickname, Adventure Rank, character count and last refresh. |
 | `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, snapshot date and whether it's in the showcase now. Optional tag filter. |
-| `get_build` | read | One character in full: talents (base and constellation bonus), weapon, panel stats, artifacts with substats, set bonuses, tags and note. Optional `snapshot_id`. |
+| `get_build` | read | One character in full: talents (base and constellation bonus), weapon, every stat Enka reports, artifacts with substats, set bonuses, tags and note. Optional `snapshot_id`. |
 | `get_build_history` | read | All snapshots of a character with the changes between them. |
 | `list_tags` | read | Tags with description, colour and members. |
 | `export_good` | read | The latest builds as GOOD JSON, plus anything that was skipped. |
@@ -139,7 +139,7 @@ If neither source has a name, the app stores the raw ID and marks it unresolved.
 
 - Only showcased characters can be read, 12 at a time. Enka and the game work this way.
 - For a character newer than Enka's metadata, talent order and constellation talent bonus stay unknown until Enka updates. The character page says so.
-- Stats are the in-game panel values reported by Enka. The app doesn't recalculate them.
+- Stats are the in-game values reported by Enka. The app doesn't recalculate them. A stat Enka leaves out is shown as 0.
 - Keep `/data` on a local disk. SQLite on a network share can lock up.
 
 ## Development
