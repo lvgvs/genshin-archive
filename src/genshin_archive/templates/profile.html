@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}{{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% block content %}
+<section class="profile-head">
+  <div>
+    <h1>{{ profile.nickname or profile.uid }}</h1>
+    <div class="muted">UID {{ profile.uid }}{% if profile.level %} · {{ t('profile.ar') }} {{ profile.level }} · {{ t('profile.wl') }} {{ profile.world_level }}{% endif %}</div>
+    {% if profile.signature %}<div class="signature">“{{ profile.signature }}”</div>{% endif %}
+  </div>
+  <div class="head-actions">
+    <form method="post" action="/p/{{ profile.uid }}/refresh">
+      <button type="submit" {% if cooldown %}disabled title="{{ t('profile.refresh_wait', s=cooldown) }}"{% endif %}>{{ t('profile.refresh') }}</button>
+    </form>
+    <div class="muted small">{{ t('profile.last_refresh') }}: {{ profile.last_fetch_at|localtime }}{% if cooldown %} · {{ t('profile.refresh_wait', s=cooldown) }}{% endif %}</div>
+  </div>
+</section>
+
+<section class="toolbar">
+  <div class="chips">
+    <a class="chip {% if not active_tag %}active{% endif %}" href="?sort={{ sort }}{% if active_element %}&element={{ active_element }}{% endif %}">{{ t('profile.filter_all') }}</a>
+    {% for tag in tags %}
+      <a class="chip {% if active_tag == tag.id %}active{% endif %}" style="--tag: {{ tag.color }}" href="?tag={{ tag.id }}&sort={{ sort }}{% if active_element %}&element={{ active_element }}{% endif %}">{{ tag.name }} <span class="count">{{ tag.char_count }}</span></a>
+    {% endfor %}
+    <a class="chip ghost" href="/p/{{ profile.uid }}/tags">{{ t('profile.manage_tags') }}</a>
+  </div>
+  <form method="get" class="filters">
+    {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+    <select name="element" onchange="this.form.submit()" aria-label="{{ t('profile.element') }}">
+      <option value="">{{ t('profile.all_elements') }}</option>
+      {% for el in elements if el %}<option value="{{ el }}" {% if el == active_element %}selected{% endif %}>{{ t('el.' ~ el) }}</option>{% endfor %}
+    </select>
+    <select name="sort" onchange="this.form.submit()" aria-label="{{ t('profile.sort') }}">
+      {% for s in sorts %}<option value="{{ s }}" {% if s == sort %}selected{% endif %}>{{ t('sort.' ~ s) }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit">OK</button></noscript>
+  </form>
+</section>
+
+{% if cards %}
+<section class="grid">
+  {% for c in cards %}
+  <a class="card el-{{ c.element or 'none' }} r{{ c.rarity or 0 }}" href="/p/{{ profile.uid }}/c/{{ c.key }}">
+    <div class="card-art">
+      {% if c.icon %}<img src="/img/{{ c.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endif %}
+      <span class="cons">C{{ c.constellation }}</span>
+      {% if c.weapon_icon %}<img class="weapon-mini r{{ c.weapon_rarity or 0 }}" src="/img/{{ c.weapon_icon }}.png" alt="" loading="lazy" onerror="this.style.display='none'"><span class="refine">R{{ c.refinement }}</span>{% endif %}
+      {% if c.in_showcase %}<span class="live" title="{{ t('profile.in_showcase') }}"></span>{% endif %}
+    </div>
+    <div class="card-body">
+      <div class="card-name">{{ c.name }}{% if not c.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}</div>
+      <div class="muted small">{{ t('char.level_short') }} {{ c.level }} · CV {{ c.cv }}</div>
+      <div class="muted tiny">{{ c.fetched_at|localdate }}</div>
+      {% if c.tags %}<div class="mini-tags">{% for tag in c.tags %}<span style="--tag: {{ tag.color }}">{{ tag.name }}</span>{% endfor %}</div>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</section>
+{% else %}
+<p class="empty">{{ t('profile.empty') }}</p>
+{% endif %}
+
+<section class="profile-foot">
+  <a class="button ghost" href="/p/{{ profile.uid }}/export/good.json">{{ t('profile.export') }}</a>
+  <form method="post" action="/p/{{ profile.uid }}/delete" onsubmit='return confirm({{ t("profile.delete_confirm")|tojson }})'>
+    <button type="submit" class="danger ghost">{{ t('profile.delete') }}</button>
+  </form>
+</section>
+{% endblock %}

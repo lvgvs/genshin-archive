@@ -1,0 +1,54 @@
+"""Runtime settings, read from environment variables."""
+
+from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+from . import __version__
+
+
+@dataclass(frozen=True)
+class Settings:
+    data_dir: Path
+    mcp_token: str | None = None
+    web_user: str = "admin"
+    web_password: str | None = None
+    user_agent: str = f"genshin-archive/{__version__}"
+    meta_max_age_hours: int = 24
+    enka_base: str = "https://enka.network"
+    enka_store: str = "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store"
+    yatta_base: str = "https://gi.yatta.moe"
+
+    @property
+    def db_path(self) -> Path:
+        return self.data_dir / "archive.db"
+
+    @property
+    def meta_dir(self) -> Path:
+        return self.data_dir / "meta"
+
+    @property
+    def image_dir(self) -> Path:
+        return self.data_dir / "images"
+
+
+def _blank_to_none(value: str | None) -> str | None:
+    if value is None:
+        return None
+    value = value.strip()
+    return value or None
+
+
+def load_settings() -> Settings:
+    default_dir = "/data" if Path("/data").is_dir() else "./data"
+    ua = _blank_to_none(os.environ.get("ENKA_USER_AGENT"))
+    return Settings(
+        data_dir=Path(os.environ.get("DATA_DIR", default_dir)).resolve(),
+        mcp_token=_blank_to_none(os.environ.get("MCP_TOKEN")),
+        web_user=_blank_to_none(os.environ.get("WEB_USER")) or "admin",
+        web_password=_blank_to_none(os.environ.get("WEB_PASSWORD")),
+        user_agent=ua or f"genshin-archive/{__version__}",
+        meta_max_age_hours=int(os.environ.get("META_MAX_AGE_HOURS", "24")),
+    )

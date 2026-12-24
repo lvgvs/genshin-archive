@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}{{ t('settings.title') }} · Genshin Archive{% endblock %}
+{% block content %}
+<h1>{{ t('settings.title') }}</h1>
+
+<section class="panel">
+  <h2>{{ t('settings.language') }}</h2>
+  <p>{% for code in langs %}<a class="chip {% if code == lang %}active{% endif %}" href="/lang/{{ code }}?next=/settings">{{ t('lang.' ~ code) }}</a> {% endfor %}</p>
+</section>
+
+<section class="panel">
+  <h2>{{ t('settings.mcp') }}</h2>
+  {% if mcp_enabled %}
+    <p>{{ t('settings.mcp_on') }}</p>
+    <p><code>{{ mcp_url }}</code></p>
+    <p class="muted small">{{ t('settings.mcp_how') }}</p>
+  {% else %}
+    <p>{{ t('settings.mcp_off') }}</p>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <h2>{{ t('settings.web_auth') }}</h2>
+  <p>{{ t('settings.web_auth_on') if web_auth else t('settings.web_auth_off') }}</p>
+</section>
+
+<section class="panel">
+  <h2>{{ t('settings.meta') }}</h2>
+  <p class="small">{{ t('settings.meta_updated') }}: {{ meta_time or '-' }}</p>
+  <p class="muted small">{{ t('settings.meta_counts', chars=meta.characters, avatars=meta.yatta_avatars, weapons=meta.yatta_weapons, sets=meta.yatta_sets) }}</p>
+  {% if meta.errors %}<ul class="errors">{% for e in meta.errors %}<li class="small">{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <form method="post" action="/settings/meta"><button type="submit" class="small-btn">{{ t('settings.meta_refresh') }}</button></form>
+</section>
+
+<section class="panel">
+  <h2>{{ t('settings.unresolved') }}</h2>
+  <p class="muted small">{{ t('settings.unresolved_hint') }}</p>
+  {% if unresolved %}
+    <ul>{% for u in unresolved %}<li class="small">{{ u.character }}: {{ u.item }} <span class="muted">(UID {{ u.uid }})</span></li>{% endfor %}</ul>
+  {% else %}
+    <p class="small">{{ t('settings.unresolved_none') }}</p>
+  {% endif %}
+</section>
+{% endblock %}

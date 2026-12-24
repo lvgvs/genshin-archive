@@ -1,0 +1,59 @@
+{
+ "response": 200,
+ "data": {
+  "items": {
+   "10000052": {
+    "id": 10000052,
+    "rank": 5,
+    "name": "Şogun Raiden",
+    "element": "Electric",
+    "weaponType": "WEAPON_POLE",
+    "region": "INAZUMA",
+    "specialProp": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "bodyType": "LADY",
+    "icon": "UI_AvatarIcon_Shougun",
+    "birthday": [
+     6,
+     26
+    ],
+    "release": 1630443600,
+    "route": "Raiden Shogun"
+   },
+   "10000022": {
+    "id": 10000022,
+    "rank": 5,
+    "name": "Venti",
+    "element": "Wind",
+    "weaponType": "WEAPON_BOW",
+    "region": "MONDSTADT",
+    "specialProp": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "bodyType": "BOY",
+    "icon": "UI_AvatarIcon_Venti",
+    "birthday": [
+     6,
+     16
+    ],
+    "release": 1601244000,
+    "route": "Venti",
+    "buff": true
+   },
+   "10000046": {
+    "id": 10000046,
+    "rank": 5,
+    "name": "Hu Tao",
+    "element": "Fire",
+    "weaponType": "WEAPON_POLE",
+    "region": "LIYUE",
+    "specialProp": "FIGHT_PROP_CRITICAL_HURT",
+    "bodyType": "GIRL",
+    "icon": "UI_AvatarIcon_Hutao",
+    "birthday": [
+     7,
+     15
+    ],
+    "release": 1614700800,
+    "route": "Hu Tao"
+   }
+  }
+ }
+}

@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}{{ view.name }} · Genshin Archive{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+
+{% if not latest %}
+<div class="flash info">{{ t('char.viewing_old', date=snapshot.fetched_at|localtime) }} <a href="/p/{{ profile.uid }}/c/{{ key }}">{{ t('char.back_latest') }}</a></div>
+{% endif %}
+
+<section class="char-hero el-{{ view.element or 'none' }}">
+  <div class="splash">
+    {% if view.splash %}<img src="/img/{{ view.splash }}.png" alt="{{ view.name }}" onerror="this.src='/img/{{ view.icon }}.png'; this.classList.add('fallback')">{% endif %}
+  </div>
+  <div class="char-info">
+    <h1>{{ view.name }}{% if not view.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}</h1>
+    <div class="badges">
+      {% if view.element %}<span class="badge el">{{ t('el.' ~ view.element) }}</span>{% endif %}
+      {% if view.rarity %}<span class="badge">{{ view.rarity }}★</span>{% endif %}
+      <span class="badge">{{ t('char.level_short') }} {{ view.level }}</span>
+      <span class="badge">C{{ view.constellation }}</span>
+      {% if view.friendship %}<span class="badge">♥ {{ view.friendship }}</span>{% endif %}
+    </div>
+
+    <h2>{{ t('char.talents') }}</h2>
+    <div class="talents">
+      {% for tl in view.talents %}
+      <div class="talent"><span class="muted small">{{ t('talent.' ~ tl.talent) }}</span><strong>{{ tl.level }}</strong>{% if tl.bonus %}<span class="bonus">+{{ tl.bonus }}</span>{% endif %}</div>
+      {% endfor %}
+    </div>
+    {% if not view.talents_exact %}<p class="muted tiny">{{ t('char.talents_inexact') }}</p>{% endif %}
+
+    <h2>{{ t('char.stats') }}</h2>
+    <dl class="stats">
+      {% for k in ['hp', 'atk', 'def', 'em', 'cr', 'cd', 'er'] %}
+        <div><dt>{{ t('stat.' ~ k) }}</dt><dd>{{ view.panel_text[k] or '-' }}</dd></div>
+      {% endfor %}
+      {% if view.panel.dmg_key %}<div><dt>{{ t('stat.' ~ view.panel.dmg_key) }}</dt><dd>{{ view.panel_text.dmg }}</dd></div>{% endif %}
+      {% if view.panel.heal %}<div><dt>{{ t('stat.heal') }}</dt><dd>{{ view.panel_text.heal }}</dd></div>{% endif %}
+    </dl>
+  </div>
+</section>
+
+<section class="two-col">
+  <div class="panel">
+    <h2>{{ t('char.weapon') }}</h2>
+    {% if view.weapon %}
+    <div class="weapon r{{ view.weapon.rarity or 0 }}">
+      <img src="/img/{{ view.weapon.icon }}.png" alt="" onerror="this.src='/img/{{ view.weapon.base_icon }}.png'">
+      <div>
+        <div class="item-name">{{ view.weapon.name }}{% if not view.weapon.resolved %} <span class="warn">?</span>{% endif %}</div>
+        <div class="muted small">{{ t('char.level_short') }} {{ view.weapon.level }} · R{{ view.weapon.refinement }} · {{ view.weapon.rarity }}★</div>
+        <div class="small">{{ t('stat.base_atk') }} {{ view.weapon.base_atk_text }}{% if view.weapon.sub_key %} · {{ t('stat.' ~ view.weapon.sub_key) }} {{ view.weapon.sub_text }}{% endif %}</div>
+      </div>
+    </div>
+    {% else %}<p class="muted">{{ t('char.no_weapon') }}</p>{% endif %}
+
+    <h2>{{ t('char.sets') }}</h2>
+    {% if view.sets %}
+      <ul class="sets">{% for s in view.sets %}<li><strong>{{ s.pieces }}×</strong> {{ s.name }}</li>{% endfor %}</ul>
+    {% else %}<p class="muted">-</p>{% endif %}
+    <p class="small"><strong>CV {{ view.cv }}</strong> <span class="muted tiny">{{ t('char.cv_hint') }}</span></p>
+  </div>
+
+  <div class="panel">
+    <h2>{{ t('char.tags') }}</h2>
+    {% if tags %}
+    <form method="post" action="/p/{{ profile.uid }}/c/{{ key }}/tags" class="tag-form">
+      {% for tag in tags %}
+        <label class="tag-check" style="--tag: {{ tag.color }}"><input type="checkbox" name="tag" value="{{ tag.id }}" {% if tag.id in char_tags %}checked{% endif %}> {{ tag.name }}</label>
+      {% endfor %}
+      <button type="submit" class="small-btn">{{ t('char.save_tags') }}</button>
+    </form>
+    {% else %}
+    <p class="muted">{{ t('char.no_tags') }} <a href="/p/{{ profile.uid }}/tags">{{ t('profile.manage_tags') }}</a></p>
+    {% endif %}
+
+    <h2>{{ t('char.note') }}</h2>
+    <form method="post" action="/p/{{ profile.uid }}/c/{{ key }}/note">
+      <textarea name="text" rows="4" maxlength="4000" placeholder="{{ t('char.note_placeholder') }}">{{ note }}</textarea>
+      <button type="submit" class="small-btn">{{ t('char.save_note') }}</button>
+    </form>
+  </div>
+</section>
+
+<h2>{{ t('char.artifacts') }}</h2>
+<section class="artifacts">
+  {% for a in view.artifacts %}
+  <div class="artifact r{{ a.rarity or 0 }}">
+    <div class="art-head">
+      <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      <div>
+        <div class="muted tiny">{{ t('slot.' ~ a.slot) }} · +{{ a.level }}</div>
+        <div class="item-name small">{{ a.set_name }}{% if not a.resolved %} <span class="warn">?</span>{% endif %}</div>
+      </div>
+    </div>
+    <div class="main-stat"><span>{{ t('stat.' ~ a.main_key) }}</span><strong>{{ a.main_text }}</strong></div>
+    <ul class="subs">
+      {% for s in a.subs_view %}<li class="{% if s.key in ['cr', 'cd'] %}crit{% endif %}"><span>{{ t('stat.' ~ s.key) }}</span><span>{{ s.text }}</span></li>{% endfor %}
+    </ul>
+    <div class="muted tiny">CV {{ a.cv }}</div>
+  </div>
+  {% else %}
+  <p class="muted">-</p>
+  {% endfor %}
+</section>
+
+<h2>{{ t('char.history') }}</h2>
+<ol class="history">
+  {% for h in history %}
+  <li class="{% if h.id == snapshot.id %}current{% endif %}">
+    <a href="/p/{{ profile.uid }}/c/{{ key }}?snapshot={{ h.id }}">{{ h.fetched_at|localtime }}</a>
+    {% if h.changes is none %}
+      <span class="muted">{{ t('char.first_snapshot') }}</span>
+    {% else %}
+      <ul>
+      {% for ch in h.changes %}
+        <li>
+          {% if ch.slot is defined %}{{ t('diff.' ~ ch.field, slot=t('slot.' ~ ch.slot)) }}{% else %}{{ t('diff.' ~ ch.field) }}{% endif %}{% if ch['from'] is defined %}: {{ ch['from'] }} → {{ ch['to'] }}{% endif %}
+        </li>
+      {% endfor %}
+      </ul>
+    {% endif %}
+  </li>
+  {% endfor %}
+</ol>
+<p class="muted tiny">{{ t('char.seen', first=char.first_seen|localdate, last=char.last_seen|localtime) }}</p>
+{% endblock %}

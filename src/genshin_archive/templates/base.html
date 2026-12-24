@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Genshin Archive{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css?v={{ version }}">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/"><img src="/static/favicon.svg" alt="" width="22" height="22"> Genshin Archive</a>
+  <nav>
+    <a href="/">{{ t('nav.profiles') }}</a>
+    <a href="/settings">{{ t('nav.settings') }}</a>
+    <span class="lang">
+      {% for code in langs %}
+        {% if code == lang %}<strong>{{ code|upper }}</strong>{% else %}<a href="/lang/{{ code }}?next={{ current_url|urlencode }}">{{ code|upper }}</a>{% endif %}
+      {% endfor %}
+    </span>
+  </nav>
+</header>
+<main>
+  {% if flash %}<div class="flash {{ flash.kind }}">{{ flash.text }}</div>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+<footer>
+  <span>Genshin Archive {{ version }}</span>
+  <span>{{ t('footer.sources') }} <a href="https://enka.network" rel="noopener">Enka.Network</a> · <a href="https://gi.yatta.moe" rel="noopener">Project Amber</a></span>
+  <span>{{ t('footer.disclaimer') }}</span>
+</footer>
+</body>
+</html>

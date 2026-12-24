@@ -1,0 +1,70 @@
+{
+ "10000046": {
+  "Element": "Fire",
+  "Consts": [
+   "UI_Talent_S_Hutao_03",
+   "UI_Talent_S_Hutao_01",
+   "UI_Talent_U_Hutao_01",
+   "UI_Talent_S_Hutao_02",
+   "UI_Talent_U_Hutao_02",
+   "UI_Talent_S_Hutao_04"
+  ],
+  "SkillOrder": [
+   10461,
+   10462,
+   10463
+  ],
+  "Skills": {
+   "10461": "Skill_A_03",
+   "10462": "Skill_S_Hutao_01",
+   "10463": "Skill_E_Hutao_01"
+  },
+  "ProudMap": {
+   "10461": 4631,
+   "10462": 4632,
+   "10463": 4639
+  },
+  "NameTextMapHash": 1940919994,
+  "SideIconName": "UI_AvatarIcon_Side_Hutao",
+  "QualityType": "QUALITY_ORANGE",
+  "WeaponType": "WEAPON_POLE",
+  "Costumes": {
+   "204601": {
+    "sideIconName": "UI_AvatarIcon_Side_HutaoCostumeWinter",
+    "icon": "UI_AvatarIcon_HutaoCostumeWinter",
+    "art": "UI_Costume_HutaoCostumeWinter",
+    "avatarId": 10000046
+   }
+  }
+ },
+ "10000022": {
+  "Element": "Wind",
+  "Consts": [
+   "UI_Talent_S_Venti_01",
+   "UI_Talent_S_Venti_02",
+   "UI_Talent_U_Venti_02",
+   "UI_Talent_S_Venti_03",
+   "UI_Talent_U_Venti_01",
+   "UI_Talent_S_Venti_04"
+  ],
+  "SkillOrder": [
+   10221,
+   10224,
+   10225
+  ],
+  "Skills": {
+   "10221": "Skill_A_02",
+   "10224": "Skill_S_Venti_01",
+   "10225": "Skill_E_Venti_01"
+  },
+  "ProudMap": {
+   "10221": 2231,
+   "10224": 2232,
+   "10225": 2239
+  },
+  "NameTextMapHash": 2466140362,
+  "SideIconName": "UI_AvatarIcon_Side_Venti",
+  "QualityType": "QUALITY_ORANGE",
+  "WeaponType": "WEAPON_BOW"
+ }
+}

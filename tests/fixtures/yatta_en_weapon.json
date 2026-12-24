@@ -1,0 +1,34 @@
+{
+ "response": 200,
+ "data": {
+  "items": {
+   "15508": {
+    "id": 15508,
+    "rank": 5,
+    "type": "WEAPON_BOW",
+    "name": "Aqua Simulacra",
+    "specialProp": "FIGHT_PROP_CRITICAL_HURT",
+    "icon": "UI_EquipIcon_Bow_Kirin",
+    "route": "Aqua Simulacra"
+   },
+   "13509": {
+    "id": 13509,
+    "rank": 5,
+    "type": "WEAPON_POLE",
+    "name": "Engulfing Lightning",
+    "specialProp": "FIGHT_PROP_CHARGE_EFFICIENCY",
+    "icon": "UI_EquipIcon_Pole_Narukami",
+    "route": "Engulfing Lightning"
+   },
+   "13501": {
+    "id": 13501,
+    "rank": 5,
+    "type": "WEAPON_POLE",
+    "name": "Staff of Homa",
+    "specialProp": "FIGHT_PROP_CRITICAL_HURT",
+    "icon": "UI_EquipIcon_Pole_Homa",
+    "route": "Staff of Homa"
+   }
+  }
+ }
+}

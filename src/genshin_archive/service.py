@@ -1,0 +1,368 @@
+"""Core operations shared by the web UI and the MCP server."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import re
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import httpx
+
+from .config import Settings
+from .db import Database, now_iso
+from .enka import EnkaError, build_hash, fetch_profile, parse_avatar, player_info, valid_uid
+from .meta import MetaStore
+
+COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+DEFAULT_COLORS = ["#e0b04a", "#5fb3d9", "#8fc97a", "#c78ae0", "#e07a6a", "#7a8fe0", "#d9a35f", "#6ad0b8"]
+MAX_TAG_NAME = 40
+MAX_TAG_DESC = 200
+MAX_NOTE = 4000
+
+
+class ArchiveError(Exception):
+    """User-facing error; ``code`` is a locale key suffix."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+def _parse_time(value: str | None) -> datetime | None:
+    return datetime.fromisoformat(value) if value else None
+
+
+class Archive:
+    def __init__(self, settings: Settings, db: Database, meta: MetaStore, client: httpx.AsyncClient):
+        self.settings = settings
+        self.db = db
+        self.meta = meta
+        self.client = client
+        self._locks: dict[str, asyncio.Lock] = {}
+
+    # ------------------------------------------------------------ profiles
+
+    def list_profiles(self) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """SELECT p.*, (SELECT COUNT(*) FROM characters c WHERE c.profile_id = p.id) AS char_count
+                   FROM profiles p ORDER BY p.created_at"""
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_profile(self, uid: str) -> dict[str, Any] | None:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT * FROM profiles WHERE uid = ?", (uid,)).fetchone()
+        return dict(row) if row else None
+
+    def require_profile(self, uid: str) -> dict[str, Any]:
+        profile = self.get_profile(uid)
+        if not profile:
+            raise ArchiveError("profile_not_found")
+        return profile
+
+    def add_profile(self, uid: str) -> dict[str, Any]:
+        uid = (uid or "").strip()
+        if not valid_uid(uid):
+            raise ArchiveError("invalid_uid")
+        existing = self.get_profile(uid)
+        if existing:
+            return existing
+        with self.db.connect() as conn:
+            conn.execute("INSERT INTO profiles (uid, created_at) VALUES (?, ?)", (uid, now_iso()))
+        return self.require_profile(uid)
+
+    def delete_profile(self, uid: str) -> None:
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM profiles WHERE uid = ?", (uid,))
+
+    def cooldown_seconds(self, profile: dict[str, Any]) -> int:
+        next_at = _parse_time(profile.get("next_fetch_at"))
+        if not next_at:
+            return 0
+        return max(0, int((next_at - datetime.now(UTC)).total_seconds()))
+
+    async def refresh(self, uid: str) -> dict[str, Any]:
+        """Fetch the showcase from Enka and store a snapshot for every changed character."""
+        profile = self.require_profile(uid)
+        lock = self._locks.setdefault(uid, asyncio.Lock())
+        async with lock:
+            profile = self.require_profile(uid)
+            wait = self.cooldown_seconds(profile)
+            if wait > 0:
+                return {"status": "cooldown", "retry_after": wait}
+            if self.meta.is_stale():
+                try:
+                    await self.meta.refresh(self.client)
+                except Exception:  # metadata problems must not block the build fetch
+                    pass
+            now = datetime.now(UTC).replace(microsecond=0)
+            try:
+                payload = await fetch_profile(self.client, self.settings.enka_base, uid, self.settings.user_agent)
+            except EnkaError as exc:
+                retry = 60 if exc.code in ("rate_limited", "maintenance", "enka_unavailable") else 0
+                with self.db.connect() as conn:
+                    conn.execute(
+                        "UPDATE profiles SET last_error = ?, next_fetch_at = ? WHERE id = ?",
+                        (exc.code, (now + timedelta(seconds=retry)).isoformat() if retry else None, profile["id"]),
+                    )
+                return {"status": "error", "error": exc.code}
+
+            info = player_info(payload)
+            ttl = max(int(payload.get("ttl") or 60), 30)
+            avatars = payload.get("avatarInfoList") or []
+            details_hidden = not avatars and bool(info["showcase_ids"])
+            added: list[str] = []
+            unchanged: list[str] = []
+            stamp = now.isoformat()
+            with self.db.connect() as conn:
+                conn.execute(
+                    """UPDATE profiles SET nickname = ?, level = ?, world_level = ?, signature = ?,
+                       last_fetch_at = ?, next_fetch_at = ?, last_error = ? WHERE id = ?""",
+                    (
+                        info["nickname"], info["level"], info["world_level"], info["signature"], stamp,
+                        (now + timedelta(seconds=ttl)).isoformat(),
+                        "details_hidden" if details_hidden else None,
+                        profile["id"],
+                    ),
+                )
+                conn.execute("UPDATE characters SET in_showcase = 0 WHERE profile_id = ?", (profile["id"],))
+                for avatar in avatars:
+                    data = parse_avatar(avatar)
+                    key = data["avatar_id"]
+                    digest = build_hash(data)
+                    row = conn.execute(
+                        """SELECT s.hash FROM characters c JOIN snapshots s ON s.id = c.latest_snapshot_id
+                           WHERE c.profile_id = ? AND c.char_key = ?""",
+                        (profile["id"], key),
+                    ).fetchone()
+                    if row and row["hash"] == digest:
+                        conn.execute(
+                            "UPDATE characters SET last_seen = ?, in_showcase = 1 WHERE profile_id = ? AND char_key = ?",
+                            (stamp, profile["id"], key),
+                        )
+                        unchanged.append(key)
+                        continue
+                    cur = conn.execute(
+                        "INSERT INTO snapshots (profile_id, char_key, fetched_at, hash, data, raw) VALUES (?,?,?,?,?,?)",
+                        (profile["id"], key, stamp, digest, json.dumps(data), json.dumps(avatar)),
+                    )
+                    conn.execute(
+                        """INSERT INTO characters (profile_id, char_key, first_seen, last_seen, in_showcase,
+                                                   latest_snapshot_id)
+                           VALUES (?, ?, ?, ?, 1, ?)
+                           ON CONFLICT (profile_id, char_key) DO UPDATE SET
+                             last_seen = excluded.last_seen, in_showcase = 1,
+                             latest_snapshot_id = excluded.latest_snapshot_id""",
+                        (profile["id"], key, stamp, stamp, cur.lastrowid),
+                    )
+                    added.append(key)
+            return {
+                "status": "ok",
+                "new_snapshots": added,
+                "unchanged": unchanged,
+                "details_hidden": details_hidden,
+                "next_refresh_in": ttl,
+            }
+
+    # ---------------------------------------------------------- characters
+
+    def list_characters(self, profile_id: int, tag_id: int | None = None) -> list[dict[str, Any]]:
+        sql = """SELECT c.*, s.fetched_at, s.data FROM characters c
+                 JOIN snapshots s ON s.id = c.latest_snapshot_id WHERE c.profile_id = ?"""
+        args: list[Any] = [profile_id]
+        if tag_id is not None:
+            sql += " AND EXISTS (SELECT 1 FROM character_tags t WHERE t.profile_id = c.profile_id" \
+                   " AND t.char_key = c.char_key AND t.tag_id = ?)"
+            args.append(tag_id)
+        with self.db.connect() as conn:
+            rows = conn.execute(sql, args).fetchall()
+            tag_rows = conn.execute(
+                """SELECT ct.char_key, t.id, t.name, t.color FROM character_tags ct
+                   JOIN tags t ON t.id = ct.tag_id WHERE ct.profile_id = ? ORDER BY t.position, t.name""",
+                (profile_id,),
+            ).fetchall()
+        tags: dict[str, list[dict[str, Any]]] = {}
+        for t in tag_rows:
+            tags.setdefault(t["char_key"], []).append({"id": t["id"], "name": t["name"], "color": t["color"]})
+        result = []
+        for r in rows:
+            item = dict(r)
+            item["data"] = json.loads(item["data"])
+            item["tags"] = tags.get(item["char_key"], [])
+            result.append(item)
+        return result
+
+    def get_character(self, profile_id: int, char_key: str) -> dict[str, Any] | None:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM characters WHERE profile_id = ? AND char_key = ?", (profile_id, char_key)
+            ).fetchone()
+        return dict(row) if row else None
+
+    def snapshots(self, profile_id: int, char_key: str) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT id, fetched_at, data FROM snapshots WHERE profile_id = ? AND char_key = ? ORDER BY id DESC",
+                (profile_id, char_key),
+            ).fetchall()
+        return [{"id": r["id"], "fetched_at": r["fetched_at"], "data": json.loads(r["data"])} for r in rows]
+
+    def find_char_key(self, profile_id: int, query: str) -> str | None:
+        """Match a character by key (avatar ID) or by English/Turkish name, case-insensitive."""
+        query = (query or "").strip()
+        if not query:
+            return None
+        chars = self.list_characters(profile_id)
+        for c in chars:
+            if c["char_key"] == query:
+                return c["char_key"]
+        q = query.casefold()
+        for c in chars:
+            d = c["data"]
+            for lang in ("en", "tr"):
+                name = self.meta.char_name(d["avatar_id"], d.get("depot"), lang).text
+                if name and name.casefold() == q:
+                    return c["char_key"]
+        return None
+
+    # ---------------------------------------------------------------- tags
+
+    def list_tags(self, profile_id: int) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """SELECT t.*, (SELECT COUNT(*) FROM character_tags ct WHERE ct.tag_id = t.id) AS char_count
+                   FROM tags t WHERE t.profile_id = ? ORDER BY t.position, t.name""",
+                (profile_id,),
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def get_tag(self, profile_id: int, tag_id: int) -> dict[str, Any] | None:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT * FROM tags WHERE profile_id = ? AND id = ?", (profile_id, tag_id)).fetchone()
+        return dict(row) if row else None
+
+    def find_tag(self, profile_id: int, name: str) -> dict[str, Any] | None:
+        wanted = " ".join((name or "").split()).casefold()
+        return next((t for t in self.list_tags(profile_id) if t["name"].casefold() == wanted), None)
+
+    def _clean_tag(self, name: str, color: str, description: str) -> tuple[str, str, str]:
+        name = " ".join((name or "").split())
+        if not name or len(name) > MAX_TAG_NAME:
+            raise ArchiveError("tag_name_invalid")
+        if not COLOR_RE.match(color or ""):
+            raise ArchiveError("tag_color_invalid")
+        return name, color.lower(), (description or "").strip()[:MAX_TAG_DESC]
+
+    def create_tag(self, profile_id: int, name: str, color: str | None = None, description: str = "") -> int:
+        with self.db.connect() as conn:
+            count, top = conn.execute(
+                "SELECT COUNT(*), COALESCE(MAX(position), -1) FROM tags WHERE profile_id = ?", (profile_id,)
+            ).fetchone()
+        name, color, description = self._clean_tag(name, color or DEFAULT_COLORS[count % len(DEFAULT_COLORS)],
+                                                   description)
+        if self.find_tag(profile_id, name):
+            raise ArchiveError("tag_exists")
+        with self.db.connect() as conn:
+            cur = conn.execute(
+                "INSERT INTO tags (profile_id, name, color, description, position) VALUES (?,?,?,?,?)",
+                (profile_id, name, color, description, top + 1),
+            )
+            return int(cur.lastrowid)
+
+    def update_tag(self, profile_id: int, tag_id: int, name: str, color: str, description: str) -> None:
+        name, color, description = self._clean_tag(name, color, description)
+        other = self.find_tag(profile_id, name)
+        if other and other["id"] != tag_id:
+            raise ArchiveError("tag_exists")
+        with self.db.connect() as conn:
+            conn.execute(
+                "UPDATE tags SET name = ?, color = ?, description = ? WHERE profile_id = ? AND id = ?",
+                (name, color, description, profile_id, tag_id),
+            )
+
+    def delete_tag(self, profile_id: int, tag_id: int) -> None:
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM tags WHERE profile_id = ? AND id = ?", (profile_id, tag_id))
+
+    def move_tag(self, profile_id: int, tag_id: int, direction: int) -> None:
+        tags = self.list_tags(profile_id)
+        ids = [t["id"] for t in tags]
+        if tag_id not in ids:
+            return
+        i = ids.index(tag_id)
+        j = i + (1 if direction > 0 else -1)
+        if 0 <= j < len(ids):
+            ids[i], ids[j] = ids[j], ids[i]
+        with self.db.connect() as conn:
+            for pos, tid in enumerate(ids):
+                conn.execute("UPDATE tags SET position = ? WHERE id = ?", (pos, tid))
+
+    def set_tag(self, profile_id: int, char_key: str, tag_id: int, on: bool, source: str) -> bool:
+        """Add or remove one tag. Returns True when something changed; every change is audited."""
+        tag = self.get_tag(profile_id, tag_id)
+        if not tag:
+            raise ArchiveError("tag_not_found")
+        if not self.get_character(profile_id, char_key):
+            raise ArchiveError("character_not_found")
+        with self.db.connect() as conn:
+            if on:
+                cur = conn.execute(
+                    "INSERT OR IGNORE INTO character_tags (profile_id, char_key, tag_id) VALUES (?,?,?)",
+                    (profile_id, char_key, tag_id),
+                )
+            else:
+                cur = conn.execute(
+                    "DELETE FROM character_tags WHERE profile_id = ? AND char_key = ? AND tag_id = ?",
+                    (profile_id, char_key, tag_id),
+                )
+            if cur.rowcount:
+                conn.execute(
+                    """INSERT INTO tag_audit (at, source, action, profile_id, char_key, tag_id, tag_name)
+                       VALUES (?,?,?,?,?,?,?)""",
+                    (now_iso(), source, "add" if on else "remove", profile_id, char_key, tag_id, tag["name"]),
+                )
+            return bool(cur.rowcount)
+
+    def audit(self, profile_id: int, limit: int = 50) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM tag_audit WHERE profile_id = ? ORDER BY id DESC LIMIT ?", (profile_id, limit)
+            ).fetchall()
+        return [dict(r) for r in rows]
+
+    def undo(self, profile_id: int, audit_id: int) -> None:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT * FROM tag_audit WHERE profile_id = ? AND id = ?", (profile_id, audit_id)
+            ).fetchone()
+        if not row or row["undone_at"]:
+            return
+        if row["tag_id"] is not None and self.get_tag(profile_id, row["tag_id"]):
+            self.set_tag(profile_id, row["char_key"], row["tag_id"], row["action"] == "remove", "undo")
+        with self.db.connect() as conn:
+            conn.execute("UPDATE tag_audit SET undone_at = ? WHERE id = ?", (now_iso(), audit_id))
+
+    # --------------------------------------------------------------- notes
+
+    def get_note(self, profile_id: int, char_key: str) -> str:
+        with self.db.connect() as conn:
+            row = conn.execute(
+                "SELECT text FROM notes WHERE profile_id = ? AND char_key = ?", (profile_id, char_key)
+            ).fetchone()
+        return row["text"] if row else ""
+
+    def set_note(self, profile_id: int, char_key: str, text: str) -> None:
+        text = (text or "").strip()[:MAX_NOTE]
+        with self.db.connect() as conn:
+            if text:
+                conn.execute(
+                    """INSERT INTO notes (profile_id, char_key, text, updated_at) VALUES (?,?,?,?)
+                       ON CONFLICT (profile_id, char_key) DO UPDATE SET text = excluded.text,
+                       updated_at = excluded.updated_at""",
+                    (profile_id, char_key, text, now_iso()),
+                )
+            else:
+                conn.execute("DELETE FROM notes WHERE profile_id = ? AND char_key = ?", (profile_id, char_key))

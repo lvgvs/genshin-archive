@@ -1,0 +1,159 @@
+from __future__ import annotations
+
+import asyncio
+import base64
+import json
+from dataclasses import replace
+
+from fastapi.testclient import TestClient
+from mcp import Client
+
+from genshin_archive.app import create_app
+from genshin_archive.mcp_server import create_mcp
+
+from .conftest import UID
+
+
+def client_for(settings, transport) -> TestClient:
+    return TestClient(create_app(settings, transport), base_url="http://archive.local")
+
+
+def add_profile(tc: TestClient) -> None:
+    r = tc.post("/profiles", data={"uid": UID}, follow_redirects=False)
+    assert r.status_code == 303
+    assert "ok=refreshed" in r.headers["location"]
+
+
+def test_pages_render(settings, transport):
+    with client_for(settings, transport) as tc:
+        assert tc.get("/healthz").json()["status"] == "ok"
+        assert "Genshin Archive" in tc.get("/").text
+        add_profile(tc)
+        page = tc.get(f"/p/{UID}")
+        assert page.status_code == 200 and "Hu Tao" in page.text and "Raiden Shogun" in page.text
+        char = tc.get(f"/p/{UID}/c/10000046")
+        assert char.status_code == 200 and "Staff of Homa" in char.text and "Crimson Witch of Flames" in char.text
+        assert tc.get(f"/p/{UID}/c/10000046?snapshot=1").status_code == 200
+        assert tc.get(f"/p/{UID}/tags").status_code == 200
+        assert tc.get("/settings").status_code == 200
+        assert tc.get(f"/p/{UID}/c/nope").status_code == 404
+        assert tc.get("/p/123456789").status_code == 404
+        good = tc.get(f"/p/{UID}/export/good.json")
+        assert good.json()["format"] == "GOOD"
+        assert len(tc.get(f"/api/profiles/{UID}/characters").json()) == 3
+
+
+def test_turkish_interface(settings, transport):
+    with client_for(settings, transport) as tc:
+        add_profile(tc)
+        tc.cookies.set("lang", "tr")
+        page = tc.get(f"/p/{UID}/c/10000046")
+        assert "Yetenekler" in page.text and "Kritik Oranı" in page.text
+        for target in ("//evil.example", "/\\evil.example", "https://evil.example"):
+            r = tc.get("/lang/en", params={"next": target}, follow_redirects=False)
+            assert r.headers["location"] == "/"
+        assert tc.get("/lang/en", params={"next": "/settings"}, follow_redirects=False).headers["location"] == "/settings"
+
+
+def test_accept_language(settings, transport):
+    with client_for(settings, transport) as tc:
+        assert "Profiller" in tc.get("/", headers={"accept-language": "tr-TR,tr;q=0.9"}).text
+
+
+def test_tag_flow_in_ui(settings, transport):
+    with client_for(settings, transport) as tc:
+        add_profile(tc)
+        tc.post(f"/p/{UID}/tags", data={"name": "Abyss", "color": "#112233", "description": ""})
+        tags_page = tc.get(f"/p/{UID}/tags").text
+        assert "Abyss" in tags_page
+        tc.post(f"/p/{UID}/c/10000046/tags", data={"tag": "1"})
+        assert "Abyss" in tc.get(f"/p/{UID}?tag=1").text
+        tc.post(f"/p/{UID}/c/10000046/note", data={"text": "farm more crit"})
+        assert "farm more crit" in tc.get(f"/p/{UID}/c/10000046").text
+        bad = tc.post(f"/p/{UID}/tags", data={"name": "x", "color": "red"}, follow_redirects=False)
+        assert "err=tag_color_invalid" in bad.headers["location"]
+
+
+def test_cross_site_post_blocked(settings, transport):
+    with client_for(settings, transport) as tc:
+        r = tc.post("/profiles", data={"uid": UID}, headers={"origin": "http://evil.example"})
+        assert r.status_code == 403
+        ok = tc.post("/profiles", data={"uid": UID}, headers={"origin": "http://archive.local"}, follow_redirects=False)
+        assert ok.status_code == 303
+
+
+def test_web_password(settings, transport):
+    locked = replace(settings, web_password="secret")
+    with client_for(locked, transport) as tc:
+        assert tc.get("/").status_code == 401
+        assert tc.get("/healthz").status_code == 200
+        auth = "Basic " + base64.b64encode(b"admin:secret").decode()
+        assert tc.get("/", headers={"authorization": auth}).status_code == 200
+        wrong = "Basic " + base64.b64encode(b"admin:nope").decode()
+        assert tc.get("/", headers={"authorization": wrong}).status_code == 401
+
+
+def test_images_cached_and_validated(settings, transport, upstream):
+    with client_for(settings, transport) as tc:
+        assert tc.get("/img/UI_AvatarIcon_Hutao.png").status_code == 200
+        calls = len(upstream.calls)
+        assert tc.get("/img/UI_AvatarIcon_Hutao.png").status_code == 200
+        assert len(upstream.calls) == calls  # served from disk
+        assert tc.get("/img/UI_RelicIcon_15006_4.png").status_code == 200  # yatta reliquary fallback
+        assert tc.get("/img/UI_Missing.png").status_code == 404
+        assert tc.get("/img/..%2Fsecret.png").status_code == 404
+
+
+def test_mcp_auth(settings, transport):
+    with client_for(settings, transport) as tc:
+        assert tc.post("/mcp", json={}).status_code == 401
+        assert tc.post("/mcp", json={}, headers={"authorization": "Bearer wrong"}).status_code == 401
+    with client_for(replace(settings, mcp_token=None), transport) as tc:
+        assert tc.post("/mcp", json={}).status_code == 503
+
+
+def test_mcp_tools_in_process(settings, transport):
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        add_profile(tc)
+        archive = app.state.archive
+        archive.create_tag(archive.get_profile(UID)["id"], "Main team")
+        mcp = create_mcp(archive, app.state.presenter)
+
+        async def scenario():
+            async with Client(mcp) as c:
+                names = {t.name for t in (await c.list_tools()).tools}
+                assert names == {"list_profiles", "list_characters", "get_build", "get_build_history", "list_tags",
+                                 "refresh_profile", "tag_character", "untag_character", "export_good"}
+                build = json.loads((await c.call_tool("get_build", {"character": "hu tao"})).content[0].text)
+                assert build["character"] == "Hu Tao" and build["weapon"]["name"] == "Staff of Homa"
+                assert build["stats"]["cr"] > 50
+                res = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "main team"})
+                assert json.loads(res.content[0].text) == {"changed": True}
+                missing = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "nope"})
+                assert missing.is_error and "tag_not_found" in missing.content[0].text
+                tags = json.loads((await c.call_tool("list_tags", {})).content[0].text)
+                assert tags["tags"][0]["characters"] == ["Hu Tao"]
+                hist = json.loads((await c.call_tool("get_build_history", {"character": "10000046"})).content[0].text)
+                assert hist["snapshots"][0]["changes"] == "first snapshot"
+
+        asyncio.run(scenario())
+        audit = archive.audit(archive.get_profile(UID)["id"])
+        assert audit[0]["source"] == "mcp"
+
+
+def test_mcp_over_http(settings, transport):
+    """Full Streamable HTTP round trip through the bearer-token dispatcher."""
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        add_profile(tc)
+        init = tc.post(
+            "/mcp",
+            headers={"authorization": "Bearer test-token", "accept": "application/json, text/event-stream"},
+            json={"jsonrpc": "2.0", "id": 1, "method": "initialize",
+                  "params": {"protocolVersion": "2025-06-18", "capabilities": {},
+                             "clientInfo": {"name": "t", "version": "1"}}},
+        )
+        assert init.status_code == 200, init.text
+        assert "genshin-archive" in init.text
+

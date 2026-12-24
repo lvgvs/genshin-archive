@@ -1,0 +1,233 @@
+"""Game metadata: names, elements and icon names.
+
+Sources, in lookup order:
+1. EnkaNetwork/API-docs store (characters.json, loc.json)
+2. Project Amber / gi.yatta.moe (avatar, weapon, reliquary lists), which usually has new content first
+
+Nothing is guessed. When neither source knows an ID, lookups return None and the caller
+marks the item as unresolved. Files are cached on disk and refreshed when older than
+``meta_max_age_hours``.
+"""
+
+from __future__ import annotations
+
+import json
+import logging
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from .config import Settings
+
+log = logging.getLogger(__name__)
+
+LANGS = ("en", "tr")
+YATTA_KINDS = ("avatar", "weapon", "reliquary")
+RARITY = {"QUALITY_ORANGE": 5, "QUALITY_ORANGE_SP": 5, "QUALITY_PURPLE": 4}
+TRAVELER_IDS = {"10000005", "10000007"}
+
+
+@dataclass(frozen=True)
+class CharInfo:
+    meta_key: str | None
+    element: str | None
+    rarity: int | None
+    weapon_type: str | None
+    side_icon: str | None
+    icon: str | None
+    splash: str | None
+    skill_order: list[int]
+    proud_map: dict[str, int]
+    name_hash: str | None
+
+
+@dataclass(frozen=True)
+class Name:
+    text: str | None
+    source: str | None  # "enka", "yatta" or None when unresolved
+
+    @property
+    def resolved(self) -> bool:
+        return self.text is not None
+
+
+def _icons_from_side(side: str | None) -> tuple[str | None, str | None]:
+    if not side or "_Side_" not in side:
+        return None, None
+    suffix = side.split("_Side_", 1)[1]
+    return f"UI_AvatarIcon_{suffix}", f"UI_Gacha_AvatarImg_{suffix}"
+
+
+class MetaStore:
+    def __init__(self, settings: Settings):
+        self.settings = settings
+        self.dir: Path = settings.meta_dir
+        self.dir.mkdir(parents=True, exist_ok=True)
+        self.characters: dict[str, Any] = {}
+        self.loc: dict[str, dict[str, str]] = {}
+        self.yatta: dict[tuple[str, str], dict[str, Any]] = {}
+        self.state: dict[str, Any] = {}
+        self.load()
+
+    # ---------------------------------------------------------------- files
+
+    def _read(self, name: str) -> Any:
+        path = self.dir / name
+        if not path.exists():
+            return None
+        try:
+            return json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            log.warning("could not read %s", path)
+            return None
+
+    def _write(self, name: str, data: Any) -> None:
+        path = self.dir / name
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        tmp.replace(path)
+
+    def load(self) -> None:
+        self.characters = self._read("characters.json") or {}
+        self.loc = self._read("loc.json") or {}
+        for lang in LANGS:
+            for kind in YATTA_KINDS:
+                self.yatta[(lang, kind)] = self._read(f"yatta_{lang}_{kind}.json") or {}
+        self.state = self._read("state.json") or {}
+
+    def is_stale(self) -> bool:
+        fetched = self.state.get("fetched_at")
+        if not fetched or not self.characters:
+            return True
+        return time.time() - fetched > self.settings.meta_max_age_hours * 3600
+
+    def status(self) -> dict[str, Any]:
+        return {
+            "fetched_at": self.state.get("fetched_at"),
+            "errors": self.state.get("errors", []),
+            "characters": len(self.characters),
+            "loc_languages": sorted(self.loc),
+            "yatta_avatars": len(self.yatta.get(("en", "avatar"), {})),
+            "yatta_weapons": len(self.yatta.get(("en", "weapon"), {})),
+            "yatta_sets": len(self.yatta.get(("en", "reliquary"), {})),
+        }
+
+    async def refresh(self, client: httpx.AsyncClient, force: bool = False) -> dict[str, Any]:
+        """Download all metadata files. A failed source keeps its previous file."""
+        if not force and not self.is_stale():
+            return self.status()
+        errors: list[str] = []
+        headers = {"User-Agent": self.settings.user_agent}
+
+        async def get_json(url: str) -> Any:
+            response = await client.get(url, headers=headers, timeout=60)
+            response.raise_for_status()
+            return response.json()
+
+        store = self.settings.enka_store
+        try:
+            self._write("characters.json", await get_json(f"{store}/characters.json"))
+        except (httpx.HTTPError, ValueError) as exc:
+            errors.append(f"enka characters.json: {exc}")
+        try:
+            loc = await get_json(f"{store}/loc.json")
+            self._write("loc.json", {lang: loc.get(lang, {}) for lang in LANGS})
+        except (httpx.HTTPError, ValueError) as exc:
+            errors.append(f"enka loc.json: {exc}")
+        for lang in LANGS:
+            for kind in YATTA_KINDS:
+                url = f"{self.settings.yatta_base}/api/v2/{lang}/{kind}"
+                try:
+                    items = (await get_json(url)).get("data", {}).get("items", {})
+                    self._write(f"yatta_{lang}_{kind}.json", items)
+                except (httpx.HTTPError, ValueError, AttributeError) as exc:
+                    errors.append(f"yatta {lang}/{kind}: {exc}")
+        self._write("state.json", {"fetched_at": time.time(), "errors": errors})
+        self.load()
+        return self.status()
+
+    # -------------------------------------------------------------- lookups
+
+    def _loc(self, lang: str, text_hash: Any) -> str | None:
+        if text_hash in (None, ""):
+            return None
+        return self.loc.get(lang, {}).get(str(text_hash)) or None
+
+    def _yatta(self, lang: str, kind: str, item_id: Any) -> dict[str, Any] | None:
+        return self.yatta.get((lang, kind), {}).get(str(item_id))
+
+    def character(self, avatar_id: str, depot: int | None = None, costume_id: int | None = None) -> CharInfo:
+        meta_key = None
+        if depot is not None and f"{avatar_id}-{depot}" in self.characters:
+            meta_key = f"{avatar_id}-{depot}"
+        elif avatar_id in self.characters:
+            meta_key = avatar_id
+        if meta_key:
+            c = self.characters[meta_key]
+            side = c.get("SideIconName")
+            icon, splash = _icons_from_side(side)
+            costume = (c.get("Costumes") or {}).get(str(costume_id)) if costume_id else None
+            if costume:
+                side = costume.get("sideIconName") or side
+                icon = costume.get("icon") or icon
+                splash = costume.get("art") or splash
+            return CharInfo(
+                meta_key=meta_key,
+                element=c.get("Element"),
+                rarity=RARITY.get(c.get("QualityType", "")),
+                weapon_type=c.get("WeaponType"),
+                side_icon=side,
+                icon=icon,
+                splash=splash,
+                skill_order=[int(x) for x in c.get("SkillOrder", [])],
+                proud_map={str(k): int(v) for k, v in (c.get("ProudMap") or {}).items()},
+                name_hash=str(c["NameTextMapHash"]) if c.get("NameTextMapHash") else None,
+            )
+        y = self._yatta("en", "avatar", avatar_id)
+        if y:
+            icon = y.get("icon")
+            suffix = icon.split("UI_AvatarIcon_", 1)[1] if icon and icon.startswith("UI_AvatarIcon_") else None
+            return CharInfo(
+                meta_key=None,
+                element=y.get("element"),
+                rarity=y.get("rank"),
+                weapon_type=y.get("weaponType"),
+                side_icon=f"UI_AvatarIcon_Side_{suffix}" if suffix else None,
+                icon=icon,
+                splash=f"UI_Gacha_AvatarImg_{suffix}" if suffix else None,
+                skill_order=[],
+                proud_map={},
+                name_hash=None,
+            )
+        return CharInfo(None, None, None, None, None, None, None, [], {}, None)
+
+    def char_name(self, avatar_id: str, depot: int | None, lang: str) -> Name:
+        info = self.character(avatar_id, depot)
+        text = self._loc(lang, info.name_hash)
+        if text:
+            return Name(text, "enka")
+        y = self._yatta(lang, "avatar", avatar_id)
+        if y and y.get("name"):
+            return Name(y["name"], "yatta")
+        return Name(None, None)
+
+    def weapon_name(self, item_id: Any, name_hash: Any, lang: str) -> Name:
+        text = self._loc(lang, name_hash)
+        if text:
+            return Name(text, "enka")
+        y = self._yatta(lang, "weapon", item_id)
+        if y and y.get("name"):
+            return Name(y["name"], "yatta")
+        return Name(None, None)
+
+    def set_name(self, set_id: Any, set_hash: Any, lang: str) -> Name:
+        text = self._loc(lang, set_hash)
+        if text:
+            return Name(text, "enka")
+        y = self._yatta(lang, "reliquary", set_id)
+        if y and y.get("name"):
+            return Name(y["name"], "yatta")
+        return Name(None, None)

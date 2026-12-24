@@ -1,0 +1,82 @@
+{
+ "response": 200,
+ "data": {
+  "items": {
+   "15006": {
+    "id": 15006,
+    "name": "Kızıl Alev Cadısı",
+    "levelList": [
+     4,
+     5
+    ],
+    "affixList": {
+     "2150060": "+%15 Ateş Hasarı Bonusu.",
+     "2150061": "Yüksek Voltaj, Yanma ve Filizlenme Hasarını %40 artırır. Buharlaşma ve Erime Hasarını %15 artırır. Element Becerisi kullanıldığında 10 saniyeliğine 2 Parçalı Set Bonusu başlangıç değerinden %50 artar. 3 kademeye kadar birikir."
+    },
+    "icon": "UI_RelicIcon_15006_4",
+    "route": "Crimson Witch of Flames",
+    "sortOrder": 46
+   },
+   "15001": {
+    "id": 15001,
+    "name": "Gladyatörün Son Yemini",
+    "levelList": [
+     4,
+     5
+    ],
+    "affixList": {
+     "2150010": "+%18 Saldırı.",
+     "2150011": "Bu yadigar setini kuşanan karakter bir Kılıç, Çift Elli Kılıç veya Mızrak kullandığında Normal Saldırı Hasarı %35 artar."
+    },
+    "icon": "UI_RelicIcon_15001_4",
+    "route": "Gladiator's Finale",
+    "sortOrder": 42
+   },
+   "15022": {
+    "id": 15022,
+    "name": "Okyanus Renkli İstiridye",
+    "levelList": [
+     4,
+     5
+    ],
+    "affixList": {
+     "2150220": "+%15 İyileştirme Bonusu.",
+     "2150221": "Bu yadigar setini kuşanan karakter gruptaki bir karakteri iyileştirdiğinde, 3 saniyeliğine bir Deniz Köpüğü görünür, iyileştirmeyle elde edilen Can miktarını toplar (fazlalık iyileştirme miktarı dahil). Bu sürenin sonunda Deniz Köpüğü patlayarak çevredeki düşmanlara toplam iyileştirmenin %90'ı kadar Hasar verir. (Bu Hasar, Elektrik Yükleme ve Süper İletim gibi Tepkimelere benzer şekilde hesaplanır ama Element Ustalığı, Karakter Seviyesi veya Tepkime Hasarı Bonuslarından etkilenmez). Her 3,5 saniyede bir sadece bir tane Deniz Köpüğü oluşturulabilir. Her Deniz Köpüğü 30.000 Cana kadar toplayabilir (fazlalık iyileştirme miktarı dahil). Aynı anda sadece bir tane etkin Deniz Köpüğü olabilir. Yadigar setini kullanan karakter savaş alanında olmasa bile bu etki tetiklenebilir."
+    },
+    "icon": "UI_RelicIcon_15022_4",
+    "route": "Ocean-Hued Clam",
+    "sortOrder": 75
+   },
+   "15002": {
+    "id": 15002,
+    "name": "Yeşil Gölge",
+    "levelList": [
+     4,
+     5
+    ],
+    "affixList": {
+     "2150020": "+%15 Rüzgar Hasarı Bonusu.",
+     "2150021": "Girdap Tepkimesi Hasarını %60, Yıldız Girdabı Tepkimesi Hasarını ise %20 artırır. 10sn boyunca Girdaptaki elemente karşı düşmanın Element Direncini %40 azaltır. Düşman üzerinde bir Yıldız Girdabı tetiklediğinde ayrıca düşmanın Buz Direnci %40 azalır. Direnç azaltma, aynı element türleri için birikmez."
+    },
+    "icon": "UI_RelicIcon_15002_4",
+    "route": "Viridescent Venerer",
+    "sortOrder": 43
+   },
+   "15020": {
+    "id": 15020,
+    "name": "Parçalanan Kader Amblemi",
+    "levelList": [
+     4,
+     5
+    ],
+    "affixList": {
+     "2150200": "+%20 Enerji Yüklemesi.",
+     "2150201": "Element Patlaması Hasarı, Enerji Yüklemesinin %25'i kadar artar. Bu yöntemle maksimum %75 Hasar bonusu elde edilebilir."
+    },
+    "icon": "UI_RelicIcon_15020_4",
+    "route": "Emblem of Severed Fate",
+    "sortOrder": 71
+   }
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <h1>{{ t('index.title') }}</h1>
+  <p class="muted">{{ t('index.intro') }}</p>
+  <form method="post" action="/profiles" class="inline-form">
+    <label for="uid" class="sr-only">UID</label>
+    <input id="uid" name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" placeholder="{{ t('index.uid_placeholder') }}" required>
+    <button type="submit">{{ t('index.add_button') }}</button>
+  </form>
+  <details class="howto">
+    <summary>{{ t('index.howto_title') }}</summary>
+    <ol>
+      <li>{{ t('index.howto_1') }}</li>
+      <li>{{ t('index.howto_2') }}</li>
+      <li>{{ t('index.howto_3') }}</li>
+    </ol>
+  </details>
+</section>
+
+{% if profiles %}
+<section class="profile-list">
+  {% for p in profiles %}
+  <a class="profile-card" href="/p/{{ p.uid }}">
+    <div class="profile-name">{{ p.nickname or p.uid }}</div>
+    <div class="muted small">UID {{ p.uid }}{% if p.level %} · {{ t('profile.ar') }} {{ p.level }}{% endif %}</div>
+    <div class="small">{{ t('index.chars_count', n=p.char_count) }}</div>
+    <div class="muted small">{{ t('profile.last_refresh') }}: {{ p.last_fetch_at|localtime }}</div>
+  </a>
+  {% endfor %}
+</section>
+{% else %}
+<p class="empty">{{ t('index.empty') }}</p>
+{% endif %}
+{% endblock %}

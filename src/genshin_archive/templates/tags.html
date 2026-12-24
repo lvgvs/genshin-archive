@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}{{ t('tags.title') }} · Genshin Archive{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+<h1>{{ t('tags.title') }}</h1>
+<p class="muted">{{ t('tags.intro') }}</p>
+
+<section class="panel">
+  <h2>{{ t('tags.create') }}</h2>
+  <form method="post" action="/p/{{ profile.uid }}/tags" class="tag-edit">
+    <input name="name" maxlength="40" placeholder="{{ t('tags.name') }}" required>
+    <input name="color" type="color" value="#e0b04a" aria-label="{{ t('tags.color') }}">
+    <input name="description" maxlength="200" placeholder="{{ t('tags.description') }}">
+    <button type="submit">{{ t('tags.create_button') }}</button>
+  </form>
+</section>
+
+{% if tags %}
+<section class="tag-list">
+  {% for tag in tags %}
+  <div class="tag-row" style="--tag: {{ tag.color }}">
+    <form method="post" action="/p/{{ profile.uid }}/tags/{{ tag.id }}" class="tag-edit">
+      <input name="name" value="{{ tag.name }}" maxlength="40" required aria-label="{{ t('tags.name') }}">
+      <input name="color" type="color" value="{{ tag.color }}" aria-label="{{ t('tags.color') }}">
+      <input name="description" value="{{ tag.description }}" maxlength="200" placeholder="{{ t('tags.description') }}">
+      <span class="muted small">{{ t('tags.count', n=tag.char_count) }}</span>
+      <button type="submit" class="small-btn">{{ t('tags.save') }}</button>
+    </form>
+    <div class="row-actions">
+      <form method="post" action="/p/{{ profile.uid }}/tags/{{ tag.id }}/move"><input type="hidden" name="direction" value="up"><button class="icon-btn" title="{{ t('tags.up') }}" {% if loop.first %}disabled{% endif %}>↑</button></form>
+      <form method="post" action="/p/{{ profile.uid }}/tags/{{ tag.id }}/move"><input type="hidden" name="direction" value="down"><button class="icon-btn" title="{{ t('tags.down') }}" {% if loop.last %}disabled{% endif %}>↓</button></form>
+      <form method="post" action="/p/{{ profile.uid }}/tags/{{ tag.id }}/delete" onsubmit='return confirm({{ t("tags.delete_confirm")|tojson }})'><button class="icon-btn danger" title="{{ t('tags.delete') }}">✕</button></form>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p class="empty">{{ t('tags.empty') }}</p>
+{% endif %}
+
+<h2>{{ t('tags.audit') }}</h2>
+{% if audit %}
+<table class="audit">
+  <thead><tr><th>{{ t('tags.when') }}</th><th>{{ t('tags.who') }}</th><th>{{ t('tags.what') }}</th><th></th></tr></thead>
+  <tbody>
+  {% for a in audit %}
+  <tr class="{% if a.undone_at %}undone{% endif %}">
+    <td>{{ a.at|localtime }}</td>
+    <td><span class="source {{ a.source }}">{{ t('tags.source.' ~ a.source) }}</span></td>
+    <td>{{ t('tags.action.' ~ a.action, tag=a.tag_name, character=names.get(a.char_key, '#' ~ a.char_key)) }}</td>
+    <td>
+      {% if a.undone_at %}<span class="muted small">{{ t('tags.undone') }}</span>
+      {% elif a.source != 'undo' %}<form method="post" action="/p/{{ profile.uid }}/audit/{{ a.id }}/undo"><button class="small-btn ghost">{{ t('tags.undo') }}</button></form>{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">{{ t('tags.audit_empty') }}</p>
+{% endif %}
+{% endblock %}
