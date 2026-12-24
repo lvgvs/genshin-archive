@@ -97,9 +97,11 @@ The showcase holds 12 characters. To archive the rest without rotating them thro
 > [!WARNING]
 > HoYoLAB has no public API. The import calls the addresses the HoYoLAB website itself uses, through the [genshin.py](https://github.com/thesadru/genshin.py) library, and stops working when HoYoLAB changes them. HoYoLAB's [terms of service](https://www.hoyolab.com/agreement) (section 6 c) say its services may not be "downloaded, scraped [...] without COGNOSPHERE express prior written permission". Using the import is your decision and your risk.
 
-1. Open Settings → Import from HoYoLAB. The page explains how to copy your HoYoLAB cookie from the browser.
-2. Paste the cookie and press "Test connection". The page lists the Genshin accounts on that login.
-3. Press "Import" next to the account. A character whose build is already in the archive gets no new snapshot.
+You don't need to add a UID first.
+
+1. On the home page, press "Import all characters from HoYoLAB" (also under Settings). The page explains how to copy your HoYoLAB cookie from the browser.
+2. Paste the cookie and press "Test connection". The page lists the Genshin accounts on that login. If you play on several servers, each server's account is listed separately.
+3. Tick the accounts you want and press "Import selected". Each account becomes its own profile, created if it doesn't exist yet. A character whose build is already in the archive gets no new snapshot. Right after the import, the app reads each profile's showcase from Enka once.
 
 The cookie is used for that one request and isn't saved anywhere. Anyone who has it can use your HoYoLAB account until you log out, so only paste it into the app.
 

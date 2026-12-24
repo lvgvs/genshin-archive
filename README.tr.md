@@ -97,9 +97,11 @@ Vitrine 12 karakter sığar. Geri kalanları vitrinde sırayla dolaştırmadan a
 > [!WARNING]
 > HoYoLAB'in herkese açık bir API'si yok. İçe aktarma, HoYoLAB sitesinin kendi kullandığı adresleri [genshin.py](https://github.com/thesadru/genshin.py) kütüphanesiyle çağırır ve HoYoLAB bunları değiştirdiğinde çalışmayı bırakır. HoYoLAB'in [kullanım koşulları](https://www.hoyolab.com/agreement) (madde 6 c), hizmetlerinin COGNOSPHERE'in önceden verilmiş yazılı izni olmadan indirilemeyeceğini ve kazınamayacağını ("downloaded, scraped") söylüyor. İçe aktarmayı kullanmak senin kararın, risk de sende.
 
-1. Ayarlar → HoYoLAB'den içe aktar sayfasını aç. Sayfa HoYoLAB çerezini tarayıcıdan nasıl kopyalayacağını anlatıyor.
-2. Çerezi yapıştır ve "Bağlantıyı dene"ye bas. Sayfa o girişteki Genshin hesaplarını listeler.
-3. Hesabın yanındaki "İçe aktar"a bas. Build'i zaten arşivde olan karaktere yeni snapshot açılmaz.
+Önce UID eklemen gerekmez.
+
+1. Ana sayfada "Bütün karakterleri HoYoLAB'den al"a bas (Ayarlar'da da var). Sayfa HoYoLAB çerezini tarayıcıdan nasıl kopyalayacağını anlatıyor.
+2. Çerezi yapıştır ve "Bağlantıyı dene"ye bas. Sayfa o girişteki Genshin hesaplarını listeler. Birden fazla sunucuda oynuyorsan her sunucunun hesabı ayrı görünür.
+3. İstediğin hesapları işaretle ve "Seçilenleri içe aktar"a bas. Her hesap kendi profili olur; profil yoksa açılır. Build'i zaten arşivde olan karaktere yeni snapshot açılmaz. İçe aktarmanın hemen ardından uygulama her profilin vitrinini Enka'dan bir kez okur.
 
 Çerez yalnızca o istekte kullanılır, hiçbir yere kaydedilmez. Çerezi ele geçiren biri HoYoLAB'den çıkış yapana kadar hesabını kullanabilir, bu yüzden onu yalnızca uygulamaya yapıştır.
 

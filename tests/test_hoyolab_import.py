@@ -125,11 +125,13 @@ def test_import_route(settings, transport, monkeypatch):
         assert "Import" in tc.post("/hoyolab", data={"cookie": cookie}).text
         r = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": UID})
         assert r.headers["cache-control"] == "no-store" and "New entry for 7 characters" in r.text
-        assert "v2_bogus" not in r.text
+        # The cookie stays only in the hidden form field so other accounts can be imported without pasting again.
+        assert r.text.count("v2_bogus") == r.text.count("v2_bogus</textarea>") and "In the archive: " in r.text
         assert "Unknown account" not in r.text
         bad = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": "700000002"})
         assert "New entry" not in bad.text
-        assert len(app.state.archive.list_characters(app.state.archive.get_profile(UID)["id"])) == 7
+        # The import created the profile, then Enka added the showcased Venti (Hu Tao and Raiden were the same).
+        assert len(app.state.archive.list_characters(app.state.archive.get_profile(UID)["id"])) == 8
 
 
 def test_artifacts_page(settings, transport, monkeypatch):
@@ -146,10 +148,13 @@ def test_artifacts_page(settings, transport, monkeypatch):
         tc.post("/hoyolab/import", data={"cookie": "ltuid_v2=1234567; ltoken_v2=v2_bogus", "uid": UID})
         page = tc.get(f"/p/{UID}/artifacts")
         assert page.status_code == 200 and "Pieces in the bag" in page.text
-        total = sum(len(e["relics"]) for e in ENTRIES)
+        archive = app.state.archive
+        total = sum(len(c["data"]["artifacts"]) for c in archive.list_characters(archive.get_profile(UID)["id"])
+                    if c.get("traveler_active") is not False)
         assert f"{total} pieces" in page.text and f"/p/{UID}/c/10000046" in page.text
         flowers = tc.get(f"/p/{UID}/artifacts?slot=flower&sort=set").text
-        assert f"{sum(1 for e in ENTRIES for r in e['relics'] if r['pos'] == 1)} pieces" in flowers
+        chars = [c for c in archive.list_characters(archive.get_profile(UID)["id"]) if c.get("traveler_active") is not False]
+        assert f"{sum(1 for c in chars for a in c['data']['artifacts'] if a['slot'] == 'flower')} pieces" in flowers
         assert "0 pieces" in tc.get(f"/p/{UID}/artifacts?set=999999").text
         assert f"/p/{UID}/artifacts" in tc.get(f"/p/{UID}").text
         tc.cookies.set("lang", "tr")
@@ -209,3 +214,33 @@ def test_set_icon_names(settings, transport):
     names = MetaStore(settings).set_icon_names()
     assert names and all(n.startswith("UI_RelicIcon_") for n in names) and len(names) % 5 == 0
     asyncio.run(client.aclose())
+
+
+def test_import_two_accounts_without_profiles(settings, transport, monkeypatch):
+    """Two servers on one login: no UID added first, both chosen, each gets its own profile."""
+    other = "700000002"
+
+    async def accounts(cookies):
+        return [{"uid": UID, "nickname": "Lumine", "level": 58, "server": "Europe"},
+                {"uid": other, "nickname": "Aether", "level": 30, "server": "Asia"}]
+
+    async def characters(cookies, uid):
+        return {"list": ENTRIES if uid == UID else ENTRIES[:2]}
+
+    monkeypatch.setattr(hoyolab, "accounts", accounts)
+    monkeypatch.setattr(hoyolab, "characters", characters)
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        cookie = "ltuid_v2=1234567; ltoken_v2=v2_bogus"
+        assert "HoYoLAB" in tc.get("/").text and 'href="/hoyolab"' in tc.get("/").text
+        page = tc.post("/hoyolab", data={"cookie": cookie}).text
+        assert page.count('name="uid"') >= 2 and page.count("New profile") == 2
+        r = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": [UID, other]})
+        assert "Lumine" in r.text and "Aether" in r.text and "New profile" not in r.text
+        archive = app.state.archive
+        assert {p["uid"] for p in archive.list_profiles()} == {UID, other}
+        assert archive.get_profile(other)["nickname"] == "Aether"
+        assert len(archive.list_characters(archive.get_profile(other)["id"])) == 2
+        # A UID that isn't on this login is refused and nothing is written for it.
+        bad = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": "700000009"})
+        assert archive.get_profile("700000009") is None and "flash error" in bad.text

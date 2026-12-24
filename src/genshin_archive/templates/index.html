@@ -8,6 +8,11 @@
     <input id="uid" name="uid" inputmode="numeric" pattern="[0-9]{9,10}" maxlength="10" placeholder="{{ t('index.uid_placeholder') }}" required>
     <button type="submit">{{ t('index.add_button') }}</button>
   </form>
+  <div class="alt-start">
+    <span class="muted small">{{ t('index.or') }}</span>
+    <a class="button ghost" href="/hoyolab">{{ t('index.hoyolab_button') }}</a>
+    <span class="muted small">{{ t('index.hoyolab_hint') }}</span>
+  </div>
   <details class="howto">
     <summary>{{ t('index.howto_title') }}</summary>
     <ol>

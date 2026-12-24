@@ -352,3 +352,11 @@ a.button.danger { background: var(--danger); color: #fff; border-color: var(--da
 .hoyolab-accounts form { margin: 0; }
 textarea[name=cookie] { width: 100%; font-family: ui-monospace, monospace; font-size: .8rem; }
 .panel form + .flash { margin-top: .8rem; }
+
+.alt-start { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0 0 1rem; }
+.step { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 50%; background: var(--gold, #e0b04a); color: #1c2236; font-size: .9rem; margin-right: .3rem; }
+.account-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .8rem; margin: .8rem 0; }
+.account-card { display: flex; gap: .7rem; align-items: flex-start; background: var(--bg2); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; cursor: pointer; }
+.account-card > span { display: grid; gap: .2rem; }
+.account-card:has(input:checked) { border-color: var(--gold, #e0b04a); }
+.hoyolab-done p { margin: .4rem 0; }

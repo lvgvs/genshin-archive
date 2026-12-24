@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 from datetime import datetime
 from importlib import resources
 from typing import Any
@@ -25,6 +26,7 @@ from .tokens import TokenError
 from .weapons import InventoryError, WeaponInventory, holders_from
 
 templates = Jinja2Templates(directory=str(resources.files("genshin_archive").joinpath("templates")))
+log = logging.getLogger(__name__)
 router = APIRouter()
 
 SORTS = ("name", "element", "level", "constellation", "cv", "recent")
@@ -727,12 +729,17 @@ async def builds_export(request: Request, uid: str) -> Response:
 
 # ------------------------------------------------------------------ HoYoLAB (optional, experimental)
 
-async def _hoyolab_accounts(cookies: dict[str, str]) -> list[dict[str, Any]]:
+async def _hoyolab_accounts(request: Request, cookies: dict[str, str]) -> list[dict[str, Any]]:
+    """Genshin accounts on the login (one per server), each with its character count and whether the
+    archive already has a profile for that UID."""
     from . import hoyolab
 
+    archive = archive_of(request)
     found = await hoyolab.accounts(cookies)
     for account in found:
         account["characters"] = len((await hoyolab.characters(cookies, account["uid"])).get("list") or [])
+        profile = archive.get_profile(account["uid"])
+        account["archived"] = len(archive.list_characters(profile["id"])) if profile else None
     return found
 
 
@@ -749,7 +756,7 @@ async def hoyolab_check(request: Request) -> Response:
     form = await request.form()
     text = str(form.get("cookie", ""))
     try:
-        found = await _hoyolab_accounts(parse_cookie(text))
+        found = await _hoyolab_accounts(request, parse_cookie(text))
         return no_store(render(request, "hoyolab.html", cookie=text, accounts=found, error=None))
     except HoyolabError as exc:
         return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc,
@@ -758,25 +765,37 @@ async def hoyolab_check(request: Request) -> Response:
 
 @router.post("/hoyolab/import", response_class=HTMLResponse)
 async def hoyolab_import(request: Request) -> Response:
-    """Read every character of one account from HoYoLAB and store them as snapshots."""
+    """Read every character of the chosen accounts from HoYoLAB and store them as snapshots. A UID without a
+    profile gets one. Afterwards each profile is read from Enka once, so showcased characters get exact values."""
     from . import hoyolab
     from .hoyolab import HoyolabError, parse_cookie
 
     form = await request.form()
-    text, uid = str(form.get("cookie", "")), str(form.get("uid", ""))
+    text = str(form.get("cookie", ""))
+    uids = [str(u) for u in form.getlist("uid") if str(u).isdigit()]
+    archive = archive_of(request)
+    results = []
     try:
-        if not uid.isdigit():
+        if not uids:
             raise HoyolabError("no_account")
         cookies = parse_cookie(text)
-        account = await hoyolab.nickname(cookies, uid)
-        if account is None:
-            raise HoyolabError("no_account")
-        body = await hoyolab.characters(cookies, uid)
+        known = {a["uid"]: a for a in await hoyolab.accounts(cookies)}
+        for uid in uids:
+            if uid not in known:
+                raise HoyolabError("no_account")
+        for uid in uids:
+            body = await hoyolab.characters(cookies, uid)
+            result = await archive.import_hoyolab(uid, body.get("list") or [], known[uid])
+            try:
+                await archive.refresh(uid)
+            except Exception:  # Enka is a bonus here; the import is already stored
+                log.warning("Enka refresh after HoYoLAB import failed", exc_info=True)
+            results.append({**result, "account": known[uid]})
+        accounts = await _hoyolab_accounts(request, cookies)
     except HoyolabError as exc:
-        return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc,
+        return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc, imported=results,
                                error_text=translate(lang_of(request), f"err.hoyolab_{exc.code}")))
-    result = await archive_of(request).import_hoyolab(uid, body.get("list") or [], account)
-    return no_store(render(request, "hoyolab.html", cookie="", accounts=None, error=None, imported=result, uid=uid))
+    return no_store(render(request, "hoyolab.html", cookie=text, accounts=accounts, error=None, imported=results))
 
 
 @router.post("/hoyolab/diagnostic")

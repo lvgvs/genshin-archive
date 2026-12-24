@@ -1,12 +1,27 @@
 {% extends "base.html" %}
 {% block title %}{{ t('hoyolab.title') }} · Genshin Archive{% endblock %}
 {% block content %}
-<p class="back"><a href="/settings">← {{ t('settings.title') }}</a></p>
-<h1>{{ t('hoyolab.title') }}</h1>
+<p class="crumbs"><a href="/">← {{ t('nav.profiles') }}</a></p>
+<div class="page-head"><h1>{{ t('hoyolab.title') }} <span class="badge">{{ t('hoyolab.experimental') }}</span></h1></div>
+<p>{{ t('hoyolab.lead') }}</p>
 <div class="flash info small">{{ t('hoyolab.warning') }}</div>
 
+{% if imported %}
+<section class="panel hoyolab-done">
+  <h2>{{ t('hoyolab.done') }}</h2>
+  {% for r in imported %}
+  <p><strong>{{ r.account.nickname }}</strong> <span class="muted">· UID {{ r.account.uid }}</span><br>
+    {{ t('hoyolab.done_counts', new=r.new_snapshots|length, same=r.unchanged|length) }}
+    {% if r.skipped %}<span class="muted small">{{ t('hoyolab.done_skipped', n=r.skipped|length) }}</span>{% endif %}
+    <a href="/p/{{ r.account.uid }}">{{ t('hoyolab.done_open') }} →</a></p>
+  {% endfor %}
+  <p class="muted small">{{ t('hoyolab.done_next') }}</p>
+</section>
+{% endif %}
+
+{% if not accounts %}
 <section class="panel">
-  <h2>{{ t('hoyolab.step_cookie') }}</h2>
+  <h2><span class="step">1</span> {{ t('hoyolab.step_cookie') }}</h2>
   <ol class="small steps">
     <li>{{ t('hoyolab.how_1') }}</li>
     <li>{{ t('hoyolab.how_2') }}</li>
@@ -19,30 +34,36 @@
   </form>
   {% if error %}<div class="flash error small">{{ error_text }}{% if error.detail %} <span class="muted">({{ error.detail }})</span>{% endif %}</div>{% endif %}
 </section>
-
-{% if imported %}
+{% else %}
 <section class="panel">
-  <h2>{{ t('hoyolab.done') }}</h2>
-  <p>{{ t('hoyolab.done_counts', new=imported.new_snapshots|length, same=imported.unchanged|length) }}</p>
-  {% if imported.skipped %}<p class="muted small">{{ t('hoyolab.done_skipped', n=imported.skipped|length) }}</p>{% endif %}
-  <p class="muted small">{{ t('hoyolab.done_next') }}</p>
-  <p><a href="/p/{{ uid }}">{{ t('hoyolab.done_open') }} →</a></p>
-</section>
-{% endif %}
-
-{% if accounts %}
-<section class="panel">
-  <h2>{{ t('hoyolab.accounts') }}</h2>
-  <ul class="hoyolab-accounts">
-    {% for a in accounts %}
-    <li>
-      <span><strong>{{ a.nickname }}</strong> · UID {{ a.uid }} · {{ t('profile.ar') }} {{ a.level }} · {{ a.server }} · {{ t('hoyolab.char_count', n=a.characters) }}</span>
-      <form method="post" action="/hoyolab/import"><input type="hidden" name="uid" value="{{ a.uid }}"><textarea name="cookie" hidden>{{ cookie }}</textarea><button type="submit" class="small-btn">{{ t('hoyolab.import') }}</button></form>
-      <form method="post" action="/hoyolab/diagnostic"><input type="hidden" name="uid" value="{{ a.uid }}"><textarea name="cookie" hidden>{{ cookie }}</textarea><button type="submit" class="small-btn ghost">{{ t('hoyolab.diagnostic') }}</button></form>
-    </li>
-    {% endfor %}
-  </ul>
+  <h2><span class="step">2</span> {{ t('hoyolab.step_accounts') }}</h2>
+  <p class="small">{{ t('hoyolab.accounts_hint', n=accounts|length) }}</p>
+  <form method="post" action="/hoyolab/import" class="hoyolab-pick">
+    <textarea name="cookie" hidden>{{ cookie }}</textarea>
+    <div class="account-cards">
+      {% for a in accounts %}
+      <label class="account-card">
+        <input type="checkbox" name="uid" value="{{ a.uid }}" checked>
+        <span>
+          <strong>{{ a.nickname }}</strong>
+          <span class="muted small">UID {{ a.uid }} · {{ a.server }} · {{ t('profile.ar') }} {{ a.level }}</span>
+          <span class="small">{{ t('hoyolab.char_count', n=a.characters) }}</span>
+          <span class="tiny {% if a.archived is none %}muted{% endif %}">{% if a.archived is none %}{{ t('hoyolab.new_profile') }}{% else %}{{ t('hoyolab.in_archive', n=a.archived) }}{% endif %}</span>
+        </span>
+      </label>
+      {% endfor %}
+    </div>
+    <div class="actions"><button type="submit">{{ t('hoyolab.import_selected') }}</button></div>
+  </form>
   <p class="muted small">{{ t('hoyolab.import_hint') }}</p>
+  <details class="small">
+    <summary>{{ t('hoyolab.diagnostic_title') }}</summary>
+    <p class="muted">{{ t('hoyolab.diagnostic_hint') }}</p>
+    {% for a in accounts %}
+    <form method="post" action="/hoyolab/diagnostic" class="inline"><input type="hidden" name="uid" value="{{ a.uid }}"><textarea name="cookie" hidden>{{ cookie }}</textarea><button type="submit" class="small-btn ghost">{{ t('hoyolab.diagnostic') }} · {{ a.uid }}</button></form>
+    {% endfor %}
+  </details>
+  {% if error %}<div class="flash error small">{{ error_text }}</div>{% endif %}
 </section>
 {% endif %}
 {% endblock %}
