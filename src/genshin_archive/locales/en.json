@@ -411,5 +411,11 @@
   "hoyolab.diagnostic_hint": "The diagnostic file is the data HoYoLAB sent for that account, without the cookie. It saves nothing; attach it when you report a problem.",
   "index.or": "or",
   "index.hoyolab_button": "Import all characters from HoYoLAB",
-  "index.hoyolab_hint": "experimental, no UID needed"
+  "index.hoyolab_hint": "experimental, no UID needed",
+  "server.america": "America",
+  "server.europe": "Europe",
+  "server.asia": "Asia",
+  "server.tw_hk_mo": "TW, HK, MO",
+  "server.cn": "China",
+  "server.cn_bilibili": "China (Bilibili)"
 }

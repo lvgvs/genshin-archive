@@ -66,6 +66,17 @@ def valid_uid(uid: str) -> bool:
     return bool(UID_RE.match(uid or ""))
 
 
+# Server from the digits before the last eight, the same rule genshin.py uses (utility/uid.py).
+SERVERS = {"1": "cn", "2": "cn", "3": "cn", "5": "cn_bilibili", "6": "america", "7": "europe", "8": "asia",
+           "18": "asia", "9": "tw_hk_mo"}
+
+
+def server_of(uid: str | int | None) -> str | None:
+    """Server key of a UID ("europe"), or None when the prefix isn't a known server."""
+    text = str(uid or "")
+    return SERVERS.get(text[:-8]) if len(text) > 8 else None
+
+
 async def fetch_profile(client: httpx.AsyncClient, base: str, uid: str, user_agent: str) -> dict[str, Any]:
     if not valid_uid(uid):
         raise EnkaError("invalid_uid")

@@ -18,6 +18,7 @@ from starlette.background import BackgroundTask
 from . import __version__
 from .artifacts import unmatched, worn_pieces
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
+from .enka import server_of
 from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts
 from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter
@@ -47,6 +48,7 @@ def local_date(value: str | None) -> str:
 
 templates.env.filters["localtime"] = local_time
 templates.env.filters["localdate"] = local_date
+templates.env.globals["server_of"] = server_of
 
 
 def archive_of(request: Request) -> Archive:

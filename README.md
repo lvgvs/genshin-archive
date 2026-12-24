@@ -66,7 +66,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.0.1
+  ghcr.io/lvgvs/genshin-archive:1.0.2
 ```
 
 ### Without Docker
@@ -74,7 +74,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.0.1
+pip install git+https://github.com/lvgvs/genshin-archive@v1.0.2
 DATA_DIR=./data genshin-archive
 ```
 
@@ -155,7 +155,7 @@ The assistant gets these tools:
 
 | Tool | Access | What it does |
 |---|---|---|
-| `list_profiles` | read | Profiles the token can see: UID, in-game name, Adventure Rank, character count, last refresh and auto refresh. |
+| `list_profiles` | read | Profiles the token can see: UID, in-game name, server, Adventure Rank, character count, last refresh and auto refresh. |
 | `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. With a hand-kept weapon inventory, also whether the character's weapon is matched to a copy. Can filter by tag. |
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |

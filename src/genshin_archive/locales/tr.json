@@ -411,5 +411,11 @@
   "hoyolab.diagnostic_hint": "Tanılama dosyası HoYoLAB'in o hesap için gönderdiği veridir, çerez içinde yer almaz. Hiçbir şey kaydetmez; bir sorun bildirirken ekle.",
   "index.or": "ya da",
   "index.hoyolab_button": "Bütün karakterleri HoYoLAB'den al",
-  "index.hoyolab_hint": "deneysel, UID gerekmez"
+  "index.hoyolab_hint": "deneysel, UID gerekmez",
+  "server.america": "Amerika",
+  "server.europe": "Avrupa",
+  "server.asia": "Asya",
+  "server.tw_hk_mo": "TW, HK, MO",
+  "server.cn": "Çin",
+  "server.cn_bilibili": "Çin (Bilibili)"
 }

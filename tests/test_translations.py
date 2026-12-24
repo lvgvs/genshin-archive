@@ -55,3 +55,15 @@ def test_readmes_match():
     en = readme_shape((ROOT / "README.md").read_text(encoding="utf-8"))
     tr = readme_shape((ROOT / "README.tr.md").read_text(encoding="utf-8"))
     assert en == tr
+
+
+def test_every_server_has_a_name():
+    from genshin_archive.enka import SERVERS, server_of
+    from genshin_archive.mcp_server import SERVER_NAMES
+
+    for lang in ("en", "tr"):
+        names = load(lang)
+        assert all(f"server.{key}" in names for key in set(SERVERS.values()))
+    assert set(SERVER_NAMES) == set(SERVERS.values())
+    assert server_of("700000001") == "europe" and server_of("1800000001") == "asia" and server_of("600000001") == "america"
+    assert server_of("400000001") is None and server_of("") is None

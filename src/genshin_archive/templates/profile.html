@@ -4,7 +4,7 @@
 <section class="profile-head">
   <div>
     <h1>{{ profile.nickname or profile.uid }}</h1>
-    <div class="muted">UID {{ profile.uid }}{% if profile.level %} · {{ t('profile.ar') }} {{ profile.level }} · {{ t('profile.wl') }} {{ profile.world_level }}{% endif %}</div>
+    <div class="muted">UID {{ profile.uid }}{% if server_of(profile.uid) %} · {{ t('server.' ~ server_of(profile.uid)) }}{% endif %}{% if profile.level %} · {{ t('profile.ar') }} {{ profile.level }} · {{ t('profile.wl') }} {{ profile.world_level }}{% endif %}</div>
     {% if profile.signature %}<div class="signature">“{{ profile.signature }}”</div>{% endif %}
   </div>
   <div class="head-actions">

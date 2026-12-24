@@ -13,6 +13,7 @@ from mcp.types import ToolAnnotations
 
 from . import __version__
 from .artifacts import unmatched, worn_pieces
+from .enka import server_of
 from .good import export_good as good_export
 from .presenter import Presenter
 from .service import Archive, ArchiveError
@@ -61,6 +62,11 @@ def _friendly(fn: Callable[..., Any]) -> Callable[..., Any]:
         except ArchiveError as exc:
             raise ToolError(exc.code) from exc
     return wrapper
+
+
+# English server names; derived from the UID prefix.
+SERVER_NAMES = {"america": "America", "europe": "Europe", "asia": "Asia", "tw_hk_mo": "TW, HK, MO",
+                "cn": "China", "cn_bilibili": "China (Bilibili)"}
 
 
 def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
@@ -134,6 +140,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
             {
                 "uid": p["uid"],
                 "nickname": p["nickname"],
+                "server": SERVER_NAMES.get(server_of(p["uid"]) or ""),
                 "adventure_rank": p["level"],
                 "world_level": p["world_level"],
                 "characters": p["char_count"],

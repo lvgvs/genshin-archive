@@ -240,6 +240,7 @@ def test_import_two_accounts_without_profiles(settings, transport, monkeypatch):
         archive = app.state.archive
         assert {p["uid"] for p in archive.list_profiles()} == {UID, other}
         assert archive.get_profile(other)["nickname"] == "Aether"
+        assert "Europe" in tc.get(f"/p/{other}").text and "Europe" in tc.get("/").text
         assert len(archive.list_characters(archive.get_profile(other)["id"])) == 2
         # A UID that isn't on this login is refused and nothing is written for it.
         bad = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": "700000009"})

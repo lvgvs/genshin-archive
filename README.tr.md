@@ -66,7 +66,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.0.1
+  ghcr.io/lvgvs/genshin-archive:1.0.2
 ```
 
 ### Docker olmadan
@@ -74,7 +74,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.0.1
+pip install git+https://github.com/lvgvs/genshin-archive@v1.0.2
 DATA_DIR=./data genshin-archive
 ```
 
@@ -155,7 +155,7 @@ Asistan şu araçları kullanır:
 
 | Araç | Erişim | Ne yapar |
 |---|---|---|
-| `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
+| `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, sunucu, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
 | `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Silah envanteri elle tutuluyorsa karakterin silahının bir kopyayla eşleşip eşleşmediği de. Etikete göre süzebilir. |
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
