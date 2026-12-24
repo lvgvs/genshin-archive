@@ -351,7 +351,7 @@
   "hoyolab.step_cookie": "Connect with your HoYoLAB cookie",
   "hoyolab.how_1": "Open www.hoyolab.com in your browser and log in.",
   "hoyolab.how_2": "Press F12, open the Network tab and reload the page (F5).",
-  "hoyolab.how_3": "Click the first row (www.hoyolab.com). Under Request Headers, right-click the Cookie line, choose Copy value and paste it below.",
+  "hoyolab.how_3": "Click the first row whose Type is document (its name depends on the page, e.g. official?page_type=…). In the Headers tab, scroll to Request Headers, right-click the cookie line, choose Copy value and paste it below. If you see \"Provisional headers are shown\", reload with F5 and click the row again.",
   "hoyolab.cookie": "HoYoLAB cookie",
   "hoyolab.not_stored": "Only ltuid_v2 and ltoken_v2 and a few related values are read from it. The cookie is used for this request and isn't saved anywhere. Anyone who has it can use your HoYoLAB account until you log out there, so don't share it.",
   "hoyolab.check": "Test connection",

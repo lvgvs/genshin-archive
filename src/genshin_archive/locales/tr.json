@@ -351,7 +351,7 @@
   "hoyolab.step_cookie": "HoYoLAB çereziyle bağlan",
   "hoyolab.how_1": "Tarayıcında www.hoyolab.com'u aç ve giriş yap.",
   "hoyolab.how_2": "F12'ye bas, Ağ (Network) sekmesini aç ve sayfayı yenile (F5).",
-  "hoyolab.how_3": "İlk satıra (www.hoyolab.com) tıkla. İstek Başlıkları (Request Headers) altında Cookie satırına sağ tıkla, Değeri kopyala'yı (Copy value) seç ve aşağıya yapıştır.",
+  "hoyolab.how_3": "Type sütununda document yazan ilk satıra tıkla (adı açtığın sayfaya göre değişir, örneğin official?page_type=…). Headers sekmesinde Request Headers başlığına in, cookie satırına sağ tıkla, Copy value'yu seç ve aşağıya yapıştır. \"Provisional headers are shown\" yazıyorsa F5 ile yenileyip satıra tekrar tıkla.",
   "hoyolab.cookie": "HoYoLAB çerezi",
   "hoyolab.not_stored": "İçinden yalnızca ltuid_v2, ltoken_v2 ve ilgili birkaç değer okunur. Çerez bu istek için kullanılır, hiçbir yere kaydedilmez. Çerezi ele geçiren biri HoYoLAB'den çıkış yapana kadar hesabını kullanabilir, paylaşma.",
   "hoyolab.check": "Bağlantıyı dene",
