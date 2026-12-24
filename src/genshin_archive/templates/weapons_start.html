@@ -7,16 +7,9 @@
 <div class="flash info small">{{ t('inv.start_warn') }}</div>
 <div class="start-options">
   <form method="post" action="/p/{{ profile.uid }}/weapons/start" class="panel start-option">
-    <input type="hidden" name="seed" value="1">
-    <h2>{{ t('inv.seed_title') }} <span class="badge">{{ t('inv.recommended') }}</span></h2>
+    <h2>{{ t('inv.seed_title') }}</h2>
     <p class="small">{{ t('inv.seed_hint', n=held) }}</p>
     <button type="submit">{{ t('inv.seed_button') }}</button>
-  </form>
-  <form method="post" action="/p/{{ profile.uid }}/weapons/start" class="panel start-option">
-    <input type="hidden" name="seed" value="0">
-    <h2>{{ t('inv.empty_title') }}</h2>
-    <p class="small">{{ t('inv.empty_hint') }}</p>
-    <button type="submit" class="ghost">{{ t('inv.empty_button') }}</button>
   </form>
 </div>
 {% endblock %}

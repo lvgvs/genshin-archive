@@ -94,8 +94,9 @@ class WeaponInventory:
             row = conn.execute("SELECT weapon_mode FROM profiles WHERE id = ?", (profile_id,)).fetchone()
         return row[0] if row else "auto"
 
-    def start_manual(self, profile_id: int, holders: dict[str, dict[str, Any]], seed: bool) -> int:
-        """Switch to manual mode. With `seed`, every weapon a character holds becomes a linked copy."""
+    def start_manual(self, profile_id: int, holders: dict[str, dict[str, Any]], seed: bool = True) -> int:
+        """Switch to manual mode. With `seed` (the app's only choice), every weapon a character holds becomes a
+        linked copy. seed=False is kept for tests of the matching rules."""
         if self.mode(profile_id) == "manual":
             raise InventoryError("inventory_exists")
         with self.db.connect() as conn:
@@ -110,6 +111,7 @@ class WeaponInventory:
     def stop_manual(self, profile_id: int) -> None:
         with self.db.connect() as conn:
             conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ?", (profile_id,))
+            conn.execute("DELETE FROM weapon_auto_off WHERE profile_id = ?", (profile_id,))
             conn.execute("DELETE FROM weapon_dismissals WHERE profile_id = ?", (profile_id,))
             conn.execute("DELETE FROM weapon_copies WHERE profile_id = ?", (profile_id,))
             conn.execute("UPDATE profiles SET weapon_mode = 'auto' WHERE id = ?", (profile_id,))
@@ -195,7 +197,9 @@ class WeaponInventory:
            copy becomes free.
         2. A character whose weapon has no link gets a free copy with the same weapon, refinement and level.
            Such copies can't be told apart, so the oldest one is used.
-        3. Everything else is returned with its candidates (free copies of the same weapon with other values)
+        3. A weapon the inventory has no copy of at all becomes a new copy linked to the character (unless the
+           user unlinked a copy from that character before).
+        4. Everything else is returned with its candidates (free copies of the same weapon with other values)
            for the user to choose from. Nothing is linked by guessing.
         """
         if self.mode(profile_id) != "manual":
@@ -232,6 +236,16 @@ class WeaponInventory:
                 else:  # the character moved on to another weapon: the block has done its job
                     conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ? AND char_key = ? AND copy_id = ?",
                                  (profile_id, b["char_key"], b["copy_id"]))
+            owned = {c["weapon_id"] for c in rows}
+            auto_off = set()
+            for a in conn.execute("SELECT char_key, weapon_id FROM weapon_auto_off WHERE profile_id = ?",
+                                  (profile_id,)).fetchall():
+                h = holders.get(a["char_key"])
+                if h is None or h["weapon_id"] == a["weapon_id"]:
+                    auto_off.add(a["char_key"])
+                else:  # holds another weapon now
+                    conn.execute("DELETE FROM weapon_auto_off WHERE profile_id = ? AND char_key = ?",
+                                 (profile_id, a["char_key"]))
             pending = []
             for key in sorted(holders):
                 if key in linked or key in dismissed:
@@ -243,6 +257,13 @@ class WeaponInventory:
                     conn.execute("UPDATE weapon_copies SET char_key = ?, ascension = ? WHERE id = ?",
                                  (key, max(exact["ascension"], h["ascension"]), exact["id"]))
                     free.remove(exact)
+                elif h["weapon_id"] not in owned and key not in auto_off:
+                    # The inventory has no copy of this weapon at all, so there is nothing to mix it up with:
+                    # it's added. When any copy exists (free or on another character, whose snapshot may be
+                    # older than a weapon swap), the user decides.
+                    self._insert(conn, profile_id, h["weapon_id"], int(h["refinement"]), int(h["level"]),
+                                 int(h["ascension"]), key)
+                    owned.add(h["weapon_id"])
                 else:
                     pending.append(h)
         return [{**h, "candidates": [c for c in free if c["weapon_id"] == h["weapon_id"]]} for h in pending]
@@ -306,10 +327,9 @@ class WeaponInventory:
         A chosen copy keeps its values where they are higher than the snapshot's (see `_merged`)."""
         self._require_manual(profile_id)
         with self.db.connect() as conn:
-            conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ? AND char_key = ?",
-                         (profile_id, holder["char_key"]))
-            conn.execute("DELETE FROM weapon_dismissals WHERE profile_id = ? AND char_key = ?",
-                         (profile_id, holder["char_key"]))
+            for table in ("weapon_link_blocks", "weapon_auto_off", "weapon_dismissals"):
+                conn.execute(f"DELETE FROM {table} WHERE profile_id = ? AND char_key = ?",  # noqa: S608
+                             (profile_id, holder["char_key"]))
             if conn.execute("SELECT 1 FROM weapon_copies WHERE profile_id = ? AND char_key = ?",
                             (profile_id, holder["char_key"])).fetchone():
                 raise InventoryError("weapon_already_linked")
@@ -339,4 +359,6 @@ class WeaponInventory:
             conn.execute("UPDATE weapon_copies SET char_key = NULL WHERE id = ?", (copy_id,))
             conn.execute("INSERT OR IGNORE INTO weapon_link_blocks (profile_id, char_key, copy_id) VALUES (?, ?, ?)",
                          (profile_id, row["char_key"], copy_id))
+            conn.execute("INSERT OR REPLACE INTO weapon_auto_off (profile_id, char_key, weapon_id) VALUES (?, ?, ?)",
+                         (profile_id, row["char_key"], row["weapon_id"]))
             return str(row["char_key"])

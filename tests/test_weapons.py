@@ -34,6 +34,30 @@ def holders(archive, pid):
     return holders_from(archive.list_characters(pid))
 
 
+def h_key(h, weapon_id):
+    return next(k for k, v in h.items() if v["weapon_id"] == weapon_id)
+
+
+def test_auto_add_only_without_any_copy(settings, transport):
+    """A copy on another character may be the same weapon seen in an older snapshot: ask, don't add.
+    A character the user unlinked a copy from isn't given a new copy by itself."""
+    app, tc, archive, pid = client(settings, transport)
+    inv = WeaponInventory(archive.db)
+    h = holders(archive, pid)
+    inv.start_manual(pid, h, seed=True)
+    homa = next(c for c in inv.copies(pid) if c["weapon_id"] == HOMA)
+    raiden = dict(h["10000052"], weapon_id=HOMA)  # Raiden's snapshot now shows a Homa too
+    pending = inv.sync(pid, {**h, "10000052": raiden})
+    assert [p["char_key"] for p in pending] == ["10000052"] and pending[0]["candidates"] == []
+    assert [c["id"] for c in inv.copies(pid) if c["weapon_id"] == HOMA] == [homa["id"]]
+    aqua = next(c for c in inv.copies(pid) if c["weapon_id"] == AQUA)
+    inv.unlink(pid, aqua["id"])
+    inv.delete(pid, aqua["id"])
+    assert h_key(h, AQUA) in {p["char_key"] for p in inv.sync(pid, h)}
+    assert not any(c["weapon_id"] == AQUA for c in inv.copies(pid))
+    tc.__exit__(None, None, None)
+
+
 def test_ascension_for_level():
     assert [ascension_for(lv) for lv in (1, 20, 21, 40, 41, 80, 81, 90)] == [0, 0, 1, 1, 2, 5, 6, 6]
 
@@ -59,10 +83,6 @@ def test_sync_follows_snapshots_and_never_guesses(settings, transport):
     inv = WeaponInventory(archive.db)
     h = holders(archive, pid)
     inv.start_manual(pid, h, seed=False)
-    pending = inv.sync(pid, h)
-    assert {p["weapon_id"] for p in pending} == {AQUA, HOMA, ENGULFING}
-    assert all(p["candidates"] == [] for p in pending)
-
     # An identical free copy is linked without asking; identical copies can't be told apart.
     first, second = inv.add(pid, HOMA, 1, 90, quantity=2)
     # Two Engulfing copies that differ from what Raiden holds (R2, Lv. 90): the user decides.
@@ -71,9 +91,11 @@ def test_sync_follows_snapshots_and_never_guesses(settings, transport):
     pending = {p["weapon_id"]: p for p in inv.sync(pid, h)}
     copies = {c["id"]: c for c in inv.copies(pid)}
     assert copies[first]["char_key"] == "10000046" and copies[second]["char_key"] is None
-    assert HOMA not in pending
-    assert len(pending[ENGULFING]["candidates"]) == 2
+    assert set(pending) == {ENGULFING} and len(pending[ENGULFING]["candidates"]) == 2
     assert all(c["char_key"] is None for c in inv.copies(pid) if c["weapon_id"] == ENGULFING)
+    # No Aqua copy at all: nothing to mix it up with, so it's added and linked.
+    aqua = [c for c in inv.copies(pid) if c["weapon_id"] == AQUA]
+    assert len(aqua) == 1 and aqua[0]["char_key"] == h_key(h, AQUA)
 
     # Snapshot shows R2 Lv. 80: refinement goes up, level stays at 90 because it never goes down.
     h["10000046"].update(refinement=2, level=80, ascension=5)
@@ -115,9 +137,11 @@ def test_weapons_pages(settings, transport):
     assert tc.get(f"/p/{UID}/weapons/catalog", follow_redirects=False).headers["location"].endswith("/weapons/start")
     assert "3 weapons" in tc.get(f"/p/{UID}/weapons/start").text
 
-    tc.post(f"/p/{UID}/weapons/start", data={"seed": "0"})
+    tc.post(f"/p/{UID}/weapons/start")
     page = tc.get(f"/p/{UID}/weapons").text
-    assert "Weapons to match (3)" in page and "Add all 3 weapons without a copy" in page
+    assert 'id="unlinked"' not in page and len(WeaponInventory(archive.db).copies(pid)) == 3
+    with archive.db.connect() as conn:  # an inventory started empty in an older version
+        conn.execute("DELETE FROM weapon_copies")
 
     catalog = tc.get(f"/p/{UID}/weapons/catalog").text
     assert "Staff of Homa" in catalog and "Silver Sword" not in catalog and "Serpent Devourer" not in catalog
@@ -150,12 +174,8 @@ def test_weapons_pages(settings, transport):
     tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000052", "choice": str(pick)})
     linked = next(c for c in inv.copies(pid) if c["id"] == pick)
     assert linked["char_key"] == "10000052" and linked["refinement"] == 2
-    assert "err=weapon_match_choose" in tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000046",
-                                                "choice": str(pick)}, follow_redirects=False).headers["location"]
     assert "err=weapon_match_gone" in tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000052",
                                               "choice": "new"}, follow_redirects=False).headers["location"]
-    tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000046", "choice": "new"})
-    tc.post(f"/p/{UID}/weapons/match-new")
     assert inv.sync(pid, holders(archive, pid)) == []
     page = tc.get(f"/p/{UID}/weapons").text
     assert 'id="unlinked"' not in page and "Not held by any character" in page

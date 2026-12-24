@@ -62,7 +62,7 @@ def check_backup(path: Path) -> None:
 
 
 # User data, children first. Images and name lists are caches outside the database and stay.
-RESET_TABLES = ("good_artifacts", "weapon_dismissals", "weapon_link_blocks", "weapon_copies",
+RESET_TABLES = ("good_artifacts", "weapon_auto_off", "weapon_dismissals", "weapon_link_blocks", "weapon_copies",
                 "mcp_token_profiles", "mcp_tokens", "tag_audit", "character_tags", "notes", "tags",
                 "characters", "snapshots", "profiles")
 

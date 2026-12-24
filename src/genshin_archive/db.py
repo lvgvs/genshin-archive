@@ -202,6 +202,15 @@ CREATE TABLE good_artifacts (
     data TEXT NOT NULL
 );
 CREATE INDEX good_artifacts_profile ON good_artifacts(profile_id);
+
+-- The user unlinked a copy from this character: while it holds this weapon, no copy is added for it by
+-- itself, even after that copy is deleted. Cleared when the character holds another weapon or gets linked.
+CREATE TABLE weapon_auto_off (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    char_key TEXT NOT NULL,
+    weapon_id TEXT NOT NULL,
+    PRIMARY KEY (profile_id, char_key)
+);
 """
 
 MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5]

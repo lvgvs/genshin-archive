@@ -289,11 +289,11 @@ async def weapons_start_page(request: Request, uid: str) -> Response:
 
 
 @router.post("/p/{uid}/weapons/start")
-async def weapons_start(request: Request, uid: str, seed: str = Form("1")) -> RedirectResponse:
+async def weapons_start(request: Request, uid: str) -> RedirectResponse:
     profile = profile_or_404(request, uid)
     holders = holders_from(archive_of(request).list_characters(profile["id"]))
     try:
-        inventory_of(request).start_manual(profile["id"], holders, seed == "1")
+        inventory_of(request).start_manual(profile["id"], holders, seed=True)
     except InventoryError as exc:
         return weapons_back(uid, err=exc.code)
     return weapons_back(uid, ok="inventory_started")
