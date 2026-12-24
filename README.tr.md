@@ -18,9 +18,9 @@ Bir UID girdiğinde uygulama, o oyuncunun oyundaki vitrininde duran karakterleri
 
 Her yenilemede karakterin silahı, artifact'ları, statları, yetenekleri ve constellation'ı değiştiyse tarihli bir snapshot kaydedilir. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece vitrine sırayla başka karakterler koyup zamanla bütün kadronu arşivleyebilirsin. Karakter sayfası her snapshot'ı ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah ve hangi artifact'ın değişip hangisinin geliştirildiği.
 
-Gezgin her element için ayrı kayıt olarak tutulur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden yalnızca en son kullandığın elementte güncel olanlar görünür. Diğer elementlerin sayfası bunu belirtir ve ekipmanın hangi tarihten kaldığını gösterir.
+Gezgin her element için ayrı kayıt olarak tutulur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden ekipman yalnızca Gezgin'in en son kaydındaki elementte güncel. Diğer elementlerin sayfası en son kayıttaki elementi yazar ve kendi ekipmanının hangi tarihten kaldığını gösterir.
 
-Yenileme elle yapılır. İstersen profil sayfasından o profil için otomatik yenilemeyi açabilirsin. Açıkken 60 dakikada bir yeniler, aralığı `AUTO_REFRESH_MINUTES` ile değiştirebilirsin.
+Yenileme elle yapılır. İstersen profil sayfasından o profil için otomatik yenilemeyi açıp aralığını ayarlayabilirsin (en az 10 dakika). Yeni profiller `AUTO_REFRESH_MINUTES` değeriyle başlar, varsayılanı 60.
 
 Build'ler splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifact'ın kritik değeriyle görünür. Altındaki "Tüm istatistikler" bölümü Enka'nın bildirdiği her istatistiği listeler: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, ayrıca iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler. Görseller bir kez indirilip diskte tutulur.
 
@@ -30,7 +30,7 @@ Silahlar sayfası arşivdeki karakterlerin taktığı bütün silahları, kaç t
 
 MCP sunucusu sayesinde bir yapay zeka asistanı build'leri, geçmişi ve etiketleri okuyabilir, yenilemeyi başlatabilir, var olan etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
 
-Build'leri GOOD formatında dışa aktarıp [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a yükleyebilir ya da her karakterin tüm istatistikleriyle JSON olarak indirebilirsin.
+Build'leri GOOD formatında dışa aktarıp [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a yükleyebilir ya da her karakterin tüm istatistikleriyle JSON olarak indirebilirsin. GOOD dosyası Genshin Optimizer'ın kendi anahtar listeleriyle karşılaştırılır. Optimizer'ın henüz tanımadığı karakter, silah ya da artifact seti dosyaya konmaz ve listelenir, çünkü Optimizer onu reddeder ya da artifact'ı başka bir set olarak alır.
 
 Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve istatistik isimleri de seçtiğin dilde gelir.
 
@@ -97,7 +97,7 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 | `TZ` | UTC | Arayüzdeki tarihlerin saat dilimi. |
 | `META_MAX_AGE_HOURS` | `24` | İsim ve ikon listelerinin kaç saatte bir yeniden indirileceği. |
 | `ENKA_USER_AGENT` | `genshin-archive/<sürüm>` | Enka'ya ve diğer kaynaklara gönderilen User-Agent. |
-| `AUTO_REFRESH_MINUTES` | `60` | Otomatik yenilemesi açık profillerin kaç dakikada bir yenileneceği. En az 10. |
+| `AUTO_REFRESH_MINUTES` | `60` | Kendi aralığı ayarlanmamış profillerin otomatik yenileme aralığı. En az 10. |
 
 ## Yapay zeka asistanı bağlama
 
@@ -114,12 +114,12 @@ Streamable HTTP destekleyen bir MCP istemcisini `http://<host>:8780/mcp` adresin
 }
 ```
 
-Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kullanılan element seçilir.
+Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kayıttaki element seçilir.
 
 | Araç | Erişim | Ne döndürür ya da yapar |
 |---|---|---|
 | `list_profiles` | okuma | Kayıtlı UID'ler: takma ad, Macera Seviyesi, karakter sayısı ve son yenileme. |
-| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, snapshot tarihi ve şu an vitrinde olup olmadığı. İsteğe bağlı etiket süzgeci. |
+| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. İsteğe bağlı etiket süzgeci. |
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler (taban ve constellation bonusu), silah, Enka'nın bildirdiği bütün istatistikler, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. İsteğe bağlı `snapshot_id`. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarındaki değişiklikler. |
 | `list_tags` | okuma | Etiketler: açıklama, renk ve üyeler. |
@@ -142,6 +142,7 @@ Uygulama yalnızca şu adreslere istek gönderir:
 - Vitrin verisi ve görseller için `enka.network`
 - Karakter meta verisi ve isimler için `raw.githubusercontent.com/EnkaNetwork/API-docs`
 - Enka listelerinde olmayan isimler ve görseller için `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)). Yeni karakterler ve çoğu artifact set ismi buradan gelir.
+- GOOD dosyasını kontrol etmek için Genshin Optimizer'ın anahtar listeleri: `raw.githubusercontent.com/frzyc/genshin-optimizer`
 
 İki kaynakta da isim yoksa uygulama ham ID'yi saklar ve "çözülemedi" diye işaretler. Ayarlar sayfası bunları listeler. Kaynaklar güncellenince isimler kendiliğinden dolar.
 
@@ -162,7 +163,7 @@ ruff check src tests
 DATA_DIR=./data python -m genshin_archive
 ```
 
-Testler `tests/fixtures` altındaki kaydedilmiş, anonimleştirilmiş yanıtlarla çevrimdışı çalışır. Ayrıca İngilizce ve Türkçe arayüz dosyalarında anahtarların ve yer tutucuların, iki README'de de başlıkların, tabloların ve kod bloklarının aynı olduğunu kontrol eder.
+Testler `tests/fixtures` altındaki kaydedilmiş, anonimleştirilmiş yanıtlarla çevrimdışı çalışır. Ayrıca İngilizce ve Türkçe arayüz dosyalarında anahtarların ve yer tutucuların, iki README'de de başlıkların, tabloların ve kod bloklarının aynı olduğunu kontrol eder. `tests/test_good.py` GOOD dosyasını Genshin Optimizer'ın içe aktarma kurallarına göre denetler. Haftalık bir iş akışı `scripts/check_good_keys.py` betiğini çalıştırır: bilinen her karakter, silah ve set için üretilen anahtarı Optimizer'ın listeleriyle karşılaştırır, yazım farkı varsa hata verir.
 
 Genshin Archive bir hayran projesi. HoYoverse ile bağlantısı yok. Genshin Impact ve varlıkları HoYoverse'in ticari markası.
 

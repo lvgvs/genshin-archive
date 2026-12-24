@@ -39,8 +39,9 @@ ELEMENTS = {"Fire": "pyro", "Water": "hydro", "Wind": "anemo", "Electric": "elec
 TALENT_LABELS = ("normal", "skill", "burst")
 TRAVELER_NOTE = (
     "The Traveler is one character in game: talents and constellations are per element, weapon and "
-    "artifacts are shared. Only the element seen last in the showcase (active_element: true) has the current "
-    "weapon and artifacts. For other elements they are what the Traveler had on last_seen."
+    "artifacts are shared. latest_element: true marks the element of the Traveler's most recent snapshot. "
+    "This says what the archive saw last, not what the player uses now. For other elements the weapon and "
+    "artifacts are as of their own last_seen."
 )
 STATS_NOTE = (
     "Values match the in-game character details screen (out of combat). They include ascension stats, "
@@ -307,9 +308,10 @@ class Presenter:
             "unresolved": unresolved,
             "is_traveler": data["avatar_id"] in TRAVELER_IDS,
         }
-        if out["is_traveler"] and traveler_active is not None:
-            out["active_element"] = traveler_active
+        if last_seen:
             out["last_seen"] = last_seen
+        if out["is_traveler"] and traveler_active is not None:
+            out["latest_element"] = traveler_active
             out["traveler_note"] = TRAVELER_NOTE
         return out
 

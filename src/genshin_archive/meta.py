@@ -21,6 +21,7 @@ from typing import Any
 import httpx
 
 from .config import Settings
+from .good_keys import GoodKeys, parse_go_keys
 
 log = logging.getLogger(__name__)
 
@@ -97,6 +98,7 @@ class MetaStore:
             for kind in YATTA_KINDS:
                 self.yatta[(lang, kind)] = self._read(f"yatta_{lang}_{kind}.json") or {}
         self.state = self._read("state.json") or {}
+        self.good_keys = GoodKeys(self._read("good_keys.json"))
 
     def is_stale(self) -> bool:
         fetched = self.state.get("fetched_at")
@@ -113,6 +115,9 @@ class MetaStore:
             "yatta_avatars": len(self.yatta.get(("en", "avatar"), {})),
             "yatta_weapons": len(self.yatta.get(("en", "weapon"), {})),
             "yatta_sets": len(self.yatta.get(("en", "reliquary"), {})),
+            "good_characters": len(self.good_keys.characters),
+            "good_weapons": len(self.good_keys.weapons),
+            "good_sets": len(self.good_keys.sets),
         }
 
     async def refresh(self, client: httpx.AsyncClient, force: bool = False) -> dict[str, Any]:
@@ -145,6 +150,19 @@ class MetaStore:
                     self._write(f"yatta_{lang}_{kind}.json", items)
                 except (httpx.HTTPError, ValueError, AttributeError) as exc:
                     errors.append(f"yatta {lang}/{kind}: {exc}")
+        try:
+            texts = []
+            for name in ("character", "weapon", "artifact"):
+                response = await client.get(f"{self.settings.go_consts}/{name}.ts", headers=headers, timeout=60)
+                response.raise_for_status()
+                texts.append(response.text)
+            keys = parse_go_keys(*texts)
+            if keys:
+                self._write("good_keys.json", keys)
+            else:
+                errors.append("genshin optimizer keys: unexpected file layout")
+        except httpx.HTTPError as exc:
+            errors.append(f"genshin optimizer keys: {exc}")
         self._write("state.json", {"fetched_at": time.time(), "errors": errors})
         self.load()
         return self.status()

@@ -26,6 +26,7 @@ class FakeUpstream:
     def __init__(self):
         self.profile = load("enka_profile.json")
         self.enka_status = 200
+        self.go_status = 200
         self.calls: list[str] = []
         self.images = {"UI_AvatarIcon_Hutao"}  # served by "enka"
         self.yatta_images = {"reliquary/UI_RelicIcon_15006_4"}
@@ -45,6 +46,11 @@ class FakeUpstream:
             return httpx.Response(200, json=load("characters.json"))
         if url.endswith("/store/loc.json"):
             return httpx.Response(200, json=load("loc.json"))
+        m = re.search(r"genshin-optimizer/master/libs/gi/consts/src/(\w+)\.ts$", url)
+        if m:
+            if self.go_status != 200:
+                return httpx.Response(self.go_status)
+            return httpx.Response(200, text=(FIXTURES / f"go_{m.group(1)}.ts").read_text(encoding="utf-8"))
         m = re.search(r"gi\.yatta\.moe/api/v2/(\w+)/(\w+)$", url)
         if m:
             return httpx.Response(200, json=load(f"yatta_{m.group(1)}_{m.group(2)}.json"))

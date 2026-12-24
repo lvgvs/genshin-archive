@@ -158,14 +158,20 @@ async def profile_page(request: Request, uid: str, tag: int | None = None, eleme
         request, "profile.html", profile=profile, cards=cards, tags=tags, elements=elements,
         active_tag=tag, active_element=element, sort=sort, sorts=SORTS,
         cooldown=archive.cooldown_seconds(profile),
-        auto_minutes=request.app.state.settings.auto_refresh_minutes,
+        auto_minutes=archive.auto_minutes(profile),
     )
 
 
 @router.post("/p/{uid}/auto-refresh")
-async def auto_refresh(request: Request, uid: str, on: str = Form("0")) -> RedirectResponse:
+async def auto_refresh(request: Request, uid: str, on: str = Form("0"), minutes: str = Form("")) -> RedirectResponse:
     profile_or_404(request, uid)
-    archive_of(request).set_auto_refresh(uid, on == "1")
+    value = int(minutes) if minutes.strip().isdigit() else None
+    if minutes.strip() and value is None:
+        return redirect(f"/p/{uid}", err="auto_minutes_invalid")
+    try:
+        archive_of(request).set_auto_refresh(uid, on == "1", value)
+    except ArchiveError as exc:
+        return redirect(f"/p/{uid}", err=exc.code)
     return redirect(f"/p/{uid}", ok="auto_on" if on == "1" else "auto_off")
 
 
@@ -208,9 +214,11 @@ async def character_page(request: Request, uid: str, key: str, snapshot: int | N
     char_tags = {t["id"] for c in archive.list_characters(profile["id"]) if c["char_key"] == key for t in c["tags"]}
     variants = archive.traveler_variants(profile["id"], key)
     this = next((v for v in variants if v["char_key"] == key), None)
+    latest_variant = next((v for v in variants if v["traveler_active"]), None)
     traveler = {
         "active": this["traveler_active"],
         "last_seen": this["last_seen"],
+        "latest_element": presenter.card(latest_variant, lang)["element"] if latest_variant else None,
         "others": [{"key": v["char_key"], "name": presenter.char_name(v["data"], lang)[0], "active": v["traveler_active"]}
                    for v in variants if v["char_key"] != key],
     } if this else None

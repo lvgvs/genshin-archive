@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from .config import Settings
+from .config import MIN_AUTO_REFRESH, Settings
 from .db import Database, now_iso
 from .enka import TRAVELER_AVATARS, EnkaError, build_hash, char_key, fetch_profile, parse_avatar, player_info, valid_uid
 from .meta import MetaStore
@@ -20,6 +20,7 @@ DEFAULT_COLORS = ["#e0b04a", "#5fb3d9", "#8fc97a", "#c78ae0", "#e07a6a", "#7a8fe
 MAX_TAG_NAME = 40
 MAX_TAG_DESC = 200
 MAX_NOTE = 4000
+MAX_AUTO_REFRESH = 7 * 24 * 60
 
 
 class ArchiveError(Exception):
@@ -262,17 +263,26 @@ class Archive:
 
     # -------------------------------------------------------- auto refresh
 
-    def set_auto_refresh(self, uid: str, on: bool) -> None:
+    def auto_minutes(self, profile: dict[str, Any]) -> int:
+        """The profile's own interval, or AUTO_REFRESH_MINUTES when it has none."""
+        return int(profile.get("auto_refresh_minutes") or self.settings.auto_refresh_minutes)
+
+    def set_auto_refresh(self, uid: str, on: bool, minutes: int | None = None) -> None:
         profile = self.require_profile(uid)
+        if minutes is not None and not MIN_AUTO_REFRESH <= minutes <= MAX_AUTO_REFRESH:
+            raise ArchiveError("auto_minutes_invalid")
         with self.db.connect() as conn:
-            conn.execute("UPDATE profiles SET auto_refresh = ? WHERE id = ?", (1 if on else 0, profile["id"]))
+            conn.execute(
+                "UPDATE profiles SET auto_refresh = ?, auto_refresh_minutes = COALESCE(?, auto_refresh_minutes) WHERE id = ?",
+                (1 if on else 0, minutes, profile["id"]),
+            )
 
     def auto_refresh_due(self, now: datetime | None = None) -> list[str]:
         now = now or datetime.now(UTC)
-        every = timedelta(minutes=self.settings.auto_refresh_minutes)
         due = []
         for p in self.list_profiles():
             last = _parse_time(p.get("last_fetch_at"))
+            every = timedelta(minutes=self.auto_minutes(p))
             if p.get("auto_refresh") and (last is None or now - last >= every) and self.cooldown_seconds(p) == 0:
                 due.append(p["uid"])
         return due

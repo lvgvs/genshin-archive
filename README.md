@@ -18,9 +18,9 @@ You enter a UID and the app reads the characters in that player's in-game showca
 
 Each refresh saves a dated snapshot of a character's weapon, artifacts, stats, talents and constellation when any of them changed. Characters you take off the showcase keep their last snapshot, so you can swap characters in and out and archive your whole roster over time. The character page lists every snapshot and what changed between them: level, talents, weapon, and which artifact was replaced or upgraded.
 
-The Traveler gets one record per element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so only the element you used last has the current ones. The page of any other Traveler element says this and shows the date its gear is from.
+The Traveler gets one record per element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so they are only up to date on the element of the Traveler's latest snapshot. The page of any other Traveler element names that element and shows the date its own gear is from.
 
-Refreshing is manual unless you turn on auto refresh for a profile on its page. It then refreshes every 60 minutes; `AUTO_REFRESH_MINUTES` changes the interval.
+Refreshing is manual unless you turn on auto refresh for a profile on its page, where you also set the interval (10 minutes or more). New profiles start with `AUTO_REFRESH_MINUTES`, 60 by default.
 
 Builds are shown with splash art, weapon and artifact icons, the main stats, set bonuses and the crit value of each artifact. An "All stats" section below lists every stat Enka reports: HP, ATK and DEF split into base and bonus, plus healing, shield strength, cooldown reduction, all DMG bonuses and all resistances. Images are downloaded once and kept on disk.
 
@@ -30,7 +30,7 @@ The weapons page lists every weapon your archived characters hold, with the numb
 
 The MCP server lets an AI assistant read builds, history and tags, start a refresh, and add or remove existing tags. It can't create or delete tags, edit notes or change build data. Each tag change it makes shows up in a log on the tags page, with an undo button.
 
-Builds can be exported in the GOOD format and imported into [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/), or downloaded as JSON with the full stats of every character.
+Builds can be exported in the GOOD format and imported into [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/), or downloaded as JSON with the full stats of every character. The GOOD export is checked against Genshin Optimizer's own key lists: a character, weapon or artifact set it doesn't know yet is left out and listed, because Genshin Optimizer would reject it or import the artifact as a different set.
 
 The interface comes in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the chosen language.
 
@@ -97,7 +97,7 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 | `TZ` | UTC | Time zone for dates in the interface. |
 | `META_MAX_AGE_HOURS` | `24` | How often names and icon lists are downloaded again. |
 | `ENKA_USER_AGENT` | `genshin-archive/<version>` | User-Agent sent to Enka and the other sources. |
-| `AUTO_REFRESH_MINUTES` | `60` | How often profiles with auto refresh turned on are refreshed. At least 10. |
+| `AUTO_REFRESH_MINUTES` | `60` | Starting auto refresh interval for profiles that haven't set their own. At least 10. |
 
 ## Connecting an AI assistant
 
@@ -114,12 +114,12 @@ Point an MCP client that supports Streamable HTTP at `http://<host>:8780/mcp` an
 }
 ```
 
-When the archive holds a single profile, no tool needs a `uid`. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element used last.
+When the archive holds a single profile, no tool needs a `uid`. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element of the latest snapshot.
 
 | Tool | Access | What it returns or does |
 |---|---|---|
 | `list_profiles` | read | Stored UIDs with nickname, Adventure Rank, character count and last refresh. |
-| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, snapshot date and whether it's in the showcase now. Optional tag filter. |
+| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Optional tag filter. |
 | `get_build` | read | One character in full: talents (base and constellation bonus), weapon, every stat Enka reports, artifacts with substats, set bonuses, tags and note. Optional `snapshot_id`. |
 | `get_build_history` | read | All snapshots of a character with the changes between them. |
 | `list_tags` | read | Tags with description, colour and members. |
@@ -142,6 +142,7 @@ The app only sends requests to these hosts:
 - `enka.network` for showcase data and images
 - `raw.githubusercontent.com/EnkaNetwork/API-docs` for character metadata and names
 - `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images missing from Enka's lists. New characters and most artifact set names come from here.
+- `raw.githubusercontent.com/frzyc/genshin-optimizer` for Genshin Optimizer's key lists, used to check the GOOD export
 
 If neither source has a name, the app stores the raw ID and marks it unresolved. The settings page lists these, and the names fill in once the sources update.
 
@@ -162,7 +163,7 @@ ruff check src tests
 DATA_DIR=./data python -m genshin_archive
 ```
 
-Tests run offline against recorded, anonymised responses in `tests/fixtures`. They also check that the English and Turkish interface files have the same keys and placeholders, and that both READMEs have the same headings, tables and code blocks.
+Tests run offline against recorded, anonymised responses in `tests/fixtures`. They also check that the English and Turkish interface files have the same keys and placeholders, and that both READMEs have the same headings, tables and code blocks. `tests/test_good.py` checks the GOOD export against Genshin Optimizer's import rules. A weekly workflow runs `scripts/check_good_keys.py`, which compares export keys for every known character, weapon and set with Genshin Optimizer's lists and fails when a spelling differs.
 
 Genshin Archive is a fan project and is not affiliated with HoYoverse. Genshin Impact and its assets are trademarks of HoYoverse.
 

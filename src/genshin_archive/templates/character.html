@@ -5,7 +5,7 @@
 
 {% if traveler %}
 <div class="flash info traveler">
-  {% if not traveler.active %}<p>{{ t('char.traveler_inactive', date=traveler.last_seen|localtime) }}</p>{% endif %}
+  {% if not traveler.active %}<p>{{ t('char.traveler_inactive', latest=t('el.' ~ traveler.latest_element) if traveler.latest_element else '?', date=traveler.last_seen|localtime) }}</p>{% endif %}
   {% if traveler.others %}<p>{{ t('char.traveler_others') }} {% for o in traveler.others %}<a href="/p/{{ profile.uid }}/c/{{ o.key }}">{{ o.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
 </div>
 {% endif %}

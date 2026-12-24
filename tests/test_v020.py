@@ -9,6 +9,7 @@ import pytest
 from genshin_archive.backup import BackupError, check_backup, create_backup, restore_backup
 from genshin_archive.db import Database
 from genshin_archive.good import export_good
+from genshin_archive.service import ArchiveError
 
 from .conftest import UID, load
 from .test_core import expire_cooldown, make_archive
@@ -57,7 +58,8 @@ def test_traveler_elements_are_separate(settings, transport, upstream):
         old = chars["10000005-504"]
         build = presenter.build_dict(old["data"], old["latest_snapshot_id"], old["fetched_at"], old["raw"],
                                      old["traveler_active"], old["last_seen"])
-        assert build["key"] == "10000005-504" and build["active_element"] is False and build["traveler_note"]
+        assert build["key"] == "10000005-504" and build["latest_element"] is False
+        assert build["last_seen"] and build["traveler_note"]
 
         good, _ = export_good(presenter.meta, archive.list_characters(profile["id"]))
         keys = {c["key"] for c in good["characters"]}
@@ -91,6 +93,7 @@ def test_migration_splits_old_traveler_record(settings, transport, upstream):
         conn.execute("INSERT INTO character_tags VALUES (?, '10000005', 1)", (pid,))
         conn.execute("INSERT INTO notes VALUES (?, '10000005', 'hello', '2026-01-01T00:00:00+00:00')", (pid,))
         conn.execute("ALTER TABLE profiles DROP COLUMN auto_refresh")
+        conn.execute("ALTER TABLE profiles DROP COLUMN auto_refresh_minutes")
         conn.execute("PRAGMA user_version = 1")
         conn.commit()
         conn.close()
@@ -153,8 +156,13 @@ def test_auto_refresh_is_opt_in(settings, transport):
         archive.set_auto_refresh(UID, True)
         assert archive.auto_refresh_due(later) == [UID]
         assert archive.auto_refresh_due() == []  # just refreshed
+        archive.set_auto_refresh(UID, True, 600)
+        assert archive.auto_refresh_due(later) == []  # 61 minutes is not enough for a 600-minute interval
+        assert archive.auto_refresh_due(later + timedelta(minutes=600)) == [UID]
+        with pytest.raises(ArchiveError):
+            archive.set_auto_refresh(UID, True, 5)
         archive.set_auto_refresh(UID, False)
-        assert archive.auto_refresh_due(later) == []
+        assert archive.auto_refresh_due(later + timedelta(days=30)) == []
         await client.aclose()
 
     asyncio.run(scenario())
@@ -165,10 +173,15 @@ def test_new_pages(settings, transport, upstream):
     with client_for(settings, transport) as tc:
         add_profile(tc)
         page = tc.get(f"/p/{UID}")
-        assert "Auto refresh: off" in page.text and f"/p/{UID}/weapons" in page.text
-        r = tc.post(f"/p/{UID}/auto-refresh", data={"on": "1"}, follow_redirects=False)
+        assert 'name="on" value="1" >' in page.text and 'value="60"' in page.text and f"/p/{UID}/weapons" in page.text
+        r = tc.post(f"/p/{UID}/auto-refresh", data={"on": "1", "minutes": "30"}, follow_redirects=False)
         assert "ok=auto_on" in r.headers["location"]
-        assert "every 60 minutes" in tc.get(f"/p/{UID}").text
+        page = tc.get(f"/p/{UID}")
+        assert 'name="on" value="1" checked' in page.text and 'value="30"' in page.text
+        bad = tc.post(f"/p/{UID}/auto-refresh", data={"on": "1", "minutes": "5"}, follow_redirects=False)
+        assert "err=auto_minutes_invalid" in bad.headers["location"]
+        off = tc.post(f"/p/{UID}/auto-refresh", data={"minutes": "30"}, follow_redirects=False)
+        assert "ok=auto_off" in off.headers["location"]
 
         weapons = tc.get(f"/p/{UID}/weapons")
         assert weapons.status_code == 200 and "Traveler (Anemo)" in weapons.text
@@ -196,5 +209,21 @@ def test_new_pages(settings, transport, upstream):
 
         tc.cookies.set("lang", "tr")
         tr = tc.get(f"/p/{UID}")
-        assert "Otomatik yenileme: açık, 60 dakikada bir" in tr.text
+        assert "Otomatik yenileme" in tr.text and "dakikada bir" in tr.text
         assert "Yedeği indir" in tc.get("/settings").text
+
+
+def test_traveler_inactive_page_names_latest_element(settings, transport, upstream):
+    with client_for(settings, transport) as tc:
+        upstream.profile = traveler_payload(upstream, 504)
+        add_profile(tc)
+        with tc.app.state.archive.db.connect() as conn:
+            conn.execute("UPDATE profiles SET next_fetch_at = NULL")
+            conn.execute("UPDATE characters SET last_seen = '2026-01-01T00:00:00+00:00'")
+        upstream.profile = traveler_payload(upstream, 508)
+        tc.post(f"/p/{UID}/refresh")
+        old = tc.get(f"/p/{UID}/c/10000005-504").text
+        assert "The Traveler&#39;s latest snapshot is Dendro" in old and "Traveler (Dendro)" in old
+        assert "latest snapshot is" not in tc.get(f"/p/{UID}/c/10000005-508").text
+        tc.cookies.set("lang", "tr")
+        assert "Gezgin&#39;in en son kaydı Doğa elementinde" in tc.get(f"/p/{UID}/c/10000005-504").text

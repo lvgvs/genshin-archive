@@ -10,6 +10,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .good_keys import GoodKeys
 from .meta import TRAVELER_IDS, MetaStore
 
 GOOD_STATS = {
@@ -39,6 +40,15 @@ ELEMENT_KEYS = {"Fire": "Pyro", "Water": "Hydro", "Wind": "Anemo", "Electric": "
                 "Ice": "Cryo", "Rock": "Geo"}
 
 
+# Names whose GO key isn't plain PascalCase of the English name. Empty today: the weekly key check
+# (scripts/check_good_keys.py) found no such case; add entries here when it reports one.
+KEY_OVERRIDES: dict[str, str] = {}
+
+
+def good_key(name: str) -> str:
+    return KEY_OVERRIDES.get(name) or pascal_key(name)
+
+
 def pascal_key(name: str) -> str:
     """'Gladiator's Finale' -> 'GladiatorsFinale', '"The Catch"' -> 'TheCatch'."""
     words = re.sub(r"[^0-9A-Za-z\s]", "", name).split()
@@ -46,16 +56,24 @@ def pascal_key(name: str) -> str:
 
 
 def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """Build a GOOD document. Returns it with a list of what was left out and why.
+
+    When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
+    character is left out (its gear is exported unequipped), an unknown weapon or artifact set is left out.
+    GO would otherwise reject the character/weapon or turn the artifact into a different set.
+    """
+    keys: GoodKeys = meta.good_keys
     out_chars, out_weapons, out_arts = [], [], []
     skipped: list[str] = []
+    if not keys.known:
+        skipped.append("Genshin Optimizer key lists not loaded yet; keys were not checked")
     for item in characters:
         data = item["data"]
         aid = data["avatar_id"]
         gear = True
-        location = None
         if aid in TRAVELER_IDS:
             # GOOD has one character per Traveler element ("TravelerAnemo") but the gear sits on
-            # location "Traveler". Only the active element carries the current weapon and artifacts.
+            # location "Traveler". Only the element of the latest snapshot carries the current gear.
             element = ELEMENT_KEYS.get(meta.character(aid, data.get("depot")).element or "")
             if not element:
                 skipped.append(f"character {aid} (Traveler without element)")
@@ -68,44 +86,57 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict
             if not name.resolved:
                 skipped.append(f"character {aid} (no English name)")
                 continue
-            key = pascal_key(name.text)  # type: ignore[arg-type]
-        info = meta.character(aid, data.get("depot"))
-        levels = data.get("skill_levels") or {}
-        order = info.skill_order or sorted(int(k) for k in levels)[:3]
-        base = [int(levels.get(str(s), 1)) for s in order] + [1, 1, 1]
-        out_chars.append({
-            "key": key,
-            "level": data.get("level", 1),
-            "constellation": data.get("constellation", 0),
-            "ascension": data.get("ascension", 0),
-            "talent": {"auto": base[0], "skill": base[1], "burst": base[2]},
-        })
-        location = location or key
-        weapon = data.get("weapon") if gear else None
+            key = good_key(name.text)  # type: ignore[arg-type]
+            location = key
+        if keys.known and key not in keys.characters:
+            skipped.append(f"character {key} (not in Genshin Optimizer yet; its gear is exported unequipped)")
+            location = ""
+        else:
+            info = meta.character(aid, data.get("depot"))
+            levels = data.get("skill_levels") or {}
+            order = info.skill_order or sorted(int(k) for k in levels)[:3]
+            base = [int(levels.get(str(s), 1)) for s in order] + [1, 1, 1]
+            out_chars.append({
+                "key": key,
+                "level": data.get("level") or 1,
+                "constellation": data.get("constellation") or 0,
+                "ascension": data.get("ascension") or 0,
+                "talent": {"auto": base[0], "skill": base[1], "burst": base[2]},
+            })
+        if not gear:
+            continue
+        weapon = data.get("weapon")
         if weapon:
             wname = meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en")
-            if wname.resolved:
+            wkey = good_key(wname.text) if wname.resolved else None  # type: ignore[arg-type]
+            if not wkey:
+                skipped.append(f"weapon {weapon.get('id')} on {key} (no English name)")
+            elif keys.known and wkey not in keys.weapons:
+                skipped.append(f"weapon {wkey} on {key} (not in Genshin Optimizer yet)")
+            else:
                 out_weapons.append({
-                    "key": pascal_key(wname.text),  # type: ignore[arg-type]
-                    "level": weapon.get("level", 1),
-                    "ascension": weapon.get("ascension", 0),
-                    "refinement": weapon.get("refinement", 1),
+                    "key": wkey,
+                    "level": weapon.get("level") or 1,
+                    "ascension": weapon.get("ascension") or 0,
+                    "refinement": weapon.get("refinement") or 1,
                     "location": location,
                     "lock": False,
                 })
-            else:
-                skipped.append(f"weapon {weapon.get('id')} on {key}")
-        for art in data.get("artifacts", []) if gear else []:
+        for art in data.get("artifacts", []):
             sname = meta.set_name(art.get("set_id"), art.get("set_hash"), "en")
+            set_key = good_key(sname.text) if sname.resolved else None  # type: ignore[arg-type]
             main = GOOD_STATS.get(art["main"]["prop"] or "")
-            if not sname.resolved or not main:
-                skipped.append(f"artifact {art.get('slot')} on {key}")
+            if not set_key or not main:
+                skipped.append(f"artifact {art.get('slot')} on {key} (unknown set or main stat)")
+                continue
+            if keys.known and set_key not in keys.sets:
+                skipped.append(f"artifact {art.get('slot')} on {key}: set {set_key} not in Genshin Optimizer yet")
                 continue
             out_arts.append({
-                "setKey": pascal_key(sname.text),  # type: ignore[arg-type]
+                "setKey": set_key,
                 "slotKey": art["slot"],
-                "level": art.get("level", 0),
-                "rarity": art.get("rarity", 5),
+                "level": art.get("level") or 0,
+                "rarity": art.get("rarity") or 5,
                 "mainStatKey": main,
                 "location": location,
                 "lock": False,

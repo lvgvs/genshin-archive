@@ -19,13 +19,14 @@ from .service import Archive, ArchiveError
 INSTRUCTIONS = """\
 Genshin Archive stores Genshin Impact character builds read from the player's in-game showcase
 through Enka.Network. Each refresh adds a dated snapshot when a build changed; characters that
-left the showcase keep their last snapshot, so `last_snapshot` can be old.
+left the showcase keep their last snapshot. `last_seen` is the last refresh that found the character in
+the showcase; `last_snapshot` is when its build last changed. Neither proves the build is the same today.
 
 You can read builds, history and tags, start a refresh, and add or remove EXISTING tags.
 You cannot create, rename or delete tags, edit notes, or change build data.
 `stats_note` in get_build says exactly what the stat values include.
 The Traveler has one record per element ("Traveler (Anemo)"). Weapon and artifacts are shared between
-elements, so only the record with `active_element: true` has the current ones.
+elements; `latest_element: true` marks the element seen in the most recent Traveler snapshot.
 When a name could not be resolved it appears as '#<id>' and is listed under `unresolved`;
 do not guess what it is.
 `uid` can be omitted when the archive has exactly one profile.
@@ -96,7 +97,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "last_refresh": p["last_fetch_at"],
                 "refresh_available_in_seconds": archive.cooldown_seconds(p),
                 "auto_refresh": bool(p.get("auto_refresh")),
-                "auto_refresh_minutes": archive.settings.auto_refresh_minutes if p.get("auto_refresh") else None,
+                "auto_refresh_minutes": archive.auto_minutes(p) if p.get("auto_refresh") else None,
             }
             for p in archive.list_profiles()
         ]}
@@ -112,7 +113,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
             card = presenter.card(item, "en")
             weapon = item["data"].get("weapon") or {}
             wname = presenter.meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en").text if weapon else None
-            extra = {"active_element": item["traveler_active"]} if item["traveler_active"] is not None else {}
+            extra = {"latest_element": item["traveler_active"]} if item["traveler_active"] is not None else {}
             result.append({
                 "character": card["name"],
                 "key": card["key"],
@@ -124,6 +125,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "refinement": card["refinement"],
                 "crit_value": card["cv"],
                 "in_showcase_now": card["in_showcase"],
+                "last_seen": card["last_seen"],
                 "last_snapshot": card["fetched_at"],
                 "tags": [t["name"] for t in card["tags"]],
                 **extra,

@@ -84,6 +84,7 @@ CREATE TABLE notes (
 
 SCHEMA_V2 = """
 ALTER TABLE profiles ADD COLUMN auto_refresh INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE profiles ADD COLUMN auto_refresh_minutes INTEGER;
 """
 
 TRAVELERS = ("10000005", "10000007")

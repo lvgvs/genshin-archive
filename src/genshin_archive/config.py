@@ -23,6 +23,7 @@ class Settings:
     enka_store: str = "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store"
     yatta_base: str = "https://gi.yatta.moe"
     auto_refresh_minutes: int = 60
+    go_consts: str = "https://raw.githubusercontent.com/frzyc/genshin-optimizer/master/libs/gi/consts/src"
 
     @property
     def db_path(self) -> Path:

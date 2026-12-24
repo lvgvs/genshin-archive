@@ -266,3 +266,5 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .weapon-row img { width: 56px; height: 56px; border-radius: 8px; background: var(--line); flex: none; }
 .restore { display: grid; gap: .5rem; max-width: 480px; }
 .weapon-list .panel { margin: 0; }
+.auto-refresh input.minutes { width: 4.5rem; }
+.auto-refresh label { display: inline-flex; gap: .3rem; align-items: center; }

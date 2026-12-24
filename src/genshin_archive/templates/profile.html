@@ -13,9 +13,9 @@
     </form>
     <div class="muted small">{{ t('profile.last_refresh') }}: {{ profile.last_fetch_at|localtime }}{% if cooldown %} · {{ t('profile.refresh_wait', s=cooldown) }}{% endif %}</div>
     <form method="post" action="/p/{{ profile.uid }}/auto-refresh" class="auto-refresh small">
-      <span class="muted">{{ t('profile.auto_refresh') }}: {{ t('profile.auto_on_state', m=auto_minutes) if profile.auto_refresh else t('profile.auto_off_state') }}</span>
-      <input type="hidden" name="on" value="{{ '0' if profile.auto_refresh else '1' }}">
-      <button type="submit" class="small-btn ghost">{{ t('profile.auto_turn_off') if profile.auto_refresh else t('profile.auto_turn_on') }}</button>
+      <label><input type="checkbox" name="on" value="1" {% if profile.auto_refresh %}checked{% endif %}> {{ t('profile.auto_refresh') }}</label>
+      <label>{{ t('profile.auto_every') }} <input type="number" name="minutes" min="10" max="10080" value="{{ auto_minutes }}" class="minutes"> {{ t('profile.auto_minutes') }}</label>
+      <button type="submit" class="small-btn ghost">{{ t('profile.auto_save') }}</button>
     </form>
   </div>
 </section>
