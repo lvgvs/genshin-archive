@@ -135,7 +135,7 @@ def test_same_name_profiles(settings, upstream):
     clash = call(tc, token, "list_characters", {"profile": first_name.upper()})
     assert "profile_ambiguous" in clash["error"] and "Use the UID" in clash["error"]
     assert UID in clash["error"] and UID2 in clash["error"]
-    assert "AR 45" in clash["error"] and "1 character;" in clash["error"] and "3 characters" in clash["error"]
+    assert "AR 45" in clash["error"] and "1 character)" in clash["error"] and "3 characters" in clash["error"]
     need = call(tc, token, "list_characters")
     assert "profile_required" in need["error"] and "AR 45" in need["error"]
     assert call(tc, token, "list_characters", {"profile": UID2})["profile"]["uid"] == UID2
