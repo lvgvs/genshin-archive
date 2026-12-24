@@ -134,7 +134,7 @@ Bunları `compose.yaml` içinde ya da `docker run` komutunda `-e` ile verirsin. 
 
 `WEB_PASSWORD` ayarlarsan uygulama bir giriş sayfası gösterir. Giriş yaptığın tarayıcıda oturumun 30 gün açık kalır, **Çıkış yap** üst menüde durur. `WEB_USER` ya da `WEB_PASSWORD` değişince bütün tarayıcılarda oturum kapanır.
 
-15 dakika içinde 10 yanlış denemeden sonra o IP adresinden giriş 15 dakika kilitlenir. Giriş sayfası 5 deneme hakkın kaldığında geri saymaya başlar, kilit seni hazırlıksız yakalamaz. Konteyneri yeniden başlatınca sayaç sıfırlanır. Kendini kilitlersen de içeri bu yolla girersin. Sınır tahmin etmeyi yavaşlatır ama yine de uzun bir şifre seç.
+15 dakika içinde 10 yanlış denemeden sonra o IP adresinden giriş 15 dakika kilitlenir. Dışarıdan bakınca aynı ev ağındaki cihazlar genelde tek bir IP adresini paylaşır, bu yüzden kilit hepsini birden etkiler. Giriş sayfası 5 deneme hakkın kaldığında geri saymaya başlar, kilit seni hazırlıksız yakalamaz. Konteyneri yeniden başlatınca sayaç sıfırlanır. Kendini kilitlersen de içeri bu yolla girersin. Sınır tahmin etmeyi yavaşlatır ama yine de uzun bir şifre seç.
 
 Betikler aynı kullanıcı adı ve şifreyi HTTP Basic ile gönderebilir (`curl -u admin:şifre`). Oradaki yanlış denemeler de aynı sınıra sayılır. Yapay zeka asistanları kendi token'larını kullanır, şifreye ihtiyaçları yok.
 

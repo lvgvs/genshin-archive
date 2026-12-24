@@ -134,7 +134,7 @@ You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is
 
 If you set `WEB_PASSWORD`, the app shows a sign-in page. You stay signed in on that browser for 30 days, and **Sign out** is in the top menu. Changing `WEB_USER` or `WEB_PASSWORD` signs out every browser.
 
-After 10 wrong attempts within 15 minutes, sign-in from that IP address is locked for 15 minutes. The sign-in page counts down from 5 attempts left, so the lock doesn't catch you off guard. Restarting the container resets the count, which is also the way back in if you lock yourself out. The limit makes guessing slow, but pick a long password anyway.
+After 10 wrong attempts within 15 minutes, sign-in from that IP address is locked for 15 minutes. From outside, all devices on one home network usually share the same IP address, so a lock hits all of them at once. The sign-in page counts down from 5 attempts left, so the lock doesn't catch you off guard. Restarting the container resets the count, which is also the way back in if you lock yourself out. The limit makes guessing slow, but pick a long password anyway.
 
 Scripts can send the same username and password as HTTP Basic (`curl -u admin:password`). Wrong attempts there count toward the same limit. AI assistants use their own tokens and don't need the password.
 
