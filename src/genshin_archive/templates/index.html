@@ -27,7 +27,7 @@
 <section class="profile-list">
   {% for p in profiles %}
   <a class="profile-card" href="/p/{{ p.uid }}">
-    <div class="profile-name">{{ p.nickname or p.uid }}</div>
+    <div class="profile-name">{% set icon = profile_icon(p.profile_picture) %}{% if icon %}<img class="avatar-mini" src="/img/{{ icon }}.png" alt="" onerror="this.remove()">{% endif %}{{ p.nickname or p.uid }}</div>
     <div class="muted small">UID {{ p.uid }}{% if server_of(p.uid) %} · {{ t('server.' ~ server_of(p.uid)) }}{% endif %}{% if p.level %} · {{ t('profile.ar') }} {{ p.level }}{% endif %}</div>
     <div class="small">{{ t('index.chars_count', n=p.char_count) }}</div>
     <div class="muted small">{{ t('profile.last_refresh') }}: {{ p.last_fetch_at|localtime }}</div>

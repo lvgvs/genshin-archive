@@ -327,3 +327,30 @@ textarea[name=cookie] { width: 100%; font-family: ui-monospace, monospace; font-
 .pager a { border-color: var(--line); background: var(--bg2); }
 .pager a:hover { text-decoration: none; border-color: var(--gold); }
 .pager .current { border-color: var(--gold); color: var(--gold); font-weight: 600; }
+
+/* Profile pages: header, section links, summary */
+.profile-id { display: flex; align-items: center; gap: .9rem; }
+.profile-id h1 { margin: 0; }
+.profile-id .avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--bg2); border: 2px solid var(--line); object-fit: cover; flex: none; }
+.small-id .avatar { width: 40px; height: 40px; }
+.profile-name { font-weight: 600; color: var(--text); }
+.profile-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; margin-bottom: 1rem; }
+.profile-nav { display: flex; flex-wrap: wrap; gap: .3rem; margin: .4rem 0 1.2rem; }
+.profile-top .profile-nav { margin: 0; }
+.profile-nav a { padding: .35rem .8rem; border-radius: 8px; color: var(--muted); border: 1px solid transparent; }
+.profile-nav a:hover { color: var(--text); text-decoration: none; border-color: var(--line); }
+.profile-nav a.active { color: var(--gold); border-color: var(--gold); background: color-mix(in srgb, var(--gold) 10%, transparent); }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; margin-bottom: 1.6rem; }
+.stat-panel { display: block; color: var(--text); }
+a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
+.stat-panel h2 { font-size: 1rem; margin: 0 0 .4rem; color: var(--muted); font-weight: 600; }
+.stat-panel h2 a { color: inherit; }
+.stat-panel .big { font-size: 2rem; font-weight: 700; line-height: 1.1; margin-bottom: .3rem; }
+.stat-panel .chips { margin-top: .3rem; }
+.star5 { color: var(--gold); }
+.star4 { color: var(--purple); }
+.section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; }
+.section-head h2 { margin: 0 0 .8rem; }
+.card.special .card-art { background: linear-gradient(160deg, #b8504a, #5c2329); }
+.avatar-mini { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin-right: .45rem; background: var(--bg2); }
+.summary-grid > .panel { margin: 0; }

@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from "_profile.html" import profile_nav, profile_title with context %}
+{% from "_card.html" import char_card with context %}
 {% block title %}{{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
 {% block content %}
 <section class="profile-head">
   <div>
-    <h1>{{ profile.nickname or profile.uid }}</h1>
-    <div class="muted">UID {{ profile.uid }}{% if server_of(profile.uid) %} · {{ t('server.' ~ server_of(profile.uid)) }}{% endif %}{% if profile.level %} · {{ t('profile.ar') }} {{ profile.level }} · {{ t('profile.wl') }} {{ profile.world_level }}{% endif %}</div>
+    {{ profile_title(profile) }}
     {% if profile.signature %}<div class="signature">“{{ profile.signature }}”</div>{% endif %}
   </div>
   <div class="head-actions">
@@ -20,57 +21,44 @@
   </div>
 </section>
 
-<section class="toolbar">
-  <div class="chips">
-    <a class="chip {% if not active_tag %}active{% endif %}" href="?sort={{ sort }}{% if active_element %}&element={{ active_element }}{% endif %}">{{ t('profile.filter_all') }}</a>
-    {% for tag in tags %}
-      <a class="chip {% if active_tag == tag.id %}active{% endif %}" style="--tag: {{ tag.color }}" href="?tag={{ tag.id }}&sort={{ sort }}{% if active_element %}&element={{ active_element }}{% endif %}">{{ tag.name }} <span class="count">{{ tag.char_count }}</span></a>
-    {% endfor %}
-    <a class="chip ghost" href="/p/{{ profile.uid }}/tags">{{ t('profile.manage_tags') }}</a>
-    <a class="chip ghost" href="/p/{{ profile.uid }}/weapons">{{ t('profile.weapons') }}</a>
-    <a class="chip ghost" href="/p/{{ profile.uid }}/artifacts">{{ t('profile.artifacts') }}</a>
-  </div>
-  <form method="get" class="filters">
-    {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
-    <select name="element" onchange="this.form.submit()" aria-label="{{ t('profile.element') }}">
-      <option value="">{{ t('profile.all_elements') }}</option>
-      {% for el in elements if el %}<option value="{{ el }}" {% if el == active_element %}selected{% endif %}>{{ t('el.' ~ el) }}</option>{% endfor %}
-    </select>
-    <select name="sort" onchange="this.form.submit()" aria-label="{{ t('profile.sort') }}">
-      {% for s in sorts %}<option value="{{ s }}" {% if s == sort %}selected{% endif %}>{{ t('sort.' ~ s) }}</option>{% endfor %}
-    </select>
-    <noscript><button type="submit">OK</button></noscript>
-  </form>
-</section>
+{{ profile_nav(profile, 'summary') }}
 
-{% if cards %}
-<section class="grid">
-  {% for c in cards %}
-  <a class="card el-{{ c.element or 'none' }} r{{ c.rarity or 0 }}" href="/p/{{ profile.uid }}/c/{{ c.key }}">
-    <div class="card-art">
-      {% if c.icon %}<img src="/img/{{ c.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endif %}
-      <span class="cons">C{{ c.constellation }}</span>
-      {% if c.weapon_icon %}<img class="weapon-mini r{{ c.weapon_rarity or 0 }}" src="/img/{{ c.weapon_icon }}.png" alt="" loading="lazy" onerror="this.style.display='none'"><span class="refine">R{{ c.refinement }}</span>{% endif %}
-      {% if c.in_showcase %}<span class="live" title="{{ t('profile.in_showcase') }}"></span>{% endif %}
-    </div>
-    <div class="card-body">
-      <div class="card-name">{{ c.name }}{% if not c.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}</div>
-      <div class="muted small">{{ t('char.level_short') }} {{ c.level }} · CV {{ c.cv }}</div>
-      <div class="muted tiny">{{ c.fetched_at|localdate }}</div>
-      {% if c.tags %}<div class="mini-tags">{% for tag in c.tags %}<span style="--tag: {{ tag.color }}">{{ tag.name }}</span>{% endfor %}</div>{% endif %}
-    </div>
+<section class="summary-grid">
+  <a class="panel stat-panel" href="/p/{{ profile.uid }}/characters">
+    <h2>{{ t('section.characters') }}</h2>
+    <div class="big">{{ summary.characters.total }}</div>
+    <div class="muted small"><span class="star5">{{ summary.characters.five }} × 5★</span> · <span class="star4">{{ summary.characters.four }} × 4★</span></div>
+    <div class="muted small">{{ t('summary.showcase', n=summary.characters.showcase) }}</div>
   </a>
-  {% endfor %}
+  <a class="panel stat-panel" href="/p/{{ profile.uid }}/weapons">
+    <h2>{{ t('section.weapons') }}</h2>
+    <div class="big">{{ summary.weapons.total }}</div>
+    <div class="muted small"><span class="star5">{{ summary.weapons.five }} × 5★</span>{% if summary.weapons.bag is not none %} · {{ t('summary.in_bag', n=summary.weapons.bag) }}{% endif %}</div>
+    <div class="muted small">{% if summary.weapons.good_at %}{{ t('summary.from_good', date=summary.weapons.good_at|localdate) }}{% else %}{{ t('summary.held_only') }}{% endif %}</div>
+  </a>
+  <a class="panel stat-panel" href="/p/{{ profile.uid }}/artifacts">
+    <h2>{{ t('section.artifacts') }}</h2>
+    <div class="big">{{ summary.artifacts.total }}</div>
+    <div class="muted small">{{ t('summary.worn', n=summary.artifacts.worn) }} · {{ t('summary.maxed', n=summary.artifacts.maxed) }}</div>
+    <div class="muted small">{% if summary.artifacts.best %}{{ t('summary.best_cv', cv=summary.artifacts.best.cv, set=summary.artifacts.best.set_name) }}{% elif summary.artifacts.good_at %}{{ t('summary.from_good', date=summary.artifacts.good_at|localdate) }}{% else %}{{ t('summary.held_only') }}{% endif %}</div>
+  </a>
+  <div class="panel stat-panel">
+    <h2><a href="/p/{{ profile.uid }}/tags">{{ t('section.tags') }}</a></h2>
+    {% if tags %}
+    <div class="chips">{% for tag in tags %}<a class="chip" style="--tag: {{ tag.color }}" href="/p/{{ profile.uid }}/characters?tag={{ tag.id }}">{{ tag.name }} <span class="count">{{ tag.char_count }}</span></a>{% endfor %}</div>
+    {% else %}
+    <p class="muted small">{{ t('summary.no_tags') }} <a href="/p/{{ profile.uid }}/tags">{{ t('tags.create') }}</a></p>
+    {% endif %}
+  </div>
 </section>
-{% else %}
-<p class="empty">{{ t('profile.empty') }}</p>
-{% endif %}
 
-<section class="profile-foot">
-  <a class="button ghost" href="/p/{{ profile.uid }}/export/good.json">{{ t('profile.export') }}</a>
-  <a class="button ghost" href="/p/{{ profile.uid }}/export/builds.json">{{ t('profile.export_json') }}</a>
-  <form method="post" action="/p/{{ profile.uid }}/delete" onsubmit='return confirm({{ t("profile.delete_confirm")|tojson }})'>
-    <button type="submit" class="danger ghost">{{ t('profile.delete') }}</button>
-  </form>
+<section>
+  <div class="section-head"><h2>{{ t('summary.recent') }}</h2><a href="/p/{{ profile.uid }}/characters?sort=recent">{{ t('summary.all_characters') }} →</a></div>
+  {% if recent %}
+  <div class="grid">{% for c in recent %}{{ char_card(c, profile) }}{% endfor %}</div>
+  {% else %}
+  <p class="empty">{{ t('profile.empty') }}</p>
+  {% endif %}
 </section>
+
 {% endblock %}

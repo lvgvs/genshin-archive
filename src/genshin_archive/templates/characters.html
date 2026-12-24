@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% from "_profile.html" import profile_top with context %}
+{% from "_card.html" import char_card with context %}
+{% block title %}{{ t('section.characters') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% block content %}
+{{ profile_top(profile, 'characters') }}
+<div class="page-head"><h1>{{ t('section.characters') }}</h1></div>
+<section class="toolbar">
+  <div class="chips">
+    <a class="chip {% if not active_tag %}active{% endif %}" href="{{ tag_url(none) }}">{{ t('profile.filter_all') }}</a>
+    {% for tag in tags %}
+      <a class="chip {% if active_tag == tag.id %}active{% endif %}" style="--tag: {{ tag.color }}" href="{{ tag_url(tag.id) }}">{{ tag.name }} <span class="count">{{ tag.char_count }}</span></a>
+    {% endfor %}
+  </div>
+  <form method="get" class="filters">
+    {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}
+    <select name="stars" onchange="this.form.submit()" aria-label="{{ t('profile.stars') }}">
+      <option value="">{{ t('profile.all_stars') }}</option>
+      {% for s in star_choices %}<option value="{{ s }}" {% if s == stars %}selected{% endif %}>{{ s }}★</option>{% endfor %}
+    </select>
+    <select name="element" onchange="this.form.submit()" aria-label="{{ t('profile.element') }}">
+      <option value="">{{ t('profile.all_elements') }}</option>
+      {% for el in elements if el %}<option value="{{ el }}" {% if el == active_element %}selected{% endif %}>{{ t('el.' ~ el) }}</option>{% endfor %}
+    </select>
+    <select name="sort" onchange="this.form.submit()" aria-label="{{ t('profile.sort') }}">
+      {% for s in sorts %}<option value="{{ s }}" {% if s == sort %}selected{% endif %}>{{ t('sort.' ~ s) }}</option>{% endfor %}
+    </select>
+    <noscript><button type="submit">OK</button></noscript>
+  </form>
+</section>
+<p class="muted small">{{ t('characters.count', n=cards|length) }}</p>
+{% if cards %}
+<section class="grid">{% for c in cards %}{{ char_card(c, profile) }}{% endfor %}</section>
+{% else %}
+<p class="empty">{{ t('characters.none') }}</p>
+{% endif %}
+{% endblock %}

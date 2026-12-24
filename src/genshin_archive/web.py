@@ -49,6 +49,8 @@ def local_date(value: str | None) -> str:
 templates.env.filters["localtime"] = local_time
 templates.env.filters["localdate"] = local_date
 templates.env.globals["server_of"] = server_of
+CHARACTER_PLACEHOLDER = "/static/character-placeholder.svg"
+templates.env.globals["placeholder"] = CHARACTER_PLACEHOLDER
 
 
 def archive_of(request: Request) -> Archive:
@@ -77,6 +79,7 @@ def render(request: Request, name: str, **ctx: Any) -> HTMLResponse:
         version=__version__,
         current_url=str(request.url.path) + (f"?{request.url.query}" if request.url.query else ""),
         flash=flash_message(request, t),
+        profile_icon=presenter_of(request).meta.profile_icon,
     )
     return templates.TemplateResponse(request, name, ctx)
 
@@ -140,9 +143,49 @@ async def add_profile(request: Request, uid: str = Form("")) -> RedirectResponse
     return refresh_redirect(profile["uid"], await archive.refresh(profile["uid"]))
 
 
+STAR_CHOICES = ("5", "4")
+
+
 @router.get("/p/{uid}", response_class=HTMLResponse)
-async def profile_page(request: Request, uid: str, tag: int | None = None, element: str | None = None,
-                       sort: str = "name") -> HTMLResponse:
+async def profile_page(request: Request, uid: str) -> HTMLResponse:
+    """Summary of the profile: characters, weapons, artifacts and tags, each linking to its own page."""
+    archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
+    profile = profile_or_404(request, uid)
+    items = archive.list_characters(profile["id"])
+    cards = [presenter.card(item, lang) for item in items]
+    recent = sorted(cards, key=lambda c: c["fetched_at"] or "", reverse=True)[:6]
+    good_weapons = archive.good_weapons(profile["id"])
+    if good_weapons:
+        weapons = {"total": len(good_weapons), "good_at": good_weapons[0]["imported_at"],
+                   "five": sum(g["count"] for g in presenter.good_weapons(good_weapons, items, lang)
+                               if g["rarity"] == 5),
+                   "bag": len([w for w in good_weapons if not w.get("location")])}
+    else:
+        held = presenter.weapons(items, lang)
+        weapons = {"total": sum(w["count"] for w in held), "good_at": None,
+                   "five": sum(w["count"] for w in held if w["rarity"] == 5), "bag": None}
+    good_arts = archive.good_artifacts(profile["id"])
+    every = presenter.artifacts(items, lang, good_arts)
+    artifacts = {"total": len(every), "good_at": good_arts[0]["imported_at"] if good_arts else None,
+                 "worn": sum(1 for a in every if a.get("holder")),
+                 "maxed": sum(1 for a in every if a.get("rarity") == 5 and a.get("level") == 20),
+                 "best": max(every, key=lambda a: a["cv"], default=None)}
+    summary = {
+        "characters": {"total": len(cards), "five": sum(1 for c in cards if c["rarity"] == 5),
+                       "four": sum(1 for c in cards if c["rarity"] == 4),
+                       "showcase": sum(1 for c in cards if c["in_showcase"])},
+        "weapons": weapons, "artifacts": artifacts,
+    }
+    return render(
+        request, "profile.html", profile=profile, summary=summary, recent=recent,
+        tags=archive.list_tags(profile["id"]), cooldown=archive.cooldown_seconds(profile),
+        auto_minutes=archive.auto_minutes(profile), section="summary",
+    )
+
+
+@router.get("/p/{uid}/characters", response_class=HTMLResponse)
+async def characters_page(request: Request, uid: str, tag: int | None = None, element: str | None = None,
+                          stars: str = "", sort: str = "name") -> HTMLResponse:
     archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
     profile = profile_or_404(request, uid)
     tags = archive.list_tags(profile["id"])
@@ -151,6 +194,9 @@ async def profile_page(request: Request, uid: str, tag: int | None = None, eleme
                       if e in ELEMENT_ORDER else 99)
     if element:
         cards = [c for c in cards if c["element"] == element]
+    stars = stars if stars in STAR_CHOICES else ""
+    if stars:
+        cards = [c for c in cards if c["rarity"] == int(stars)]
     sort = sort if sort in SORTS else "name"
     keys = {
         "name": lambda c: c["name"].casefold(),
@@ -162,11 +208,15 @@ async def profile_page(request: Request, uid: str, tag: int | None = None, eleme
         "recent": lambda c: (c["fetched_at"] or ""),
     }
     cards.sort(key=keys[sort], reverse=(sort == "recent"))
+    keep = {k: v for k, v in (("element", element or ""), ("stars", stars), ("sort", sort)) if v}
+
+    def tag_url(tag_id: int | None) -> str:
+        return "?" + urlencode({**({"tag": tag_id} if tag_id else {}), **keep})
+
     return render(
-        request, "profile.html", profile=profile, cards=cards, tags=tags, elements=elements,
-        active_tag=tag, active_element=element, sort=sort, sorts=SORTS,
-        cooldown=archive.cooldown_seconds(profile),
-        auto_minutes=archive.auto_minutes(profile),
+        request, "characters.html", profile=profile, cards=cards, tags=tags, elements=elements,
+        active_tag=tag, active_element=element, stars=stars, star_choices=STAR_CHOICES, sort=sort, sorts=SORTS,
+        tag_url=tag_url, section="characters",
     )
 
 
@@ -193,9 +243,10 @@ async def weapons_page(request: Request, uid: str) -> HTMLResponse:
     if good:
         groups = presenter.good_weapons(good, items, lang)
         return render(request, "weapons.html", profile=profile, groups=groups, weapons=None,
-                      good_at=good[0]["imported_at"], total=len(good), free=sum(g["free"] for g in groups))
+                      good_at=good[0]["imported_at"], total=len(good), free=sum(g["free"] for g in groups),
+                      section="weapons")
     return render(request, "weapons.html", profile=profile, groups=None, weapons=presenter.weapons(items, lang),
-                  good_at=None)
+                  good_at=None, section="weapons")
 
 
 ARTIFACT_SORTS = ("cv", "level", "set", "character")
@@ -252,7 +303,7 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
                        if n in (1, pages) or abs(n - page) <= 2]}
     start = (page - 1) * ARTIFACTS_PER_PAGE
     return render(request, "artifacts.html", profile=profile, artifacts=shown[start:start + ARTIFACTS_PER_PAGE],
-                  total=len(shown), pager=pager, slots=SLOT_KEYS, slot=slot,
+                  total=len(shown), pager=pager, slots=SLOT_KEYS, slot=slot, section="artifacts",
                   sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
                   sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS},
                   where=where, good_count=len(good), good_at=good[0]["imported_at"] if good else None,
@@ -367,7 +418,7 @@ async def tags_page(request: Request, uid: str) -> HTMLResponse:
     profile = profile_or_404(request, uid)
     names = {c["char_key"]: presenter.char_name(c["data"], lang)[0] for c in archive.list_characters(profile["id"])}
     return render(request, "tags.html", profile=profile, tags=archive.list_tags(profile["id"]),
-                  audit=archive.audit(profile["id"]), names=names)
+                  audit=archive.audit(profile["id"]), names=names, section="tags")
 
 
 @router.post("/p/{uid}/tags")

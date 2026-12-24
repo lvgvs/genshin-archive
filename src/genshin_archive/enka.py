@@ -186,6 +186,7 @@ def player_info(payload: dict[str, Any]) -> dict[str, Any]:
         "level": info.get("level"),
         "world_level": info.get("worldLevel"),
         "signature": info.get("signature"),
+        "profile_picture": (info.get("profilePicture") or {}).get("id"),
         "showcase_ids": [str(a.get("avatarId")) for a in info.get("showAvatarInfoList") or []],
     }
 

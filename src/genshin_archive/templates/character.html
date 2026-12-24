@@ -1,8 +1,9 @@
 {% extends "base.html" %}
+{% from "_profile.html" import profile_top with context %}
 {% from "_artifact.html" import artifact_card with context %}
 {% block title %}{{ view.name }} · Genshin Archive{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+{{ profile_top(profile, 'characters') }}
 {% if view.source == 'hoyolab' %}<div class="flash info small">{{ t('char.hoyolab_source') }}</div>{% endif %}
 
 {% if traveler %}
@@ -18,7 +19,7 @@
 
 <section class="char-hero el-{{ view.element or 'none' }}">
   <div class="splash">
-    {% if view.splash %}<img src="/img/{{ view.splash }}.png" alt="{{ view.name }}" onerror="this.src='/img/{{ view.icon }}.png'; this.classList.add('fallback')">{% endif %}
+    {% if view.splash %}<img src="/img/{{ view.splash }}.png" alt="{{ view.name }}" onerror="this.onerror=function(){this.onerror=null; this.src='{{ placeholder }}'}; this.src='{% if view.icon %}/img/{{ view.icon }}.png{% else %}{{ placeholder }}{% endif %}'; this.classList.add('fallback')">{% elif view.icon %}<img class="fallback" src="/img/{{ view.icon }}.png" alt="{{ view.name }}" onerror="this.onerror=null; this.src='{{ placeholder }}'">{% else %}<img class="fallback" src="{{ placeholder }}" alt="{{ view.name }}">{% endif %}
   </div>
   <div class="char-info">
     <h1>{{ view.name }}{% if not view.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}</h1>
@@ -80,7 +81,7 @@
       <button type="submit" class="small-btn">{{ t('char.save_tags') }}</button>
     </form>
     {% else %}
-    <p class="muted">{{ t('char.no_tags') }} <a href="/p/{{ profile.uid }}/tags">{{ t('profile.manage_tags') }}</a></p>
+    <p class="muted">{{ t('char.no_tags') }} <a href="/p/{{ profile.uid }}/tags">{{ t('section.tags') }}</a></p>
     {% endif %}
 
     <h2>{{ t('char.note') }}</h2>

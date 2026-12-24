@@ -93,6 +93,7 @@ class MetaStore:
 
     def load(self) -> None:
         self.characters = self._read("characters.json") or {}
+        self.pfps = self._read("pfps.json") or {}
         self.loc = self._read("loc.json") or {}
         for lang in LANGS:
             for kind in YATTA_KINDS:
@@ -140,6 +141,10 @@ class MetaStore:
             self._write("characters.json", await get_json(f"{store}/characters.json"))
         except (httpx.HTTPError, ValueError) as exc:
             errors.append(f"enka characters.json: {exc}")
+        try:
+            self._write("pfps.json", await get_json(f"{store}/pfps.json"))
+        except (httpx.HTTPError, ValueError) as exc:
+            errors.append(f"enka pfps.json: {exc}")
         try:
             loc = await get_json(f"{store}/loc.json")
             self._write("loc.json", {lang: loc.get(lang, {}) for lang in LANGS})
@@ -253,6 +258,14 @@ class MetaStore:
             return None
         return self.loc.get(lang, {}).get(str(text_hash)) or None
 
+    def profile_icon(self, picture_id: Any) -> str | None:
+        """Icon name of a profile picture ID ("UI_AvatarIcon_Venti_Circle"), from Enka's pfps.json."""
+        entry = self.pfps.get(str(picture_id)) or {}
+        # Enka's store has "iconPath": "UI_AvatarIcon_Venti_Circle"; the API-docs copy "/ui/....png".
+        path = str(entry.get("iconPath") or entry.get("IconPath") or "")
+        name = path.rsplit("/", 1)[-1].removesuffix(".png")
+        return name if name.startswith("UI_") else None
+
     def _yatta(self, lang: str, kind: str, item_id: Any) -> dict[str, Any] | None:
         return self.yatta.get((lang, kind), {}).get(str(item_id))
 
@@ -262,6 +275,9 @@ class MetaStore:
             meta_key = f"{avatar_id}-{depot}"
         elif avatar_id in self.characters:
             meta_key = avatar_id
+        if meta_key and not self.characters[meta_key].get("SideIconName"):
+            # Enka lists some characters with an empty entry (Manekin and Manekina); Project Amber has them.
+            meta_key = None
         if meta_key:
             c = self.characters[meta_key]
             side = c.get("SideIconName")

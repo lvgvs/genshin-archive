@@ -1,9 +1,10 @@
 {% extends "base.html" %}
+{% from "_profile.html" import profile_top with context %}
 {% from "_artifact.html" import artifact_card with context %}
 {% from "_good_import.html" import good_import with context %}
 {% block title %}{{ t('art.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
 {% block content %}
-<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+{{ profile_top(profile, 'artifacts') }}
 <div class="page-head"><h1>{{ t('art.title') }}</h1></div>
 {% if good_count %}
 <div class="flash info small">{{ t('art.note_good', n=good_count, bag=bag_count, date=good_at|localdate) }}</div>

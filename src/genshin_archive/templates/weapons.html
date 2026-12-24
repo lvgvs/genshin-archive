@@ -1,10 +1,11 @@
 {% extends "base.html" %}
+{% from "_profile.html" import profile_top with context %}
 {% from "_good_import.html" import good_import with context %}
 {% block title %}{{ t('weapons.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
 {% macro icon(w) %}{% if w.icon %}<img src="/img/{{ w.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% else %}<span class="icon-blank"></span>{% endif %}{% endmacro %}
 {% macro wname(w) %}{{ w.name }}{% if not w.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}{% endmacro %}
 {% block content %}
-<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+{{ profile_top(profile, 'weapons') }}
 <div class="page-head"><h1>{{ t('weapons.title') }}</h1></div>
 
 {% if groups is not none %}

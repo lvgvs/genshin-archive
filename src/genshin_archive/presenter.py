@@ -80,8 +80,21 @@ def fmt_value(value: float | None, pct: bool, lang: str = "en") -> str:
     return text.replace(",", ".") if lang == "tr" else text
 
 
-def element_key(element: str | None) -> str | None:
-    return ELEMENTS.get(element or "")
+HOYOLAB_ELEMENTS = {"Pyro": "pyro", "Hydro": "hydro", "Anemo": "anemo", "Electro": "electro", "Cryo": "cryo",
+                    "Geo": "geo", "Dendro": "dendro"}
+
+
+# Manekin and Manekina have a red card of their own in game.
+MANNEQUIN_IDS = {"10000117", "10000118"}
+
+
+def element_key(element: str | None, raw: dict[str, Any] | None = None) -> str | None:
+    """Element from the name lists; else from a HoYoLAB snapshot, which names it for characters whose element
+    the player picks (Manekin and Manekina have none in the lists)."""
+    if ELEMENTS.get(element or ""):
+        return ELEMENTS[element]  # type: ignore[index]
+    base = (raw or {}).get("base") if isinstance(raw, dict) else None
+    return HOYOLAB_ELEMENTS.get(str((base or {}).get("element") or "")) or None
 
 
 def talents(data: dict[str, Any], skill_order: list[int], proud_map: dict[str, int]) -> list[dict[str, Any]]:
@@ -163,11 +176,12 @@ class Presenter:
             "key": item["char_key"],
             "name": name,
             "resolved": resolved,
-            "element": element_key(info.element),
+            "element": element_key(info.element, item.get("raw")),
             "rarity": info.rarity,
             "level": data.get("level"),
             "constellation": data.get("constellation"),
             "icon": safe_icon(info.icon or info.side_icon),
+            "special": data["avatar_id"] in MANNEQUIN_IDS,
             "weapon_icon": safe_icon(weapon.get("icon")),
             "refinement": weapon.get("refinement"),
             "weapon_rarity": weapon.get("rarity"),
@@ -218,7 +232,7 @@ class Presenter:
         return {
             "name": name,
             "resolved": resolved,
-            "element": element_key(info.element),
+            "element": element_key(info.element, raw),
             "rarity": info.rarity,
             "level": data.get("level"),
             "ascension": data.get("ascension"),
@@ -360,7 +374,7 @@ class Presenter:
         out = {
             "character": name,
             "key": char_key(data),
-            "element": element_key(info.element),
+            "element": element_key(info.element, raw),
             "rarity": info.rarity,
             "level": data.get("level"),
             "ascension": data.get("ascension"),

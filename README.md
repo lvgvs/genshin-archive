@@ -10,7 +10,7 @@ Genshin Archive saves the character builds from your Genshin Impact profile show
 > [!NOTE]
 > This project is developed with AI coding assistants. The author directs the work and reviews every change.
 
-![Character grid](docs/screenshots/profile.webp)
+![Profile summary](docs/screenshots/profile.webp)
 
 ## What you get
 
@@ -22,7 +22,9 @@ A build shows splash art, weapon and artifact icons, the main stats, set bonuses
 
 The Traveler gets a separate page for each element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so only the element from your latest refresh shows your current gear. The other elements say which element was in the latest refresh and show the date their own gear is from.
 
-You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update.
+Each profile opens on a summary: your in-game name with the profile picture you picked in game, UID, server, Adventure Rank and World Level, then counts for your characters, weapons and artifacts, your tags and the characters updated most recently. The name, rank and picture follow your latest refresh. From there the Characters, Weapons, Artifacts and Tags pages hold the full lists.
+
+You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The Characters page filters by tag, star rating or element and sorts by level, constellation, crit value or last update. A character without art in the name lists, such as one just added to the game, gets a placeholder picture until the lists catch up.
 
 The weapons page lists the weapons your characters hold and who holds each one. To see your whole inventory there, bag included, upload a GOOD file (see below). The page then lists every copy from that file with its refinement, level and who holds it in the file. Upload a new file when your inventory changes.
 
@@ -68,7 +70,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.1.2
+  ghcr.io/lvgvs/genshin-archive:1.2.0
 ```
 
 ### Without Docker
@@ -76,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.1.2
+pip install git+https://github.com/lvgvs/genshin-archive@v1.2.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -157,8 +159,8 @@ The assistant gets these tools:
 
 | Tool | Access | What it does |
 |---|---|---|
-| `list_profiles` | read | Profiles the token can see: UID, in-game name, server, Adventure Rank, character count, last refresh and auto refresh. |
-| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by tag. |
+| `list_profiles` | read | Profiles the token can see: UID, in-game name, server, Adventure Rank, World Level, signature, character count, last refresh and auto refresh. |
+| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by tag and star rating. |
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |

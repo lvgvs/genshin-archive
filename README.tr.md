@@ -10,7 +10,7 @@ Genshin Archive, Genshin Impact profil vitrinindeki karakterlerin build'lerini k
 > [!NOTE]
 > Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği gözden geçiriyor.
 
-![Karakter ızgarası](docs/screenshots/profile.webp)
+![Profil özeti](docs/screenshots/profile.webp)
 
 ## Neler sunar
 
@@ -22,15 +22,17 @@ Bir build'de splash art, silah ve artifact ikonları, ana istatistikler, set bon
 
 Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden güncel ekipmanını yalnızca son yenilemedeki element gösterir. Diğer elementlerin sayfası son yenilemede hangi elementin olduğunu yazar ve kendi ekipmanının hangi tarihten kaldığını gösterir.
 
-Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengiyle verebilir, istediğin karaktere not yazabilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır.
+Her profil bir özetle açılır. En üstte oyunda seçtiğin profil resmiyle birlikte oyundaki adın, UID'in, sunucun, Macera ve Dünya Seviyen durur. Altında karakter, silah ve artifact sayıların, etiketlerin ve en son güncellenen karakterler var. Ad, seviye ve resim son yenilemeye göre güncellenir. Listelerin tamamı Karakterler, Silahlar, Artifactlar ve Etiketler sayfalarında.
+
+Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengiyle verebilir, istediğin karaktere not yazabilirsin. Karakterler sayfası etikete, yıldıza ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. İsim listelerinde görseli olmayan bir karakter, örneğin oyuna yeni gelmiş biri, listeler güncellenene kadar ortak bir yer tutucu resimle görünür.
 
 Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Orada çanta dahil bütün envanterini görmek için bir GOOD dosyası yükle (aşağıya bak). Sayfa o zaman dosyadaki her kopyayı arıtması, seviyesi ve dosyaya göre kimde olduğuyla listeler. Envanterin değişince yeni bir dosya yükle.
 
 ![Silahlar](docs/screenshots/weapons.webp)
 
-Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Her sayfada 50 parça gösterilir.
+Artifactlar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Her sayfada 50 parça gösterilir.
 
-Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifact'lar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz.
+Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifactlar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz.
 
 Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
 
@@ -68,7 +70,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.1.2
+  ghcr.io/lvgvs/genshin-archive:1.2.0
 ```
 
 ### Docker olmadan
@@ -76,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.1.2
+pip install git+https://github.com/lvgvs/genshin-archive@v1.2.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -157,8 +159,8 @@ Asistan şu araçları kullanır:
 
 | Araç | Erişim | Ne yapar |
 |---|---|---|
-| `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, sunucu, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
-| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Etikete göre süzebilir. |
+| `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, sunucu, Macera ve Dünya Seviyesi, imza, karakter sayısı, son yenileme ve otomatik yenileme. |
+| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Etikete ve yıldıza göre süzebilir. |
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
 | `list_tags` | okuma | Etiketlerin: açıklama, renk ve üyeler. |

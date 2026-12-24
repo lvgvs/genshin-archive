@@ -165,6 +165,7 @@ def test_migration_drops_the_manual_inventory(settings, transport):
     conn = sqlite3.connect(archive.db.path)
     conn.executescript("""
         DROP TABLE good_weapons;
+        ALTER TABLE profiles DROP COLUMN profile_picture;
         ALTER TABLE profiles ADD COLUMN weapon_mode TEXT NOT NULL DEFAULT 'auto';
         CREATE TABLE weapon_copies (id INTEGER PRIMARY KEY, profile_id INTEGER, weapon_id TEXT, refinement INTEGER,
             level INTEGER, ascension INTEGER, char_key TEXT, created_at TEXT);

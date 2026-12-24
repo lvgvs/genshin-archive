@@ -44,6 +44,8 @@ class FakeUpstream:
             return httpx.Response(200, json=self.profile)
         if url.endswith("/store/characters.json"):
             return httpx.Response(200, json=load("characters.json"))
+        if url.endswith("/store/pfps.json"):
+            return httpx.Response(200, json=load("pfps.json"))
         if url.endswith("/store/loc.json"):
             return httpx.Response(200, json=load("loc.json"))
         m = re.search(r"genshin-optimizer/master/libs/gi/consts/src/(\w+)\.ts$", url)

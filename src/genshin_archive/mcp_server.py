@@ -140,6 +140,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "server": SERVER_NAMES.get(server_of(p["uid"]) or ""),
                 "adventure_rank": p["level"],
                 "world_level": p["world_level"],
+                "signature": p.get("signature"),
                 "characters": p["char_count"],
                 "last_refresh": p["last_fetch_at"],
                 "refresh_available_in_seconds": archive.cooldown_seconds(p),
@@ -151,13 +152,17 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def list_characters(profile: str | None = None, tag: str | None = None) -> dict[str, Any]:
-        """List archived characters with level, constellation, weapon and tags. Optionally filter by tag name."""
+    def list_characters(profile: str | None = None, tag: str | None = None,
+                        rarity: int | None = None) -> dict[str, Any]:
+        """List archived characters with level, constellation, weapon and tags. Optionally filter by tag name
+        and by rarity (5 or 4)."""
         profile = profile_for(profile)
         tag_id = tag_for(profile, tag)["id"] if tag else None
         result = []
         for item in archive.list_characters(profile["id"], tag_id):
             card = presenter.card(item, "en")
+            if rarity is not None and card["rarity"] != rarity:
+                continue
             weapon = item["data"].get("weapon") or {}
             wname = presenter.meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en").text if weapon else None
             extra = {"latest_element": item["traveler_active"]} if item["traveler_active"] is not None else {}

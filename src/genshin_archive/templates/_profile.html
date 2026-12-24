@@ -1,0 +1,26 @@
+{# Profile header and section links, shared by every profile page. #}
+{% macro profile_nav(profile, section) %}
+<nav class="profile-nav" aria-label="{{ t('nav.profile') }}">
+  {% for key, href in [('summary', ''), ('characters', '/characters'), ('weapons', '/weapons'), ('artifacts', '/artifacts'), ('tags', '/tags')] %}
+  <a href="/p/{{ profile.uid }}{{ href }}"{% if key == section %} class="active" aria-current="page"{% endif %}>{{ t('section.' ~ key) }}</a>
+  {% endfor %}
+</nav>
+{% endmacro %}
+
+{% macro profile_title(profile, small=false) %}
+{% set icon = profile_icon(profile.profile_picture) %}
+<div class="profile-id{% if small %} small-id{% endif %}">
+  {% if icon %}<img class="avatar" src="/img/{{ icon }}.png" alt="" onerror="this.remove()">{% endif %}
+  <div>
+    {% if small %}<a class="profile-name" href="/p/{{ profile.uid }}">{{ profile.nickname or profile.uid }}</a>{% else %}<h1>{{ profile.nickname or profile.uid }}</h1>{% endif %}
+    <div class="muted{% if small %} small{% endif %}">UID {{ profile.uid }}{% if server_of(profile.uid) %} · {{ t('server.' ~ server_of(profile.uid)) }}{% endif %}{% if profile.level %} · {{ t('profile.ar') }} {{ profile.level }}{% if profile.world_level is not none %} · {{ t('profile.wl') }} {{ profile.world_level }}{% endif %}{% endif %}</div>
+  </div>
+</div>
+{% endmacro %}
+
+{% macro profile_top(profile, section) %}
+<section class="profile-top">
+  {{ profile_title(profile, small=true) }}
+  {{ profile_nav(profile, section) }}
+</section>
+{% endmacro %}

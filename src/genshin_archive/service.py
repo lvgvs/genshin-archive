@@ -123,9 +123,11 @@ class Archive:
             with self.db.connect() as conn:
                 conn.execute(
                     """UPDATE profiles SET nickname = ?, level = ?, world_level = ?, signature = ?,
+                       profile_picture = COALESCE(?, profile_picture),
                        last_fetch_at = ?, next_fetch_at = ?, last_error = ? WHERE id = ?""",
                     (
-                        info["nickname"], info["level"], info["world_level"], info["signature"], stamp,
+                        info["nickname"], info["level"], info["world_level"], info["signature"],
+                        info["profile_picture"], stamp,
                         (now + timedelta(seconds=ttl)).isoformat(),
                         "details_hidden" if details_hidden else None,
                         profile["id"],
@@ -211,7 +213,8 @@ class Archive:
                 weapon_icon=weapon.get("icon"), promote=promote, curve=curve)))
         with self.db.connect() as conn:
             if account:
-                conn.execute("UPDATE profiles SET nickname = COALESCE(nickname, ?), level = COALESCE(level, ?)"
+                # HoYoLAB reads the account live, so its name and Adventure Rank replace older ones.
+                conn.execute("UPDATE profiles SET nickname = COALESCE(?, nickname), level = COALESCE(?, level)"
                              " WHERE id = ?", (account.get("nickname"), account.get("level"), profile["id"]))
             for entry, data in converted:
                 key = char_key(data)

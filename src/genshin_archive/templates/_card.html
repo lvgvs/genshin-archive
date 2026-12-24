@@ -1,0 +1,16 @@
+{% macro char_card(c, profile) %}
+<a class="card el-{{ c.element or 'none' }} r{{ c.rarity or 0 }}{% if c.special %} special{% endif %}" href="/p/{{ profile.uid }}/c/{{ c.key }}">
+  <div class="card-art">
+    <img src="{% if c.icon %}/img/{{ c.icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ placeholder }}'">
+    <span class="cons">C{{ c.constellation }}</span>
+    {% if c.weapon_icon %}<img class="weapon-mini r{{ c.weapon_rarity or 0 }}" src="/img/{{ c.weapon_icon }}.png" alt="" loading="lazy" onerror="this.style.display='none'"><span class="refine">R{{ c.refinement }}</span>{% endif %}
+    {% if c.in_showcase %}<span class="live" title="{{ t('profile.in_showcase') }}"></span>{% endif %}
+  </div>
+  <div class="card-body">
+    <div class="card-name">{{ c.name }}{% if not c.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}</div>
+    <div class="muted small">{{ t('char.level_short') }} {{ c.level }} · CV {{ c.cv }}</div>
+    <div class="muted tiny">{{ c.fetched_at|localdate }}</div>
+    {% if c.tags %}<div class="mini-tags">{% for tag in c.tags %}<span style="--tag: {{ tag.color }}">{{ tag.name }}</span>{% endfor %}</div>{% endif %}
+  </div>
+</a>
+{% endmacro %}

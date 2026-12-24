@@ -232,7 +232,13 @@ DROP TABLE weapon_copies;
 ALTER TABLE profiles DROP COLUMN weapon_mode;
 """
 
-MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6]
+SCHEMA_V7 = """
+-- The profile picture the player picked in game (Enka's profilePicture.id); shown next to the name.
+ALTER TABLE profiles ADD COLUMN profile_picture INTEGER;
+"""
+
+MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6,
+                    SCHEMA_V7]
 
 
 def now_iso() -> str:
