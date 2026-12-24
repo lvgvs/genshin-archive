@@ -39,7 +39,7 @@
   "char.level_short": "Lv.",
   "char.talents": "Talents",
   "char.talents_inexact": "The game data doesn't know this character yet. Talent order and constellation bonus stay unknown until it updates.",
-  "char.stats": "Stats (in-game panel)",
+  "char.stats": "Stats",
   "char.weapon": "Weapon",
   "char.no_weapon": "No weapon data.",
   "char.sets": "Set bonuses",
