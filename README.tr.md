@@ -5,7 +5,7 @@
 Genshin Archive, Genshin Impact profil vitrinindeki karakterlerin build'lerini kaydeder ve tarihli bir geçmişini tutar. Bu kayıtlara tarayıcından bakabilir ya da bir yapay zeka asistanının okumasına izin verebilirsin. Kendi makinende tek bir Docker konteyneri olarak çalışır.
 
 > [!WARNING]
-> `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok. Arayüzü açabilen herkes build'lerini görebilir ve yapay zeka asistanları için token oluşturabilir. Uygulamayı ev ağında tut ya da internete açmadan önce şifre koy.
+> `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok. Arayüzü açabilen herkes arşivdeki build'lerini görebilir/değiştirebilir/silebilir ve yapay zeka asistanları için token oluşturabilir. Uygulamayı ev ağında tut ya da internete açmadan önce şifre koy.
 
 > [!NOTE]
 > Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği gözden geçiriyor.
