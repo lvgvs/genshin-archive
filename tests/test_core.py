@@ -279,3 +279,39 @@ def test_good_export_keeps_every_substat(settings, transport, upstream):
     pieces = sum(len(c["data"]["artifacts"]) for c in archive.list_characters(profile["id"]))
     assert len(good["artifacts"]) == pieces
     assert all(a["mainStatKey"] for a in good["artifacts"])
+
+
+def test_substat_upgrades_from_roll_list(settings, transport, upstream):
+    from genshin_archive.enka import substat_upgrades
+
+    venti = next(a for a in upstream.profile["avatarInfoList"] if a["avatarId"] == 10000022)
+    hutao = next(a for a in upstream.profile["avatarInfoList"] if a["avatarId"] == 10000046)
+    # Venti's flower: CR 2 rolls (5.8), EM 1 (16), CD 3 (21), ATK 2 (37)
+    assert substat_upgrades(venti)["flower"] == [1, 0, 2, 1]
+    assert substat_upgrades(hutao)["flower"] == [1, 2, 0, 1]
+    assert substat_upgrades(None) == {}
+
+
+def test_upgrades_on_page_and_mcp(settings, transport):
+    import asyncio
+
+    from fastapi.testclient import TestClient
+
+    from genshin_archive.app import create_app
+    from genshin_archive.mcp_server import create_mcp
+    from genshin_archive.tokens import current_grants
+
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        tc.post("/profiles", data={"uid": UID})
+        page = tc.get(f"/p/{UID}/c/10000022").text
+        assert 'title="Upgraded 2×"' in page and "••" in page
+        archive = app.state.archive
+        current_grants.set(frozenset({archive.get_profile(UID)["id"]}))
+
+        async def call():
+            from mcp import Client
+            async with Client(create_mcp(archive, app.state.presenter)) as c:
+                return json.loads((await c.call_tool("get_build", {"character": "Venti"})).content[0].text)
+        flower = next(a for a in asyncio.run(call())["artifacts"] if a["slot"] == "flower")
+        assert [s["upgrades"] for s in flower["subs"]] == [1, 0, 2, 1]

@@ -344,5 +344,6 @@
   "wtype.WEAPON_CLAYMORE": "Claymore",
   "wtype.WEAPON_POLE": "Polearm",
   "wtype.WEAPON_CATALYST": "Catalyst",
-  "wtype.WEAPON_BOW": "Bow"
+  "wtype.WEAPON_BOW": "Bow",
+  "char.upgrades": "Upgraded {n}×"
 }

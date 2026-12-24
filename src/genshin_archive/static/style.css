@@ -344,3 +344,4 @@ a.button.danger { background: var(--danger); color: #fff; border-color: var(--da
 .dismissed-list form { margin: 0; }
 .dismissed { margin: 1rem 0; }
 .dismissed + .inv-list { margin-top: 1rem; }
+.subs .ups { color: var(--accent); letter-spacing: .08em; font-size: .8em; margin-left: .2em; }

@@ -344,5 +344,6 @@
   "wtype.WEAPON_CLAYMORE": "Çift Elli Kılıç",
   "wtype.WEAPON_POLE": "Mızrak",
   "wtype.WEAPON_CATALYST": "Katalizör",
-  "wtype.WEAPON_BOW": "Yay"
+  "wtype.WEAPON_BOW": "Yay",
+  "char.upgrades": "{n} kez yükseldi"
 }

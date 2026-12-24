@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from .enka import char_key
+from .enka import char_key, substat_upgrades
 from .meta import TRAVELER_IDS, MetaStore
 from .stats import GROUPS, PERCENT, base_rows, full_stats
 
@@ -202,9 +202,11 @@ class Presenter:
                 "base_atk_text": fmt_value(weapon.get("base_atk"), False, lang),
             }
         arts = []
+        upgrades = substat_upgrades(raw)
         for art in data.get("artifacts", []):
             sname = self.meta.set_name(art.get("set_id"), art.get("set_hash"), lang)
             mkey, mpct = stat_info(art["main"]["prop"])
+            ups = upgrades.get(art["slot"]) or []
             arts.append({
                 **art,
                 "icon": safe_icon(art.get("icon")),
@@ -213,8 +215,9 @@ class Presenter:
                 "main_key": mkey,
                 "main_text": fmt_value(art["main"]["value"], mpct, lang),
                 "subs_view": [
-                    {"key": stat_info(s["prop"])[0], "text": fmt_value(s["value"], stat_info(s["prop"])[1], lang)}
-                    for s in art.get("subs", [])
+                    {"key": stat_info(s["prop"])[0], "text": fmt_value(s["value"], stat_info(s["prop"])[1], lang),
+                     "upgrades": ups[i] if i < len(ups) else None}
+                    for i, s in enumerate(art.get("subs", []))
                 ],
                 "cv": piece_cv(art),
             })
@@ -272,7 +275,9 @@ class Presenter:
                 "substat": {"stat": stat_info(sub["prop"])[0], "value": sub["value"]} if sub else None,
             }
         artifacts = []
+        upgrades = substat_upgrades(raw)
         for art in data.get("artifacts", []):
+            ups = upgrades.get(art["slot"]) or []
             sname = self.meta.set_name(art.get("set_id"), art.get("set_hash"), "en")
             if not sname.resolved:
                 unresolved.append(f"artifact set {art.get('set_id')}")
@@ -282,7 +287,9 @@ class Presenter:
                 "rarity": art.get("rarity"),
                 "level": art.get("level"),
                 "main": {"stat": stat_info(art["main"]["prop"])[0], "value": art["main"]["value"]},
-                "subs": [{"stat": stat_info(s["prop"])[0], "value": s["value"]} for s in art.get("subs", [])],
+                "subs": [{"stat": stat_info(s["prop"])[0], "value": s["value"],
+                          **({"upgrades": ups[i]} if i < len(ups) and ups[i] is not None else {})}
+                         for i, s in enumerate(art.get("subs", []))],
                 "crit_value": piece_cv(art),
             })
         panel = panel_view(data.get("panel") or {})

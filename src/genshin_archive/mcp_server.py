@@ -181,6 +181,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @_friendly
     def get_build(character: str, profile: str | None = None, snapshot_id: int | None = None) -> dict[str, Any]:
         """Full build of one character: talents, weapon, panel stats, artifacts with substats, set bonuses.
+        Each substat has `upgrades`: how many times it rolled on enhancement (0 = only its first roll).
 
         `character` is the English name (e.g. "Hu Tao") or the key from list_characters.
         Without `snapshot_id` the latest snapshot is returned.

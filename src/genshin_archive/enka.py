@@ -177,3 +177,30 @@ def player_info(payload: dict[str, Any]) -> dict[str, Any]:
         "signature": info.get("signature"),
         "showcase_ids": [str(a.get("avatarId")) for a in info.get("showAvatarInfoList") or []],
     }
+
+
+# appendPropIdList entries are <depot><prop><tier>, e.g. 501243 = 5-star depot, EM (24), tier 3 of 4.
+AFFIX_PROPS = {2: "FIGHT_PROP_HP", 3: "FIGHT_PROP_HP_PERCENT", 5: "FIGHT_PROP_ATTACK", 6: "FIGHT_PROP_ATTACK_PERCENT",
+               8: "FIGHT_PROP_DEFENSE", 9: "FIGHT_PROP_DEFENSE_PERCENT", 20: "FIGHT_PROP_CRITICAL",
+               22: "FIGHT_PROP_CRITICAL_HURT", 23: "FIGHT_PROP_CHARGE_EFFICIENCY", 24: "FIGHT_PROP_ELEMENT_MASTERY"}
+
+
+def substat_upgrades(raw: dict[str, Any] | None) -> dict[str, list[int | None]]:
+    """Per artifact slot, how many times each substat was upgraded (0 = only its first roll), in the
+    order of the substats. Read from the raw roll list, so it works for every stored snapshot.
+    A substat whose rolls can't be told apart gets None."""
+    out: dict[str, list[int | None]] = {}
+    for equip in (raw or {}).get("equipList") or []:
+        relic, flat = equip.get("reliquary"), equip.get("flat") or {}
+        if not relic:
+            continue
+        counts: dict[str, int] = {}
+        for affix in relic.get("appendPropIdList") or []:
+            prop = AFFIX_PROPS.get(_int(affix, 0) // 10 % 100)
+            if prop:
+                counts[prop] = counts.get(prop, 0) + 1
+        out[SLOTS.get(flat.get("equipType", ""), flat.get("equipType"))] = [
+            counts[s.get("appendPropId")] - 1 if counts.get(s.get("appendPropId")) else None
+            for s in flat.get("reliquarySubstats") or []
+        ]
+    return out
