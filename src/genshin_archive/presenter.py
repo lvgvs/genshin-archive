@@ -36,6 +36,15 @@ DMG_BONUS = ["physical_dmg", "pyro_dmg", "hydro_dmg", "anemo_dmg", "electro_dmg"
 ELEMENTS = {"Fire": "pyro", "Water": "hydro", "Wind": "anemo", "Electric": "electro", "Ice": "cryo",
             "Rock": "geo", "Grass": "dendro"}
 TALENT_LABELS = ("normal", "skill", "burst")
+STATS_NOTE = (
+    "Values match the in-game character details screen (out of combat). They include ascension stats, "
+    "2-piece set bonuses and always-on weapon and character passives. Conditional or in-combat effects "
+    "(stacks, triggers, HP thresholds, team buffs) are not included. hp/atk/def are totals; base_* is the "
+    "character base plus weapon base ATK; *_flat and *_percent come from artifacts, weapon substat, set "
+    "bonuses and passives. Stat conversions such as Staff of Homa's HP-to-ATK appear only in the totals. "
+    "Keys ending in _percent, cr, cd, er, heal, incoming_heal, *_dmg, *_res, shield_strength and "
+    "cd_reduction are percents."
+)
 ICON_RE = re.compile(r"^UI_[A-Za-z0-9_]{1,100}$")
 
 
@@ -282,9 +291,7 @@ class Presenter:
             else "talent order and constellation bonus unknown for this character (metadata missing)",
             "weapon": weapon_out,
             "stats": full_stats(raw) if raw else {k: v for k, v in panel.items() if v is not None and k != "dmg_key"},
-            "stats_note": "In-game stat values from Enka. hp/atk/def are totals; base_* is character plus weapon base, "
-                          "*_flat and *_percent are the bonuses on top. Keys ending in _percent, cr, cd, er, heal, "
-                          "*_dmg, *_res, shield_strength and cd_reduction are percents.",
+            "stats_note": STATS_NOTE,
             "artifacts": artifacts,
             "set_bonuses": [{"set": s["name"], "pieces": s["pieces"]} for s in self.set_bonuses(
                 data.get("artifacts", []), "en")],
