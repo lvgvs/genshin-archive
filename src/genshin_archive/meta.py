@@ -219,6 +219,13 @@ class MetaStore:
         return {good_key(v["name"]): int(k) for k, v in self.yatta.get(("en", "reliquary"), {}).items()
                 if v.get("name") and str(k).isdigit()}
 
+    def weapon_ids_by_good_key(self) -> dict[str, str]:
+        """GOOD weapon key ("StaffOfHoma") -> weapon ID, from Project Amber's English weapon names."""
+        from .good import good_key
+
+        return {good_key(v["name"]): str(k) for k, v in self.yatta.get(("en", "weapon"), {}).items()
+                if v.get("name") and not v.get("isWeaponSkin") and str(k).isdigit()}
+
     def reliquary_curve(self) -> dict[str, Any]:
         return self._read("yatta_reliquary_curve.json") or {}
 

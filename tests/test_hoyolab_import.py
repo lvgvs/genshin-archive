@@ -183,8 +183,12 @@ def test_good_import_round_trip(settings, transport, monkeypatch):
         assert worn > 0
         bag = [dict(a, location="", level=0) for a in good["artifacts"][:2]]
         good["artifacts"] += bag
-        r = tc.post(f"/p/{UID}/artifacts/good", files={"file": ("good.json", json.dumps(good), "application/json")})
-        assert r.status_code == 200 and f"Read {worn + 2} artifacts" in r.text
+        held = len(good["weapons"])
+        assert held > 0
+        good["weapons"] += [dict(good["weapons"][0], location="", refinement=5)]
+        r = tc.post(f"/p/{UID}/good", data={"back": "artifacts"},
+                    files={"file": ("good.json", json.dumps(good), "application/json")})
+        assert r.status_code == 200 and f"Read {worn + 2} artifacts and {held + 1} weapons" in r.text
         stored = archive.good_artifacts(pid)
         worn_snap = [a for c in archive.list_characters(pid) for a in c["data"]["artifacts"]]
         # main values from the curve equal the ones HoYoLAB sent, for every worn piece
@@ -198,10 +202,18 @@ def test_good_import_round_trip(settings, transport, monkeypatch):
         again = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
         assert len(again["artifacts"]) == worn + 2
         assert [a["location"] for a in again["artifacts"][-2:]] == ["", ""]
-        bad = tc.post(f"/p/{UID}/artifacts/good", files={"file": ("x.json", "{}", "application/json")})
+        # Weapons: each held weapon absorbs its GOOD copy; the bag copy goes back out unequipped, once.
+        assert len(again["weapons"]) == held + 1
+        assert again["weapons"][-1]["location"] == "" and again["weapons"][-1]["refinement"] == 5
+        weapons = tc.get(f"/p/{UID}/weapons").text
+        assert f"{held + 1} weapons from your GOOD import" in weapons and "In the bag" in weapons
+        assert "Full inventory from a GOOD file" in weapons
+        bad = tc.post(f"/p/{UID}/good", data={"back": "weapons"}, files={"file": ("x.json", "{}", "application/json")})
         assert "a GOOD file the app can read" in bad.text and len(archive.good_artifacts(pid)) == worn + 2
-        tc.post(f"/p/{UID}/artifacts/good/delete")
-        assert archive.good_artifacts(pid) == []
+        assert str(bad.url).endswith("/weapons?err=good_invalid")
+        tc.post(f"/p/{UID}/good/delete", data={"back": "weapons"})
+        assert archive.good_artifacts(pid) == [] and archive.good_weapons(pid) == []
+        assert "Upload a GOOD file to see your whole inventory" in tc.get(f"/p/{UID}/weapons").text
         tc.cookies.set("lang", "tr")
         assert "GOOD dosyasından" in tc.get(f"/p/{UID}/artifacts").text
 

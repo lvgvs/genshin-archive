@@ -1,5 +1,6 @@
 {% extends "base.html" %}
 {% from "_artifact.html" import artifact_card with context %}
+{% from "_good_import.html" import good_import with context %}
 {% block title %}{{ t('art.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
@@ -9,19 +10,7 @@
 {% else %}
 <div class="flash info small">{{ t('art.note') }}</div>
 {% endif %}
-<details class="panel good-import">
-  <summary>{{ t('art.good_title') }}</summary>
-  <p class="small">{{ t('art.good_hint') }}</p>
-  <form method="post" action="/p/{{ profile.uid }}/artifacts/good" enctype="multipart/form-data" class="inline">
-    <input type="file" name="file" accept=".json,application/json" required aria-label="{{ t('art.good_file') }}">
-    <button type="submit" class="small-btn">{{ t('art.good_upload') }}</button>
-  </form>
-  {% if good_count %}
-  <form method="post" action="/p/{{ profile.uid }}/artifacts/good/delete" class="inline">
-    <button type="submit" class="small-btn ghost">{{ t('art.good_delete') }}</button>
-  </form>
-  {% endif %}
-</details>
+{{ good_import(profile, 'artifacts', good_count) }}
 
 <section class="toolbar">
   <div class="chips">

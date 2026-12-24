@@ -83,7 +83,6 @@ def _add_artifact(meta: MetaStore, keys: GoodKeys, art: dict[str, Any], location
 
 def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 free_weapons: list[dict[str, Any]] | None = None,
-                held_weapons: dict[str, dict[str, Any]] | None = None,
                 bag: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
 
@@ -136,11 +135,6 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
         if not gear:
             continue
         weapon = data.get("weapon")
-        copy = (held_weapons or {}).get(item["char_key"])
-        if weapon and copy and str(copy["weapon_id"]) == str(weapon.get("id")):
-            # The inventory copy can be ahead of an old snapshot; it never lags behind it.
-            weapon = {**weapon, "level": copy["level"], "ascension": copy["ascension"],
-                      "refinement": copy["refinement"]}
         if weapon:
             wname = meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en")
             wkey = good_key(wname.text) if wname.resolved else None  # type: ignore[arg-type]
@@ -160,13 +154,13 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
         for art in data.get("artifacts", []):
             _add_artifact(meta, keys, art, location, f"on {key}", out_arts, skipped)
     for copy in free_weapons or []:
-        # Copies from the manual weapon inventory that no character holds go in unequipped.
+        # Weapons from the last GOOD import that no snapshot shows (see weapons.spare_weapons): unequipped.
         wname = meta.weapon_name(copy["weapon_id"], None, "en")
         wkey = good_key(wname.text) if wname.resolved else None  # type: ignore[arg-type]
         if not wkey:
-            skipped.append(f"weapon {copy['weapon_id']} in inventory (no English name)")
+            skipped.append(f"weapon {copy['weapon_id']} from GOOD import (no English name)")
         elif keys.known and wkey not in keys.weapons:
-            skipped.append(f"weapon {wkey} in inventory (not in Genshin Optimizer yet)")
+            skipped.append(f"weapon {wkey} from GOOD import (not in Genshin Optimizer yet)")
         else:
             out_weapons.append({
                 "key": wkey,
@@ -265,4 +259,33 @@ def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]
             "location": str(art.get("location") or ""),
             "lock": bool(art.get("lock")),
         })
+    return out, skipped
+
+
+def parse_good_weapons(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    """Weapons of a GOOD file, each with its weapon ID and GOOD `location` (character key, or "" for the bag).
+    A file without a weapons list gives none. Returns them with a list of what was left out and why."""
+    if not isinstance(doc, dict) or doc.get("format") != "GOOD":
+        raise GoodImportError("good_invalid")
+    raw = doc.get("weapons")
+    if not isinstance(raw, list):
+        return [], []
+    ids = meta.weapon_ids_by_good_key()
+    out: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    for i, w in enumerate(raw, start=1):
+        if not isinstance(w, dict):
+            skipped.append(f"weapon {i}: not an object")
+            continue
+        weapon_id = ids.get(str(w.get("key")))
+        try:
+            level, refinement = int(w.get("level")), int(w.get("refinement"))
+            ascension = int(w["ascension"]) if w.get("ascension") is not None else ascension_for(level)
+        except (TypeError, ValueError):
+            level = refinement = ascension = -1
+        if weapon_id is None or not (1 <= level <= 90) or not (1 <= refinement <= 5) or not (0 <= ascension <= 6):
+            skipped.append(f"weapon {i}: {w.get('key')} (unknown weapon, level, refinement or ascension)")
+            continue
+        out.append({"weapon_id": weapon_id, "level": level, "ascension": ascension, "refinement": refinement,
+                    "location": str(w.get("location") or ""), "lock": bool(w.get("lock"))})
     return out, skipped

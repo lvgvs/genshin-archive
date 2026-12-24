@@ -24,7 +24,7 @@
     <h1>{{ view.name }}{% if not view.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}</h1>
     <div class="badges">
       {% if view.element %}<span class="badge el">{{ t('el.' ~ view.element) }}</span>{% endif %}
-      {% if view.rarity %}<span class="badge">{{ view.rarity }}★</span>{% endif %}
+      {% if view.rarity %}<span class="badge stars{{ view.rarity }}">{{ view.rarity }}★</span>{% endif %}
       <span class="badge">{{ t('char.level_short') }} {{ view.level }}</span>
       <span class="badge">C{{ view.constellation }}</span>
       {% if view.friendship %}<span class="badge">♥ {{ view.friendship }}</span>{% endif %}

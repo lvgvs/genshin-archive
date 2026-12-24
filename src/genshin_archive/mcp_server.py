@@ -18,7 +18,7 @@ from .good import export_good as good_export
 from .presenter import Presenter
 from .service import Archive, ArchiveError
 from .tokens import current_grants
-from .weapons import WeaponInventory, holders_from
+from .weapons import spare_weapons
 
 INSTRUCTIONS = """\
 Genshin Archive stores Genshin Impact character builds read from the player's in-game showcase
@@ -37,10 +37,8 @@ Every tool takes an optional `profile`: a UID or the in-game name (nickname) fro
 When this token sees one profile, leave `profile` out; don't ask the user for it. With several profiles,
 ask the user which one they mean instead of guessing. Two profiles can share a name; then use the UID and,
 when asking, tell them apart by Adventure Rank or characters.
-Weapons: a profile can keep a weapon inventory by hand (list_weapons mode "manual"). Then list_characters
-and get_build carry `weapon_inventory`: "matched" (with the inventory copy's refinement and level, which can
-be ahead of an old snapshot), "unmatched" (the user hasn't said which copy it is yet) or "not_held_anymore"
-(the user said the character no longer holds the weapon shown in its snapshot; don't assume it does).
+Weapons and artifacts in the bag are only known from the user's last GOOD import (list_weapons source "good",
+list_artifacts good_import true). That file is from the date it was imported; character snapshots can be newer.
 """
 
 
@@ -71,7 +69,6 @@ SERVER_NAMES = {"america": "America", "europe": "Europe", "asia": "Asia", "tw_hk
 
 def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     mcp = MCPServer("genshin-archive", version=__version__, instructions=INSTRUCTIONS)
-    inventory = WeaponInventory(archive.db)
     read_only = ToolAnnotations(read_only_hint=True, open_world_hint=False)
     tag_write = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True,
                                 open_world_hint=False)
@@ -159,7 +156,6 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         profile = profile_for(profile)
         tag_id = tag_for(profile, tag)["id"] if tag else None
         result = []
-        status = inventory.status(profile["id"], holders_from(archive.list_characters(profile["id"])))
         for item in archive.list_characters(profile["id"], tag_id):
             card = presenter.card(item, "en")
             weapon = item["data"].get("weapon") or {}
@@ -180,7 +176,6 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "last_snapshot": card["fetched_at"],
                 "tags": [t["name"] for t in card["tags"]],
                 **extra,
-                **({"weapon_inventory": status[item["char_key"]]} if item["char_key"] in status else {}),
             })
         return {"profile": {"uid": profile["uid"], "nickname": profile["nickname"]},
                 "characters": sorted(result, key=lambda r: r["character"])}
@@ -206,10 +201,6 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         build["tags"] = [t["name"] for t in item["tags"]]
         build["note"] = archive.get_note(profile["id"], key) or None
         build["profile"] = {"uid": profile["uid"], "nickname": profile["nickname"]}
-        if snapshot_id is None or snap["id"] == snaps[0]["id"]:
-            status = inventory.status(profile["id"], holders_from(archive.list_characters(profile["id"])))
-            if key in status:
-                build["weapon_inventory"] = status[key]
         return build
 
     @mcp.tool(annotations=read_only)
@@ -234,41 +225,25 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     def list_weapons(profile: str | None = None) -> dict[str, Any]:
         """The user's weapons.
 
-        mode "manual": the user keeps their weapon inventory by hand. `copies` lists every copy with
-        refinement and level; `held_by` is the character holding it in their latest snapshot, or null when
-        it's free (in the bag). A held copy's values are never lower than the snapshot's; they can be higher
-        when the snapshot is older than what the user entered (see snapshot_refinement/snapshot_level).
-        `unlinked` are weapons seen on characters that the user hasn't matched to a
-        copy yet. `not_held_anymore` are characters whose snapshot shows a weapon the user says they no longer
-        hold. This is the place to look for unused weapons.
-        mode "auto": no inventory; `weapons` lists only what archived characters hold, from each character's
-        latest snapshot. A weapon moved to a character that hasn't been in the showcase since can appear on
-        both. Weapons in the bag are unknown.
+        source "good": the whole inventory, bag included, from the user's last GOOD import (`imported_at`).
+        `held_by` is the character holding the copy in that file, or null when it's in the bag. Snapshots
+        newer than the file can show a character with another weapon. This is the place to look for unused
+        weapons.
+        source "snapshots": no GOOD import; only what archived characters hold, from each character's latest
+        snapshot. A weapon moved to a character that hasn't been in the showcase since can appear on both.
+        Weapons in the bag are unknown.
         """
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
-        if inventory.mode(profile["id"]) == "manual":
-            holders = holders_from(chars)
-            pending = presenter.pending(inventory.sync(profile["id"], holders), "en")
-            groups = presenter.inventory(inventory.copies(profile["id"]), holders, "en")
-            return {
-                "mode": "manual",
-                "copies": [
-                    {"weapon": g["name"], "id": g["id"], "rarity": g["rarity"], "type": g["type_name"],
-                     "refinement": c["refinement"], "level": c["level"],
-                     "held_by": {"character": c["holder"]["character"], "snapshot_at": c["holder"]["fetched_at"],
-                                 "snapshot_refinement": c["holder"]["refinement"],
-                                 "snapshot_level": c["holder"]["level"]}
-                     if c["holder"] else None}
-                    for g in groups for c in g["copies"]
-                ],
-                "unlinked": [{"character": p["character"], "weapon": p["name"], "refinement": p["refinement"],
-                              "level": p["level"], "snapshot_at": p["fetched_at"]} for p in pending],
-                "not_held_anymore": [{"character": d["character"], "weapon": d["name"], "snapshot_at": d["fetched_at"]}
-                                     for d in presenter.pending(inventory.dismissed(profile["id"], holders), "en")],
-            }
+        good = archive.good_weapons(profile["id"])
+        if good:
+            return {"source": "good", "imported_at": good[0]["imported_at"], "weapons": [
+                {"weapon": g["name"], "id": g["id"], "rarity": g["rarity"], "type": g["type_name"], "count": g["count"],
+                 "copies": [{"refinement": c["refinement"], "level": c["level"],
+                             "held_by": c["holder"]["character"] if c["holder"] else None} for c in g["copies"]]}
+                for g in presenter.good_weapons(good, chars, "en")]}
         items = presenter.weapons(chars, "en")
-        return {"mode": "auto", "weapons": [
+        return {"source": "snapshots", "weapons": [
             {"weapon": w["name"], "id": w["id"], "rarity": w["rarity"], "count": w["count"],
              "owners": [{"character": o["character"], "level": o["level"], "refinement": o["refinement"],
                          "in_showcase_now": o["in_showcase"], "snapshot_at": o["fetched_at"]} for o in w["owners"]]}
@@ -360,19 +335,13 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def export_good(profile: str | None = None) -> dict[str, Any]:
-        """Export the latest builds in GOOD format (importable into Genshin Optimizer). Artifacts from the
-        user's last GOOD import that no snapshot shows are included unequipped."""
+        """Export the latest builds in GOOD format (importable into Genshin Optimizer). Weapons and artifacts
+        from the user's last GOOD import that no snapshot shows are included unequipped."""
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
-        free: list[dict[str, Any]] = []
-        held: dict[str, dict[str, Any]] = {}
-        if inventory.mode(profile["id"]) == "manual":
-            inventory.sync(profile["id"], holders_from(chars))
-            copies = inventory.copies(profile["id"])
-            free = [c for c in copies if not c["char_key"]]
-            held = {c["char_key"]: c for c in copies if c["char_key"]}
+        free = spare_weapons(archive.good_weapons(profile["id"]), chars)
         bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(chars))
-        good, skipped = good_export(presenter.meta, chars, free, held, bag)
+        good, skipped = good_export(presenter.meta, chars, free, bag)
         return {"good": good, "skipped": skipped}
 
     return mcp

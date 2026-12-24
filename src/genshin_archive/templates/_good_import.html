@@ -1,0 +1,18 @@
+{# GOOD upload, shown on the Artifacts and Weapons pages. Both post to the same import. #}
+{% macro good_import(profile, back, has_good) %}
+<details class="panel good-import">
+  <summary>{{ t('good.title') }}</summary>
+  <p class="small">{{ t('good.hint') }}</p>
+  <form method="post" action="/p/{{ profile.uid }}/good" enctype="multipart/form-data" class="inline">
+    <input type="hidden" name="back" value="{{ back }}">
+    <input type="file" name="file" accept=".json,application/json" required aria-label="{{ t('good.file') }}">
+    <button type="submit" class="small-btn">{{ t('good.upload') }}</button>
+  </form>
+  {% if has_good %}
+  <form method="post" action="/p/{{ profile.uid }}/good/delete" class="inline">
+    <input type="hidden" name="back" value="{{ back }}">
+    <button type="submit" class="small-btn ghost">{{ t('good.delete') }}</button>
+  </form>
+  {% endif %}
+</details>
+{% endmacro %}

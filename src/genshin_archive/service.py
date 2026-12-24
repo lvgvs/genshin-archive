@@ -242,25 +242,35 @@ class Archive:
 
     # ---------------------------------------------------------- GOOD import
 
-    def replace_good_artifacts(self, profile_id: int, artifacts: list[dict[str, Any]]) -> str:
+    def replace_good(self, profile_id: int, artifacts: list[dict[str, Any]],
+                     weapons: list[dict[str, Any]]) -> str:
+        """Store a GOOD import: its artifacts and weapons replace the previous import of this profile."""
         stamp = now_iso()
         with self.db.connect() as conn:
-            conn.execute("DELETE FROM good_artifacts WHERE profile_id = ?", (profile_id,))
-            conn.executemany(
-                "INSERT INTO good_artifacts (profile_id, imported_at, location, data) VALUES (?, ?, ?, ?)",
-                [(profile_id, stamp, a.get("location") or "", json.dumps(a)) for a in artifacts],
-            )
+            for table, rows in (("good_artifacts", artifacts), ("good_weapons", weapons)):
+                conn.execute(f"DELETE FROM {table} WHERE profile_id = ?", (profile_id,))  # noqa: S608
+                conn.executemany(
+                    f"INSERT INTO {table} (profile_id, imported_at, location, data) VALUES (?, ?, ?, ?)",  # noqa: S608
+                    [(profile_id, stamp, r.get("location") or "", json.dumps(r)) for r in rows],
+                )
         return stamp
 
-    def delete_good_artifacts(self, profile_id: int) -> None:
+    def delete_good(self, profile_id: int) -> None:
         with self.db.connect() as conn:
             conn.execute("DELETE FROM good_artifacts WHERE profile_id = ?", (profile_id,))
+            conn.execute("DELETE FROM good_weapons WHERE profile_id = ?", (profile_id,))
 
-    def good_artifacts(self, profile_id: int) -> list[dict[str, Any]]:
+    def _good_rows(self, table: str, profile_id: int) -> list[dict[str, Any]]:
         with self.db.connect() as conn:
-            rows = conn.execute("SELECT imported_at, data FROM good_artifacts WHERE profile_id = ? ORDER BY id",
+            rows = conn.execute(f"SELECT imported_at, data FROM {table} WHERE profile_id = ? ORDER BY id",  # noqa: S608
                                 (profile_id,)).fetchall()
         return [{**json.loads(r["data"]), "imported_at": r["imported_at"]} for r in rows]
+
+    def good_artifacts(self, profile_id: int) -> list[dict[str, Any]]:
+        return self._good_rows("good_artifacts", profile_id)
+
+    def good_weapons(self, profile_id: int) -> list[dict[str, Any]]:
+        return self._good_rows("good_weapons", profile_id)
 
     # ---------------------------------------------------------- characters
 

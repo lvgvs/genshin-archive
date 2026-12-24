@@ -1,19 +1,31 @@
 {% extends "base.html" %}
+{% from "_good_import.html" import good_import with context %}
 {% block title %}{{ t('weapons.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
 {% macro icon(w) %}{% if w.icon %}<img src="/img/{{ w.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% else %}<span class="icon-blank"></span>{% endif %}{% endmacro %}
 {% macro wname(w) %}{{ w.name }}{% if not w.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}{% endmacro %}
 {% block content %}
 <p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
-<div class="page-head">
-  <h1>{{ t('weapons.title') }}</h1>
-  {% if manual %}<a class="button" href="/p/{{ profile.uid }}/weapons/catalog">{{ t('inv.add') }}</a>{% endif %}
-</div>
+<div class="page-head"><h1>{{ t('weapons.title') }}</h1></div>
 
-{% if not manual %}
-<div class="flash info auto-note">
-  <p>{{ t('inv.auto_note') }}</p>
-  <a class="button ghost small-btn" href="/p/{{ profile.uid }}/weapons/start">{{ t('inv.manage') }}</a>
-</div>
+{% if groups is not none %}
+<div class="flash info small">{{ t('weapons.note_good', total=total, free=free, date=good_at|localdate) }}</div>
+{{ good_import(profile, 'weapons', true) }}
+<section class="weapon-list">
+  {% for g in groups %}
+  <div class="panel weapon-row r{{ g.rarity or 0 }}" id="w{{ g.id }}">
+    {{ icon(g) }}
+    <div>
+      <div class="item-name">{{ wname(g) }}{% if g.count > 1 %} <span class="badge">×{{ g.count }}</span>{% endif %}</div>
+      <div class="small">
+        {% for c in g.copies %}{% if c.holder %}{% if c.holder.key %}<a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a>{% else %}{{ c.holder.character }}{% endif %}{% else %}<span class="muted">{{ t('weapons.bag') }}</span>{% endif %} <span class="muted">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<div class="flash info small">{{ t('weapons.note_snapshots') }}</div>
+{{ good_import(profile, 'weapons', false) }}
 {% if weapons %}
 <section class="weapon-list">
   {% for w in weapons %}
@@ -31,114 +43,5 @@
 {% else %}
 <p class="empty">{{ t('weapons.empty') }}</p>
 {% endif %}
-
-{% else %}
-<p class="muted small">{{ t('inv.summary', total=total, free=free) }}</p>
-
-{% if pending %}
-<section class="panel pending" id="unlinked">
-  <h2>{{ t('inv.pending_title', n=pending|length) }}</h2>
-  <p class="small">{{ t('inv.pending_hint') }}</p>
-  {% if no_candidates > 1 %}
-  <form method="post" action="/p/{{ profile.uid }}/weapons/match-new" class="bulk">
-    <button type="submit" class="small-btn ghost">{{ t('inv.add_all_new', n=no_candidates) }}</button>
-  </form>
-  {% endif %}
-  {% for p in pending %}
-  <form method="post" action="/p/{{ profile.uid }}/weapons/match" class="match r{{ p.rarity or 0 }}">
-    <input type="hidden" name="char_key" value="{{ p.char_key }}">
-    <div class="match-head">
-      {{ icon(p) }}
-      <div>
-        <div class="item-name">{{ wname(p) }}</div>
-        <div class="small"><a href="/p/{{ profile.uid }}/c/{{ p.char_key }}">{{ p.character }}</a> · R{{ p.refinement }} · {{ t('char.level_short') }} {{ p.level }}</div>
-        <div class="muted tiny">{{ t('inv.seen_on', date=p.fetched_at|localdate) }}</div>
-      </div>
-    </div>
-    <fieldset class="choices">
-      <legend class="tiny muted">{% if p.candidates %}{{ t('inv.which_copy') }}{% else %}{{ t('inv.no_free_copy') }}{% endif %}</legend>
-      {% for c in p.candidates %}
-      <label class="choice"><input type="radio" name="choice" value="{{ c.id }}" {% if loop.first and p.candidates|length == 1 %}checked{% endif %} required>
-        <span>{{ t('inv.free_copy', r=c.refinement, level=c.level) }}{% if (c.result_r, c.result_level) != (c.refinement, c.level) %} <span class="muted tiny">{{ t('inv.becomes', r=c.result_r, level=c.result_level) }}</span>{% endif %}</span></label>
-      {% endfor %}
-      <label class="choice"><input type="radio" name="choice" value="new" {% if not p.candidates %}checked{% endif %} required>
-        {{ t('inv.as_new_copy') }}</label>
-      <label class="choice"><input type="radio" name="choice" value="dismiss" required>
-        {{ t('inv.dismiss') }}</label>
-    </fieldset>
-    <button type="submit" class="small-btn">{{ t('inv.match') }}</button>
-  </form>
-  {% endfor %}
-  <p class="muted tiny">{{ t('inv.match_note') }}</p>
-</section>
-{% endif %}
-
-{% if dismissed %}
-<details class="panel dismissed">
-  <summary>{{ t('inv.dismissed_title', n=dismissed|length) }}</summary>
-  <p class="muted small">{{ t('inv.dismissed_hint') }}</p>
-  <ul class="dismissed-list">
-    {% for d in dismissed %}
-    <li>
-      <span><a href="/p/{{ profile.uid }}/c/{{ d.char_key }}">{{ d.character }}</a> · {{ d.name }} · R{{ d.refinement }} · {{ t('char.level_short') }} {{ d.level }} <span class="muted tiny">{{ t('inv.seen_on', date=d.fetched_at|localdate) }}</span></span>
-      <form method="post" action="/p/{{ profile.uid }}/weapons/undismiss"><input type="hidden" name="char_key" value="{{ d.char_key }}"><button type="submit" class="link-btn tiny">{{ t('inv.undismiss') }}</button></form>
-    </li>
-    {% endfor %}
-  </ul>
-</details>
-{% endif %}
-
-{% if groups %}
-<section class="inv-list">
-  {% for g in groups %}
-  <div class="panel inv-group r{{ g.rarity or 0 }}" id="w{{ g.id }}">
-    <div class="inv-head">
-      {{ icon(g) }}
-      <div>
-        <div class="item-name">{{ wname(g) }}{% if g.count > 1 %} <span class="badge">×{{ g.count }}</span>{% endif %}</div>
-        <div class="muted tiny">{% if g.rarity %}{{ '★' * g.rarity }}{% endif %}{% if g.type_name %} · {{ g.type_name }}{% endif %}</div>
-      </div>
-    </div>
-    <ul class="copies">
-      {% for c in g.copies %}
-      <li class="copy{% if not c.holder %} free{% endif %}">
-        <span class="copy-vals">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>
-        {% if c.holder %}
-        <form method="post" action="/p/{{ profile.uid }}/weapons/copy/{{ c.id }}/unlink" class="unlink"><button type="submit" class="link-btn tiny" title="{{ t('inv.unlink_hint') }}">{{ t('inv.unlink') }}</button></form>
-        <span class="copy-holder"><a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a> {% if c.holder.differs %}<span class="muted tiny">{{ t('inv.snapshot_differs', date=c.holder.fetched_at|localdate, r=c.holder.refinement, level=c.holder.level) }}</span>{% else %}<span class="muted tiny nowrap">{{ t('inv.seen_on', date=c.holder.fetched_at|localdate) }}</span>{% endif %}</span>
-        {% else %}
-        <span class="copy-holder muted">{{ t('inv.free') }}</span>
-        <details class="copy-edit">
-          <summary class="tiny">{{ t('inv.edit') }}</summary>
-          <form method="post" action="/p/{{ profile.uid }}/weapons/copy/{{ c.id }}/edit" class="copy-form">
-            <label class="tiny">{{ t('inv.refinement') }} <select name="refinement">{% for r in range(1, 6) %}<option value="{{ r }}" {% if r == c.refinement %}selected{% endif %}>R{{ r }}</option>{% endfor %}</select></label>
-            <label class="tiny">{{ t('inv.level') }} <input type="number" name="level" min="1" max="90" value="{{ c.level }}" required></label>
-            <button type="submit" class="small-btn">{{ t('inv.save') }}</button>
-          </form>
-          <div class="copy-actions">
-            <form method="post" action="/p/{{ profile.uid }}/weapons/copy/{{ c.id }}/duplicate"><button type="submit" class="small-btn ghost">{{ t('inv.duplicate') }}</button></form>
-            <form method="post" action="/p/{{ profile.uid }}/weapons/copy/{{ c.id }}/delete" onsubmit='return confirm({{ t("inv.delete_confirm")|tojson }})'><button type="submit" class="small-btn ghost danger">{{ t('inv.delete') }}</button></form>
-          </div>
-        </details>
-        {% endif %}
-      </li>
-      {% endfor %}
-    </ul>
-  </div>
-  {% endfor %}
-</section>
-<p class="muted tiny">{{ t('inv.linked_note') }}</p>
-{% else %}
-<p class="empty">{{ t('inv.empty') }} <a href="/p/{{ profile.uid }}/weapons/catalog">{{ t('inv.add') }}</a></p>
-{% endif %}
-
-<section class="panel danger-zone inv-stop">
-  <h2>{{ t('inv.stop_title') }}</h2>
-  <p class="small">{{ t('inv.stop_hint') }}</p>
-  <form method="post" action="/p/{{ profile.uid }}/weapons/stop" onsubmit='return confirm({{ t("inv.stop_confirm")|tojson }})'>
-    <input type="hidden" name="confirm" value="1">
-    <button type="submit" class="small-btn danger ghost">{{ t('inv.stop_button') }}</button>
-  </form>
-</section>
 {% endif %}
 {% endblock %}

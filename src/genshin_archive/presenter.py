@@ -263,27 +263,40 @@ class Presenter:
         Inactive Traveler elements are skipped: their pieces are what the Traveler wore back then."""
         result = self._worn_artifacts(items, lang)
         if good:
-            from .good import good_key
-
-            names = {}
-            for item in items:
-                if item["data"]["avatar_id"] in TRAVELER_IDS:
-                    if item.get("traveler_active") is not False:
-                        names["Traveler"] = (self.char_name(item["data"], lang)[0], item["char_key"])
-                    continue
-                en = self.meta.char_name(item["data"]["avatar_id"], item["data"].get("depot"), "en")
-                if en.resolved:
-                    names[good_key(en.text)] = (self.char_name(item["data"], lang)[0], item["char_key"])  # type: ignore[arg-type]
+            names = self.good_names(items, lang)
             for art in unmatched(good, worn_pieces(items)):
                 view = self.artifact_view(art, [], lang)
-                loc = art.get("location") or ""
-                if loc.startswith("Traveler"):
-                    loc = "Traveler"
-                name, key = names.get(loc, (loc, None)) if loc else (None, None)
+                name, key = self.good_holder(names, art.get("location"))
                 view["holder"] = None
                 view["good"] = {"imported_at": art.get("imported_at"), "location": name, "key": key}
                 result.append(view)
         return result
+
+    def good_names(self, items: list[dict[str, Any]], lang: str) -> dict[str, tuple[str, str]]:
+        """GOOD character key ("HuTao", "Traveler") -> (name in `lang`, archive char_key)."""
+        from .good import good_key
+
+        names = {}
+        for item in items:
+            if item["data"]["avatar_id"] in TRAVELER_IDS:
+                if item.get("traveler_active") is not False:
+                    names["Traveler"] = (self.char_name(item["data"], lang)[0], item["char_key"])
+                continue
+            en = self.meta.char_name(item["data"]["avatar_id"], item["data"].get("depot"), "en")
+            if en.resolved:
+                names[good_key(en.text)] = (self.char_name(item["data"], lang)[0], item["char_key"])  # type: ignore[arg-type]
+        return names
+
+    @staticmethod
+    def good_holder(names: dict[str, tuple[str, str]], location: str | None) -> tuple[str | None, str | None]:
+        """Who a GOOD item is on: (name, char_key); (GOOD key, None) for a character not in the archive;
+        (None, None) for the bag."""
+        loc = location or ""
+        if loc.startswith("Traveler"):
+            loc = "Traveler"
+        if not loc:
+            return None, None
+        return names.get(loc, (loc, None))
 
     def _worn_artifacts(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
         result = []
@@ -409,93 +422,38 @@ class Presenter:
         result.sort(key=lambda g: (-(g["rarity"] or 0), g["name"].casefold()))
         return result
 
-    # ------------------------------------------------------- weapon inventory
+    # ------------------------------------------------------------ GOOD weapons
 
-    def _weapon_head(self, weapon_id: str, lang: str, holder: dict[str, Any] | None = None) -> dict[str, Any]:
+    def _weapon_head(self, weapon_id: str, lang: str) -> dict[str, Any]:
         info = self.meta.weapon_info(weapon_id) or {}
-        name = self.meta.weapon_name(weapon_id, holder.get("name_hash") if holder else None, lang)
+        name = self.meta.weapon_name(weapon_id, None, lang)
         return {
             "id": str(weapon_id),
             "name": name.text or f"#{weapon_id}",
             "resolved": name.resolved,
-            "rarity": info.get("rarity") or (holder or {}).get("rarity"),
-            "icon": safe_icon(info.get("icon") or (holder or {}).get("icon")),
+            "rarity": info.get("rarity"),
+            "icon": safe_icon(info.get("icon")),
             "type": info.get("type"),
             "type_name": self.meta.weapon_type_name(info.get("type"), lang),
         }
 
-    def catalog(self, lang: str, owned: dict[str, int], weapon_type: str | None = None, query: str = "",
-                stars: str = "3+") -> list[dict[str, Any]]:
-        """All weapons filtered by type, stars and a name search. `stars` is "3+" (default), "all" or "1"-"5"."""
-        q = query.strip().casefold()
-        result = []
-        for w in self.meta.weapon_catalog(lang):
-            rarity = w["rarity"] or 0
-            if stars == "3+" and rarity < 3:
-                continue
-            if stars.isdigit() and rarity != int(stars):
-                continue
-            if weapon_type and w["type"] != weapon_type:
-                continue
-            if q and q not in w["name"].casefold():
-                continue
-            result.append({**w, "icon": safe_icon(w["icon"]), "owned": owned.get(w["id"], 0),
-                           "type_name": self.meta.weapon_type_name(w["type"], lang)})
-        result.sort(key=lambda w: (-(w["rarity"] or 0), w["type"] or "", w["name"].casefold()))
-        return result
-
-    def weapon_types(self, lang: str) -> list[tuple[str, str]]:
-        order = ("WEAPON_SWORD_ONE_HAND", "WEAPON_CLAYMORE", "WEAPON_POLE", "WEAPON_CATALYST", "WEAPON_BOW")
-        types = sorted({w["type"] for w in self.meta.weapon_catalog("en") if w["type"]},
-                       key=lambda t: (order.index(t) if t in order else len(order), t))
-        return [(t, self.meta.weapon_type_name(t, lang) or t) for t in types]
-
-    def inventory(self, copies: list[dict[str, Any]], holders: dict[str, dict[str, Any]],
-                  lang: str) -> list[dict[str, Any]]:
-        """Copies grouped by weapon. Each copy shows who holds it in their latest snapshot, if anyone."""
+    def good_weapons(self, good: list[dict[str, Any]], items: list[dict[str, Any]],
+                     lang: str) -> list[dict[str, Any]]:
+        """Weapons of the last GOOD import grouped by weapon, each copy with who holds it in that file."""
+        names = self.good_names(items, lang)
         groups: dict[str, dict[str, Any]] = {}
-        for c in copies:
-            holder = holders.get(c["char_key"]) if c["char_key"] else None
-            group = groups.setdefault(c["weapon_id"], {**self._weapon_head(c["weapon_id"], lang, holder),
-                                                       "copies": []})
-            group["copies"].append({
-                "id": c["id"], "refinement": c["refinement"], "level": c["level"],
-                "holder": {
-                    "key": holder["char_key"],
-                    "character": self.char_name(holder["data"], lang)[0],
-                    "fetched_at": holder["fetched_at"],
-                    "in_showcase": holder["in_showcase"],
-                    "refinement": holder["refinement"],
-                    "level": holder["level"],
-                    "differs": (holder["refinement"], holder["level"]) != (c["refinement"], c["level"]),
-                } if holder else None,
-            })
+        for w in good:
+            group = groups.setdefault(str(w["weapon_id"]), {**self._weapon_head(w["weapon_id"], lang), "copies": []})
+            name, key = self.good_holder(names, w.get("location"))
+            group["copies"].append({"level": w["level"], "refinement": w["refinement"], "ascension": w["ascension"],
+                                    "holder": {"character": name, "key": key} if name else None})
         result = list(groups.values())
         for g in result:
             g["count"] = len(g["copies"])
             g["free"] = sum(1 for c in g["copies"] if not c["holder"])
-            g["copies"].sort(key=lambda c: (c["holder"] is None, -c["refinement"], -c["level"], c["id"]))
+            g["copies"].sort(key=lambda c: (c["holder"] is None, (c["holder"] or {}).get("character") or "",
+                                            -c["refinement"], -c["level"]))
         result.sort(key=lambda g: (-(g["rarity"] or 0), g["name"].casefold()))
-        return result
-
-    def pending(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
-        """Characters' weapons that aren't linked to a copy yet, with the copies they could be."""
-        result = []
-        for h in items:
-            result.append({
-                **self._weapon_head(h["weapon_id"], lang, h),
-                "char_key": h["char_key"],
-                "character": self.char_name(h["data"], lang)[0],
-                "refinement": h["refinement"],
-                "level": h["level"],
-                "fetched_at": h["fetched_at"],
-                "in_showcase": h["in_showcase"],
-                "candidates": [{"id": c["id"], "refinement": c["refinement"], "level": c["level"],
-                                "result_r": max(c["refinement"], h["refinement"]),
-                                "result_level": max(c["level"], h["level"])}
-                               for c in sorted(h["candidates"], key=lambda c: (-c["refinement"], -c["level"]))],
-            })
-        result.sort(key=lambda p: (bool(p["candidates"]) is False, p["character"].casefold()))
         return result
 
     def diff(self, old: dict[str, Any], new: dict[str, Any], lang: str = "en") -> list[dict[str, Any]]:

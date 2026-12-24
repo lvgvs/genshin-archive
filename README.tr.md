@@ -24,15 +24,15 @@ Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve conste
 
 Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengiyle verebilir, istediğin karaktere not yazabilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır.
 
-Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Çantandaki silahların da orada görünmesini istersen silah envanterini elle tutabilirsin: önce karakterlerinin taktığı silahlar eklenir, geri kalanları oyundaki bütün silahların listesinden (ikonlarıyla) seçer, arıtma ve seviyeyi girersin. Uygulama karakterlerinin taktığı silahları son kayıtlarına göre kopyalarınla eşleştirir. Bir karakter, envanterinde hiç kopyası olmayan bir silahla görünürse silah kendiliğinden eklenir. O silahın bir kopyası zaten varsa uygulama tahmin etmez, hangisi olduğunu sorar; çünkü diğer karakterin kaydı bir silah değişikliğinden eski olabilir. Yanlış karaktere eşleşen bir kopyanın bağını kaldırabilirsin. Bir karakterin son kaydı silah değişikliğinden eskiyse karakterin o silahı artık taşımadığını işaretleyebilirsin; bu işaret karakter vitrinde yeniden görünene kadar geçerli.
+Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Orada çanta dahil bütün envanterini görmek için bir GOOD dosyası yükle (aşağıya bak). Sayfa o zaman dosyadaki her kopyayı arıtması, seviyesi ve dosyaya göre kimde olduğuyla listeler. Elle silah ekleme formu yok.
 
-![Silah envanteri](docs/screenshots/weapons.webp)
+![Silahlar](docs/screenshots/weapons.webp)
 
-Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Enka ve HoYoLAB yalnızca takılı artifact'ları gösterir. Çantanı da görmek istersen o sayfadan bir GOOD dosyası yükle; bir envanter tarayıcısından ya da Genshin Optimizer'dan (Database → Export) alabilirsin. Uygulama dosyadan yalnızca artifact'ları okur, takılı bir parçayla eşleşen parçayı bir kez gösterir ve her yüklemede öncekinin yerine yenisini koyar. Elle artifact ekleme formu yok.
+Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifact'lar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Uygulama dosyadaki artifact ve silahları okur, karakterleri okumaz; karakterler yine Enka ve HoYoLAB'den gelir. Tek bir yükleme iki sayfayı, GOOD dışa aktarmayı ve MCP'yi besler, her yükleme öncekinin yerine geçer. Takılı bir parçayla eşleşen GOOD parçası bir kez gösterilir. Elle artifact ekleme formu yok.
 
 Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
 
-Build'lerini [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a aktarabilir (GOOD formatı) ya da bütün istatistikleriyle JSON olarak indirebilirsin. Envanterindeki, hiçbir karakterin taşımadığı silahlar ve yüklediğin GOOD dosyasından hiçbir kayıtta görünmeyen artifact'lar GOOD dosyasına kuşanılmamış olarak girer, böylece Genshin Optimizer onları da kullanabilir. Genshin Optimizer yeni bir karakteri, silahı ya da artifact setini henüz tanımıyorsa dosya onu dışarıda bırakır ve sana söyler, çünkü Optimizer onu reddeder ya da artifact'ı başka bir set olarak alır. Optimizer eklediğinde bir sonraki dışa aktarmada dosyaya girer.
+Build'lerini [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a aktarabilir (GOOD formatı) ya da bütün istatistikleriyle JSON olarak indirebilirsin. Yüklediğin GOOD dosyasından hiçbir kayıtta görünmeyen silah ve artifact'lar GOOD dosyasına kuşanılmamış olarak girer, böylece Genshin Optimizer onları da kullanabilir. Genshin Optimizer yeni bir karakteri, silahı ya da artifact setini henüz tanımıyorsa dosya onu dışarıda bırakır ve sana söyler, çünkü Optimizer onu reddeder ya da artifact'ı başka bir set olarak alır. Optimizer eklediğinde bir sonraki dışa aktarmada dosyaya girer.
 
 Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve istatistik isimleri de seçtiğin dilde gelir.
 
@@ -66,7 +66,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.0.2
+  ghcr.io/lvgvs/genshin-archive:1.1.0
 ```
 
 ### Docker olmadan
@@ -74,7 +74,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.0.2
+pip install git+https://github.com/lvgvs/genshin-archive@v1.1.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -156,13 +156,13 @@ Asistan şu araçları kullanır:
 | Araç | Erişim | Ne yapar |
 |---|---|---|
 | `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, sunucu, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
-| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Silah envanteri elle tutuluyorsa karakterin silahının bir kopyayla eşleşip eşleşmediği de. Etikete göre süzebilir. |
+| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Etikete göre süzebilir. |
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
 | `list_tags` | okuma | Etiketlerin: açıklama, renk ve üyeler. |
 | `list_artifacts` | okuma | Karakterlerinin taktığı artifact'lar; her biri kimde olduğu ve her substatın kaç kez yükseldiğiyle. Yüklediğin GOOD dosyasından hiçbir kayıtta görünmeyen parçalar da gelir. Yuvaya, sete ve ana stata göre süzebilir. |
-| `list_weapons` | okuma | Silahların. Elle tutulan envanter varsa her kopya arıtması, seviyesi ve kimde olduğuyla, ayrıca henüz eşleşmemiş silahlar ve silahını artık taşımıyor olarak işaretlenen karakterler. Yoksa karakterlerinin taktığı silahlar ve kimde oldukları. |
-| `export_good` | okuma | En son build'ler GOOD formatında; kuşanılmamış silahlar ve GOOD'dan yüklenen artifact'lar da içinde, dışarıda kalanların listesiyle. |
+| `list_weapons` | okuma | Silahların. GOOD yüklemesi varsa çanta dahil her kopya arıtması, seviyesi ve o dosyaya göre kimde olduğuyla. Yoksa karakterlerinin taktığı silahlar ve kimde oldukları. |
+| `export_good` | okuma | En son build'ler GOOD formatında; GOOD yüklemesinden hiçbir kayıtta görünmeyen silah ve artifact'lar da içinde, dışarıda kalanların listesiyle. |
 | `refresh_profile` | yenileme başlatır | Uygulamadan vitrini yeniden okumasını ister. Veriyi uygulama kaydeder, asistan build yazamaz. |
 | `tag_character` | etiket değişikliği | Etiketlerinden birini bir karaktere ekler. Kayda geçer, geri alınabilir. |
 | `untag_character` | etiket değişikliği | Bir karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |
@@ -171,9 +171,9 @@ Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) 
 
 ## Yedek ve taşıma
 
-Ayarlar sayfası arşivinin tamamını tek bir yedek dosyası olarak indirir: profiller, snapshot'lar, etiketler, notlar, silah envanterin ve GOOD dosyasından yüklediğin artifact'lar. Başka bir makineye geçmek için uygulamayı orada kur, ayarlar sayfasını aç ve dosyayı geri yükle. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
+Ayarlar sayfası arşivinin tamamını tek bir yedek dosyası olarak indirir: profiller, snapshot'lar, etiketler, notlar ve GOOD yüklemen. Başka bir makineye geçmek için uygulamayı orada kur, ayarlar sayfasını aç ve dosyayı geri yükle. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
 
-Baştan başlamak istersen ayarlar sayfasının en altındaki "Uygulamayı sıfırla"yı kullan. Kaç profil, snapshot, etiket, not, envanter silahı, GOOD'dan yüklenen artifact ve MCP token'ının silineceğini gösterir ve onay ister.
+Baştan başlamak istersen ayarlar sayfasının en altındaki "Uygulamayı sıfırla"yı kullan. Kaç profil, snapshot, etiket, not, GOOD'dan yüklenen silah ve artifact ve MCP token'ının silineceğini gösterir ve onay ister.
 
 ## Veriler ve ağ
 

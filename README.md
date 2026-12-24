@@ -24,15 +24,15 @@ The Traveler gets a separate page for each element, because talents and constell
 
 You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update.
 
-The weapons page lists the weapons your characters hold and who holds each one. If you want the weapons in your bag there too, keep your weapon inventory by hand: the weapons your characters hold go in first, then you pick the rest from the full in-game list (icons included) and set refinement and level. The app matches the weapons your characters hold to your copies using their latest snapshots. A weapon you have no copy of at all is added by itself when a character shows up with it. When you already have a copy of that weapon, it asks you which one it is instead of guessing, because the other character's snapshot may be older than a weapon swap. A copy matched to the wrong character can be unlinked. If a character's latest snapshot is older than a weapon swap, you can mark that the character no longer holds the weapon; this lasts until the character shows up in the showcase again.
+The weapons page lists the weapons your characters hold and who holds each one. To see your whole inventory there, bag included, upload a GOOD file (see below). The page then lists every copy from that file with its refinement, level and who holds it in the file. There is no form for adding weapons by hand.
 
-![Weapon inventory](docs/screenshots/weapons.webp)
+![Weapons](docs/screenshots/weapons.webp)
 
-The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Enka and HoYoLAB only show equipped artifacts. To see your bag as well, upload a GOOD file on that page, from an inventory scanner or from Genshin Optimizer (Database → Export). The app reads only its artifacts, shows a piece that matches a worn one once, and replaces the previous file on each upload. There is no form for adding artifacts by hand.
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. The app reads its artifacts and weapons, never its characters, which keep coming from Enka and HoYoLAB. One upload feeds both pages, the GOOD export and MCP; each upload replaces the previous one. A GOOD piece that matches a worn one is shown once. There is no form for adding artifacts by hand.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
-You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons in your inventory that no character holds go into the GOOD file unequipped, and so do artifacts from your GOOD upload that no snapshot shows, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
+You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons and artifacts from your GOOD upload that no snapshot shows go into the GOOD file unequipped, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
 
 The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
@@ -66,7 +66,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.0.2
+  ghcr.io/lvgvs/genshin-archive:1.1.0
 ```
 
 ### Without Docker
@@ -74,7 +74,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.0.2
+pip install git+https://github.com/lvgvs/genshin-archive@v1.1.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -156,13 +156,13 @@ The assistant gets these tools:
 | Tool | Access | What it does |
 |---|---|---|
 | `list_profiles` | read | Profiles the token can see: UID, in-game name, server, Adventure Rank, character count, last refresh and auto refresh. |
-| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. With a hand-kept weapon inventory, also whether the character's weapon is matched to a copy. Can filter by tag. |
+| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by tag. |
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
 | `list_artifacts` | read | Artifacts your characters wear, each with who wears it and how many times each substat was upgraded, plus pieces from your GOOD upload that no snapshot shows. Can filter by slot, set and main stat. |
-| `list_weapons` | read | Your weapons. With a hand-kept inventory: every copy with refinement, level and who holds it, plus weapons not matched yet and characters marked as no longer holding theirs. Without one: weapons your characters hold and who holds them. |
-| `export_good` | read | The latest builds in GOOD format, with unequipped weapons and GOOD-uploaded artifacts, plus anything left out. |
+| `list_weapons` | read | Your weapons. With a GOOD upload: every copy, bag included, with refinement, level and who holds it in that file. Without one: weapons your characters hold and who holds them. |
+| `export_good` | read | The latest builds in GOOD format, with weapons and artifacts from your GOOD upload that no snapshot shows, plus anything left out. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
 | `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |
 | `untag_character` | tag change | Removes a tag from a character. Logged and undoable. |
@@ -171,9 +171,9 @@ If a name isn't known yet (a character from a new update, for example), the assi
 
 ## Backup and moving
 
-The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes, your weapon inventory and your GOOD-uploaded artifacts. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
+The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes and your GOOD upload. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
 
-To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, inventory weapons, GOOD-uploaded artifacts and MCP tokens will be deleted and asks you to confirm.
+To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, GOOD-uploaded weapons and artifacts and MCP tokens will be deleted and asks you to confirm.
 
 ## Your data and the network
 

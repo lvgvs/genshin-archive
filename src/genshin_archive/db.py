@@ -213,7 +213,26 @@ CREATE TABLE weapon_auto_off (
 );
 """
 
-MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5]
+SCHEMA_V6 = """
+-- Weapons from the user's last GOOD import (whole inventory, bag included). Replaced with the artifacts on
+-- every import. The weapon inventory kept by hand (schema 3-5) is gone: GOOD files carry the real one.
+CREATE TABLE good_weapons (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    imported_at TEXT NOT NULL,
+    location TEXT NOT NULL DEFAULT '',
+    data TEXT NOT NULL
+);
+CREATE INDEX good_weapons_profile ON good_weapons(profile_id);
+
+DROP TABLE weapon_auto_off;
+DROP TABLE weapon_dismissals;
+DROP TABLE weapon_link_blocks;
+DROP TABLE weapon_copies;
+ALTER TABLE profiles DROP COLUMN weapon_mode;
+"""
+
+MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6]
 
 
 def now_iso() -> str:
