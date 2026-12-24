@@ -289,3 +289,55 @@ def test_unlink_frees_the_copy_and_never_relinks_it_by_itself(settings, transpor
     tc.cookies.set("lang", "tr")
     assert "Bağı kaldır" in tc.get(f"/p/{UID}/weapons").text
     tc.__exit__(None, None, None)
+
+
+def test_unlink_survives_refreshes(settings, transport, upstream):
+    """Real refreshes after an unlink: unchanged build, a refinement change, then a weapon change."""
+    from .test_core import expire_cooldown
+
+    app, tc, archive, pid = client(settings, transport)
+    inv = WeaponInventory(archive.db)
+    inv.start_manual(pid, holders(archive, pid), seed=True)
+    homa = next(c for c in inv.copies(pid) if c["char_key"] == "10000046")
+    tc.post(f"/p/{UID}/weapons/copy/{homa['id']}/unlink")
+
+    def refresh():
+        expire_cooldown(archive)
+        assert tc.post(f"/p/{UID}/refresh", follow_redirects=False).status_code == 303
+        return {p["char_key"]: p for p in inv.sync(pid, holders(archive, pid))}
+
+    hutao = next(a for a in upstream.profile["avatarInfoList"] if a["avatarId"] == 10000046)
+    weapon = next(e for e in hutao["equipList"] if e["flat"]["itemType"] == "ITEM_WEAPON")
+    assert "10000046" in refresh()  # same build: still waiting, copy still free
+    weapon["weapon"]["affixMap"] = {"113501": 2}  # refined to R3 in game
+    pending = refresh()
+    assert pending["10000046"]["refinement"] == 3
+    assert next(c for c in inv.copies(pid) if c["id"] == homa["id"])["char_key"] is None
+    weapon["itemId"] = 15508  # Hu Tao switched weapons: block expires, Homa stays free
+    weapon["flat"]["nameTextMapHash"] = next(
+        e for a in upstream.profile["avatarInfoList"] if a["avatarId"] == 10000022
+        for e in a["equipList"] if e["flat"]["itemType"] == "ITEM_WEAPON")["flat"]["nameTextMapHash"]
+    refresh()
+    with archive.db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM weapon_link_blocks").fetchone()[0] == 0
+    assert next(c for c in inv.copies(pid) if c["id"] == homa["id"])["char_key"] is None
+    tc.__exit__(None, None, None)
+
+
+def test_unlink_block_kept_while_traveler_element_is_inactive(settings, transport, upstream):
+    async def scenario():
+        archive, _, client = await two_elements(settings, transport, upstream)
+        return archive, client
+    archive, client_ = asyncio.run(scenario())
+    pid = archive.get_profile(UID)["id"]
+    inv = WeaponInventory(archive.db)
+    h = holders(archive, pid)
+    inv.start_manual(pid, h, seed=True)
+    copy = next(c for c in inv.copies(pid) if c["char_key"] == "10000005-508")
+    inv.unlink(pid, copy["id"])
+    swapped = {k: v for k, v in h.items() if k != "10000005-508"}
+    swapped["10000005-504"] = {**h["10000005-508"], "char_key": "10000005-504"}
+    inv.sync(pid, swapped)  # Dendro is not the latest element now
+    pending = inv.sync(pid, h)  # back to Dendro: the block is still there
+    assert [p["char_key"] for p in pending] == ["10000005-508"]
+    asyncio.run(client_.aclose())

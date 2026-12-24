@@ -222,7 +222,9 @@ class WeaponInventory:
             for b in conn.execute("SELECT char_key, copy_id FROM weapon_link_blocks WHERE profile_id = ?",
                                   (profile_id,)).fetchall():
                 h, c = holders.get(b["char_key"]), by_id.get(b["copy_id"])
-                if h and c and h["weapon_id"] == c["weapon_id"]:
+                if not h or (c and h["weapon_id"] == c["weapon_id"]):
+                    # Kept while the character holds that weapon, and while it isn't in `holders` at all
+                    # (a Traveler element that isn't the latest one comes back later).
                     blocked.add((b["char_key"], b["copy_id"]))
                 else:  # the character moved on to another weapon: the block has done its job
                     conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ? AND char_key = ? AND copy_id = ?",
