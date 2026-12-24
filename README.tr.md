@@ -24,11 +24,13 @@ Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve conste
 
 Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengiyle verebilir, istediğin karaktere not yazabilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır.
 
-Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Orada çanta dahil bütün envanterini görmek için bir GOOD dosyası yükle (aşağıya bak). Sayfa o zaman dosyadaki her kopyayı arıtması, seviyesi ve dosyaya göre kimde olduğuyla listeler. Elle silah ekleme formu yok.
+Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Orada çanta dahil bütün envanterini görmek için bir GOOD dosyası yükle (aşağıya bak). Sayfa o zaman dosyadaki her kopyayı arıtması, seviyesi ve dosyaya göre kimde olduğuyla listeler. Envanterin değişince yeni bir dosya yükle.
 
 ![Silahlar](docs/screenshots/weapons.webp)
 
-Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin; her sayfada 48 parça gösterilir. Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifact'lar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Uygulama dosyadaki artifact ve silahları okur, karakterleri okumaz; karakterler yine Enka ve HoYoLAB'den gelir. Tek bir yükleme iki sayfayı, GOOD dışa aktarmayı ve MCP'yi besler, her yükleme öncekinin yerine geçer. Takılı bir parçayla eşleşen GOOD parçası bir kez gösterilir. Elle artifact ekleme formu yok.
+Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Her sayfada 50 parça gösterilir.
+
+Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifact'lar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz.
 
 Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
 
@@ -66,7 +68,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.1.1
+  ghcr.io/lvgvs/genshin-archive:1.1.2
 ```
 
 ### Docker olmadan
@@ -74,13 +76,13 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.1.1
+pip install git+https://github.com/lvgvs/genshin-archive@v1.1.2
 DATA_DIR=./data genshin-archive
 ```
 
 ### Güncelleme
 
-İmaj adındaki sürümü değiştir, sonra `docker compose pull && docker compose up -d` çalıştır. Arşivin ilk açılışta yeni sürüme dönüştürülür. Geri dönebilmek istersen önce ayarlar sayfasından yedek indir.
+İmaj adındaki sürümü değiştir, sonra `docker compose pull && docker compose up -d` çalıştır. Veritabanı güncellemesi gerekiyorsa uygulama bunu ilk açılışta yapar. Geri dönebilmek istersen önce ayarlar sayfasından yedek indir.
 
 ## İlk kullanım
 
@@ -103,7 +105,7 @@ Vitrine 12 karakter sığar. Geri kalanları vitrinde sırayla dolaştırmadan a
 2. Çerezi yapıştır ve "Bağlantıyı dene"ye bas. Sayfa o girişteki Genshin hesaplarını listeler. Birden fazla sunucuda oynuyorsan her sunucunun hesabı ayrı görünür.
 3. İstediğin hesapları işaretle ve "Seçilenleri içe aktar"a bas. Her hesap kendi profili olur; profil yoksa açılır. Build'i zaten arşivde olan karaktere yeni snapshot açılmaz. İçe aktarmanın hemen ardından uygulama her profilin vitrinini Enka'dan bir kez okur.
 
-Çerez yalnızca o istekte kullanılır, hiçbir yere kaydedilmez. Çerezi ele geçiren biri HoYoLAB'den çıkış yapana kadar hesabını kullanabilir, bu yüzden onu yalnızca uygulamaya yapıştır.
+Uygulama çerezi hesaplarını okumak ve seçtiklerini içe aktarmak için kullanır. Başka bir hesabı yeniden yapıştırmadan aktarabilmen için çerez sayfada kalır ama sunucuya ya da tarayıcı depolamasına kaydedilmez. Şifre gibi koru ve yalnızca uygulamaya yapıştır.
 
 Enka'dan farkları:
 
@@ -171,7 +173,7 @@ Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) 
 
 ## Yedek ve taşıma
 
-Ayarlar sayfası arşivinin tamamını tek bir yedek dosyası olarak indirir: profiller, snapshot'lar, etiketler, notlar ve GOOD yüklemen. Başka bir makineye geçmek için uygulamayı orada kur, ayarlar sayfasını aç ve dosyayı geri yükle. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
+Ayarlar sayfası arşivinin tamamını tek bir yedek dosyası olarak indirir: profiller, snapshot'lar, etiketler, notlar, MCP token'ları ve GOOD yüklemenden okunan artifact ve silahlar. Başka bir makineye geçmek için uygulamayı orada kur, ayarlar sayfasını aç ve dosyayı geri yükle. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
 
 Baştan başlamak istersen ayarlar sayfasının en altındaki "Uygulamayı sıfırla"yı kullan. Kaç profil, snapshot, etiket, not, GOOD'dan yüklenen silah ve artifact ve MCP token'ının silineceğini gösterir ve onay ister.
 

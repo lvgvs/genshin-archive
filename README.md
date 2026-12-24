@@ -24,11 +24,13 @@ The Traveler gets a separate page for each element, because talents and constell
 
 You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update.
 
-The weapons page lists the weapons your characters hold and who holds each one. To see your whole inventory there, bag included, upload a GOOD file (see below). The page then lists every copy from that file with its refinement, level and who holds it in the file. There is no form for adding weapons by hand.
+The weapons page lists the weapons your characters hold and who holds each one. To see your whole inventory there, bag included, upload a GOOD file (see below). The page then lists every copy from that file with its refinement, level and who holds it in the file. Upload a new file when your inventory changes.
 
 ![Weapons](docs/screenshots/weapons.webp)
 
-The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character, 48 pieces a page. Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. The app reads its artifacts and weapons, never its characters, which keep coming from Enka and HoYoLAB. One upload feeds both pages, the GOOD export and MCP; each upload replaces the previous one. A GOOD piece that matches a worn one is shown once. There is no form for adding artifacts by hand.
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Each page shows 50 pieces.
+
+Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from either page to update both inventories. Each upload replaces the previous one, and the same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character and material sections.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
@@ -66,7 +68,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.1.1
+  ghcr.io/lvgvs/genshin-archive:1.1.2
 ```
 
 ### Without Docker
@@ -74,13 +76,13 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.1.1
+pip install git+https://github.com/lvgvs/genshin-archive@v1.1.2
 DATA_DIR=./data genshin-archive
 ```
 
 ### Updating
 
-Change the version in the image name, then run `docker compose pull && docker compose up -d`. Your archive is converted to the new version on first start. Download a backup from the settings page first if you want a way back.
+Change the version in the image name, then run `docker compose pull && docker compose up -d`. If a database update is needed, the app applies it on first start. Download a backup from the settings page first if you want a way back.
 
 ## First use
 
@@ -103,7 +105,7 @@ You don't need to add a UID first.
 2. Paste the cookie and press "Test connection". The page lists the Genshin accounts on that login. If you play on several servers, each server's account is listed separately.
 3. Tick the accounts you want and press "Import selected". Each account becomes its own profile, created if it doesn't exist yet. A character whose build is already in the archive gets no new snapshot. Right after the import, the app reads each profile's showcase from Enka once.
 
-The cookie is used for that one request and isn't saved anywhere. Anyone who has it can use your HoYoLAB account until you log out, so only paste it into the app.
+The app uses the cookie to read your accounts and import the ones you select. It stays in the page so you can import another account without pasting it again, but isn't saved to the server or browser storage. Treat it like a password and paste it only into the app.
 
 What differs from Enka:
 
@@ -171,7 +173,7 @@ If a name isn't known yet (a character from a new update, for example), the assi
 
 ## Backup and moving
 
-The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes and your GOOD upload. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
+The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes, MCP tokens and the artifacts and weapons read from your GOOD upload. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
 
 To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, GOOD-uploaded weapons and artifacts and MCP tokens will be deleted and asks you to confirm.
 

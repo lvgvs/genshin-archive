@@ -202,7 +202,7 @@ ARTIFACT_SORTS = ("cv", "level", "set", "character")
 SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
 
 
-ARTIFACTS_PER_PAGE = 48
+ARTIFACTS_PER_PAGE = 50
 
 
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)

@@ -186,7 +186,7 @@ def test_migration_drops_the_manual_inventory(settings, transport):
 
 
 def test_artifacts_page_is_paged(settings, transport):
-    """48 pieces a page; filters and sort carry over to the page links, an out-of-range page shows the last."""
+    """50 pieces a page; filters and sort carry over to the page links, an out-of-range page shows the last."""
     app, tc, archive, pid = client(settings, transport)
     piece = {"setKey": "GladiatorsFinale", "slotKey": "flower", "level": 20, "rarity": 5, "mainStatKey": "hp",
              "location": "", "lock": False, "substats": [{"key": "critRate_", "value": 3.9}]}
@@ -197,10 +197,10 @@ def test_artifacts_page_is_paged(settings, transport):
     total = worn + 100
     first = tc.get(f"/p/{UID}/artifacts?sort=level").text
     assert f"{total} pieces" in first and "page 1 of 3" in first
-    assert first.count('class="artifact ') == 48
+    assert first.count('class="artifact ') == 50
     assert 'href="?sort=level&amp;page=2"' in first
     last = tc.get(f"/p/{UID}/artifacts?sort=level&page=99").text
-    assert "page 3 of 3" in last and last.count('class="artifact ') == total - 96
+    assert "page 3 of 3" in last and last.count('class="artifact ') == total - 100
     one = tc.get(f"/p/{UID}/artifacts?slot=plume").text
     assert 'class="pager"' not in one
     tc.cookies.set("lang", "tr")
