@@ -3,7 +3,7 @@
 
 services:
   genshin-archive:
-    image: ghcr.io/lvgvs/genshin-archive:0.2.2
+    image: ghcr.io/lvgvs/genshin-archive:0.3.0
     container_name: genshin-archive
     restart: unless-stopped
     ports:

@@ -97,6 +97,7 @@ class MetaStore:
         for lang in LANGS:
             for kind in YATTA_KINDS:
                 self.yatta[(lang, kind)] = self._read(f"yatta_{lang}_{kind}.json") or {}
+        self.weapon_types = {lang: self._read(f"yatta_{lang}_weapon_types.json") or {} for lang in LANGS}
         self.state = self._read("state.json") or {}
         self.good_keys = GoodKeys(self._read("good_keys.json"))
 
@@ -146,8 +147,10 @@ class MetaStore:
             for kind in YATTA_KINDS:
                 url = f"{self.settings.yatta_base}/api/v2/{lang}/{kind}"
                 try:
-                    items = (await get_json(url)).get("data", {}).get("items", {})
-                    self._write(f"yatta_{lang}_{kind}.json", items)
+                    body = (await get_json(url)).get("data", {})
+                    self._write(f"yatta_{lang}_{kind}.json", body.get("items", {}))
+                    if kind == "weapon" and isinstance(body.get("types"), dict):
+                        self._write(f"yatta_{lang}_weapon_types.json", body["types"])
                 except (httpx.HTTPError, ValueError, AttributeError) as exc:
                     errors.append(f"yatta {lang}/{kind}: {exc}")
         try:
@@ -252,6 +255,31 @@ class MetaStore:
         if y and y.get("name"):
             return Name(y["name"], "yatta")
         return Name(None, None)
+
+    def weapon_catalog(self, lang: str) -> list[dict[str, Any]]:
+        """Every weapon Project Amber lists, weapon skins left out, in the given language."""
+        local = self.yatta.get((lang, "weapon"), {})
+        result = []
+        for wid, w in self.yatta.get(("en", "weapon"), {}).items():
+            if w.get("isWeaponSkin") or not w.get("name"):
+                continue
+            result.append({
+                "id": str(wid),
+                "name": (local.get(str(wid)) or {}).get("name") or w["name"],
+                "rarity": w.get("rank"),
+                "type": w.get("type"),
+                "icon": w.get("icon"),
+            })
+        return result
+
+    def weapon_info(self, weapon_id: Any) -> dict[str, Any] | None:
+        w = self._yatta("en", "weapon", weapon_id)
+        if not w or w.get("isWeaponSkin"):
+            return None
+        return {"id": str(weapon_id), "rarity": w.get("rank"), "type": w.get("type"), "icon": w.get("icon")}
+
+    def weapon_type_name(self, weapon_type: str | None, lang: str) -> str | None:
+        return self.weapon_types.get(lang, {}).get(weapon_type or "") or None
 
     def set_name(self, set_id: Any, set_hash: Any, lang: str) -> Name:
         text = self._loc(lang, set_hash)

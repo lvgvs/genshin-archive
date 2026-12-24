@@ -155,7 +155,24 @@ def split_travelers(conn: sqlite3.Connection) -> None:
         conn.execute("DELETE FROM characters WHERE profile_id = ? AND char_key = ?", (pid, old))
 
 
-MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers]]
+SCHEMA_V3 = """
+ALTER TABLE profiles ADD COLUMN weapon_mode TEXT NOT NULL DEFAULT 'auto';
+
+CREATE TABLE weapon_copies (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    weapon_id TEXT NOT NULL,
+    refinement INTEGER NOT NULL,
+    level INTEGER NOT NULL,
+    ascension INTEGER NOT NULL,
+    char_key TEXT,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX weapon_copies_profile ON weapon_copies(profile_id);
+CREATE UNIQUE INDEX weapon_copies_holder ON weapon_copies(profile_id, char_key) WHERE char_key IS NOT NULL;
+"""
+
+MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3]
 
 
 def now_iso() -> str:

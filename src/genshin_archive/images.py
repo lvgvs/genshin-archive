@@ -36,6 +36,17 @@ class ImageCache:
             urls.append(f"{yatta}/{name}.png")
         return urls
 
+    async def prefetch(self, names: list[str], concurrency: int = 4) -> int:
+        """Download images that aren't on disk yet, a few at a time. Returns how many are now cached."""
+        todo = [n for n in dict.fromkeys(names) if NAME_RE.match(n) and not (self.dir / f"{n}.png").exists()]
+        sem = asyncio.Semaphore(concurrency)
+
+        async def one(name: str) -> bool:
+            async with sem:
+                return await self.get(name) is not None
+
+        return sum(await asyncio.gather(*(one(n) for n in todo)))
+
     async def get(self, name: str) -> Path | None:
         if not NAME_RE.match(name):
             return None

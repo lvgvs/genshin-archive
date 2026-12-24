@@ -22,11 +22,15 @@ A build shows splash art, weapon and artifact icons, the main stats, set bonuses
 
 The Traveler gets a separate page for each element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so only the element from your latest refresh shows your current gear. The other elements say which element was in the latest refresh and show the date their own gear is from.
 
-You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update. The weapons page lists the weapons your characters hold and who holds each one.
+You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update.
+
+The weapons page lists the weapons your characters hold and who holds each one. If you want the weapons in your bag there too, keep your weapon inventory by hand: pick weapons from the full in-game list (icons included), set refinement and level, and the app matches the weapons your characters hold to your copies using their latest snapshots. When it can't tell which copy a character holds, it asks you instead of guessing.
+
+![Weapon inventory](docs/screenshots/weapons.webp)
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
-You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
+You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons in your inventory that no character holds go into the GOOD file unequipped, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
 
 The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
@@ -60,7 +64,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.2.2
+  ghcr.io/lvgvs/genshin-archive:0.3.0
 ```
 
 ### Without Docker
@@ -68,7 +72,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.2.2
+pip install git+https://github.com/lvgvs/genshin-archive@v0.3.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -133,7 +137,7 @@ The assistant gets these tools:
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
-| `list_weapons` | read | Weapons your characters hold, how many copies and who holds them. |
+| `list_weapons` | read | Your weapons. With a hand-kept inventory: every copy with refinement, level and who holds it, plus weapons not matched yet. Without one: weapons your characters hold and who holds them. |
 | `export_good` | read | The latest builds in GOOD format, plus anything left out. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
 | `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |
@@ -143,9 +147,9 @@ If a name isn't known yet (a character from a new update, for example), the assi
 
 ## Backup and moving
 
-The settings page downloads your whole archive as one backup file: profiles, snapshots, tags and notes. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
+The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes and your weapon inventory. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
 
-To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes and MCP tokens will be deleted and asks you to confirm.
+To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, inventory weapons and MCP tokens will be deleted and asks you to confirm.
 
 ## Your data and the network
 

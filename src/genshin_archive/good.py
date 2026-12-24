@@ -55,7 +55,8 @@ def pascal_key(name: str) -> str:
     return "".join(w[:1].upper() + w[1:] for w in words)
 
 
-def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+def export_good(meta: MetaStore, characters: list[dict[str, Any]],
+                free_weapons: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
 
     When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
@@ -144,6 +145,23 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict
                     {"key": GOOD_STATS[s["prop"]], "value": s["value"]}
                     for s in art.get("subs", []) if s["prop"] in GOOD_STATS
                 ],
+            })
+    for copy in free_weapons or []:
+        # Copies from the manual weapon inventory that no character holds go in unequipped.
+        wname = meta.weapon_name(copy["weapon_id"], None, "en")
+        wkey = good_key(wname.text) if wname.resolved else None  # type: ignore[arg-type]
+        if not wkey:
+            skipped.append(f"weapon {copy['weapon_id']} in inventory (no English name)")
+        elif keys.known and wkey not in keys.weapons:
+            skipped.append(f"weapon {wkey} in inventory (not in Genshin Optimizer yet)")
+        else:
+            out_weapons.append({
+                "key": wkey,
+                "level": copy["level"],
+                "ascension": copy["ascension"],
+                "refinement": copy["refinement"],
+                "location": "",
+                "lock": False,
             })
     good = {
         "format": "GOOD",

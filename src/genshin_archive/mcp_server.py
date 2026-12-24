@@ -16,6 +16,7 @@ from .good import export_good as good_export
 from .presenter import Presenter
 from .service import Archive, ArchiveError
 from .tokens import current_grants
+from .weapons import WeaponInventory, holders_from
 
 INSTRUCTIONS = """\
 Genshin Archive stores Genshin Impact character builds read from the player's in-game showcase
@@ -59,6 +60,7 @@ def _friendly(fn: Callable[..., Any]) -> Callable[..., Any]:
 
 def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     mcp = MCPServer("genshin-archive", version=__version__, instructions=INSTRUCTIONS)
+    inventory = WeaponInventory(archive.db)
     read_only = ToolAnnotations(read_only_hint=True, open_world_hint=False)
     tag_write = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True,
                                 open_world_hint=False)
@@ -211,14 +213,36 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def list_weapons(profile: str | None = None) -> dict[str, Any]:
-        """Weapons in the archive with how many copies are equipped and by whom (level, refinement).
+        """The user's weapons.
 
-        Built from each character's latest snapshot, so a weapon moved to a character that has not been in the
-        showcase since can appear on both. Only weapons on archived characters are known, not the inventory.
+        mode "manual": the user keeps their weapon inventory by hand. `copies` lists every copy with
+        refinement and level; `held_by` is the character holding it in their latest snapshot, or null when
+        it's free (in the bag). `unlinked` are weapons seen on characters that the user hasn't matched to a
+        copy yet. This is the place to look for unused weapons.
+        mode "auto": no inventory; `weapons` lists only what archived characters hold, from each character's
+        latest snapshot. A weapon moved to a character that hasn't been in the showcase since can appear on
+        both. Weapons in the bag are unknown.
         """
         profile = profile_for(profile)
-        items = presenter.weapons(archive.list_characters(profile["id"]), "en")
-        return {"weapons": [
+        chars = archive.list_characters(profile["id"])
+        if inventory.mode(profile["id"]) == "manual":
+            holders = holders_from(chars)
+            pending = presenter.pending(inventory.sync(profile["id"], holders), "en")
+            groups = presenter.inventory(inventory.copies(profile["id"]), holders, "en")
+            return {
+                "mode": "manual",
+                "copies": [
+                    {"weapon": g["name"], "id": g["id"], "rarity": g["rarity"], "type": g["type_name"],
+                     "refinement": c["refinement"], "level": c["level"],
+                     "held_by": {"character": c["holder"]["character"], "snapshot_at": c["holder"]["fetched_at"]}
+                     if c["holder"] else None}
+                    for g in groups for c in g["copies"]
+                ],
+                "unlinked": [{"character": p["character"], "weapon": p["name"], "refinement": p["refinement"],
+                              "level": p["level"], "snapshot_at": p["fetched_at"]} for p in pending],
+            }
+        items = presenter.weapons(chars, "en")
+        return {"mode": "auto", "weapons": [
             {"weapon": w["name"], "id": w["id"], "rarity": w["rarity"], "count": w["count"],
              "owners": [{"character": o["character"], "level": o["level"], "refinement": o["refinement"],
                          "in_showcase_now": o["in_showcase"], "snapshot_at": o["fetched_at"]} for o in w["owners"]]}
@@ -275,7 +299,12 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     def export_good(profile: str | None = None) -> dict[str, Any]:
         """Export the latest builds in GOOD format (importable into Genshin Optimizer)."""
         profile = profile_for(profile)
-        good, skipped = good_export(presenter.meta, archive.list_characters(profile["id"]))
+        chars = archive.list_characters(profile["id"])
+        free = []
+        if inventory.mode(profile["id"]) == "manual":
+            inventory.sync(profile["id"], holders_from(chars))
+            free = [c for c in inventory.copies(profile["id"]) if not c["char_key"]]
+        good, skipped = good_export(presenter.meta, chars, free)
         return {"good": good, "skipped": skipped}
 
     return mcp

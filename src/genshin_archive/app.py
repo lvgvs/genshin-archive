@@ -86,9 +86,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
 
     @contextlib.asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        task = None
-        if meta.is_stale():
-            task = asyncio.create_task(meta.refresh(client))
+        task = asyncio.create_task(_meta_and_icons(meta, images, client, refresh=meta.is_stale()))
         auto = asyncio.create_task(_auto_refresh_loop(archive))
         async with mcp.session_manager.run():
             yield
@@ -105,6 +103,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     web.state.client = client
     web.state.meta = meta
     web.state.tokens = tokens
+    web.state.background = set()
 
     @web.middleware("http")
     async def guard(request: Request, call_next: Any) -> Response:
@@ -124,6 +123,16 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
               name="static")
     web.include_router(router)
     return Dispatcher(web, mcp_app, tokens)
+
+
+async def _meta_and_icons(meta: MetaStore, images: ImageCache, client: httpx.AsyncClient, refresh: bool) -> None:
+    """Refresh names when stale, then download the icon of every weapon so the catalog is ready offline."""
+    if refresh:
+        await meta.refresh(client)
+    try:
+        await images.prefetch([w["icon"] for w in meta.weapon_catalog("en") if w.get("icon")])
+    except Exception:  # icons are a convenience; the page loads them on demand anyway
+        log.warning("weapon icon prefetch failed", exc_info=True)
 
 
 async def _auto_refresh_loop(archive: Archive) -> None:

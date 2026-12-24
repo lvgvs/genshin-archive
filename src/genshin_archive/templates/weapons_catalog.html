@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ t('inv.catalog_title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/p/{{ profile.uid }}/weapons">← {{ t('weapons.title') }}</a></p>
+<h1>{{ t('inv.catalog_title') }}</h1>
+<form method="get" class="catalog-filters">
+  <input type="search" name="q" value="{{ f_q }}" placeholder="{{ t('inv.search') }}" aria-label="{{ t('inv.search') }}">
+  <select name="type" aria-label="{{ t('inv.type') }}" onchange="this.form.submit()">
+    <option value="">{{ t('inv.all_types') }}</option>
+    {% for key, label in types %}<option value="{{ key }}" {% if key == f_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
+  <label class="small"><input type="checkbox" name="low" value="1" {% if f_low %}checked{% endif %} onchange="this.form.submit()"> {{ t('inv.show_low') }}</label>
+  <button type="submit" class="small-btn">{{ t('inv.filter') }}</button>
+</form>
+<p class="muted small">{{ t('inv.catalog_hint', n=weapons|length) }}</p>
+{% if weapons %}
+<section class="catalog">
+  {% for w in weapons %}
+  <form method="post" action="/p/{{ profile.uid }}/weapons/add" class="panel cat-card r{{ w.rarity or 0 }}" id="w{{ w.id }}">
+    <input type="hidden" name="weapon_id" value="{{ w.id }}">
+    <input type="hidden" name="back" value="{{ query }}">
+    <div class="cat-head">
+      {% if w.icon %}<img src="/img/{{ w.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endif %}
+      <div>
+        <div class="item-name">{{ w.name }}</div>
+        <div class="muted tiny">{% if w.rarity %}{{ '★' * w.rarity }}{% endif %}{% if w.type_name %} · {{ w.type_name }}{% endif %}</div>
+        {% if w.owned %}<div class="tiny owned">{{ t('inv.owned', n=w.owned) }}</div>{% endif %}
+      </div>
+    </div>
+    <div class="cat-add">
+      <label class="field"><span>{{ t('inv.refinement') }}</span><select name="refinement">{% for r in range(1, 6) %}<option value="{{ r }}">R{{ r }}</option>{% endfor %}</select></label>
+      <label class="field"><span>{{ t('inv.level') }}</span><input type="number" name="level" min="1" max="90" value="90"></label>
+      <label class="field"><span>{{ t('inv.quantity') }}</span><input type="number" name="quantity" min="1" max="20" value="1" class="qty"></label>
+      <button type="submit" class="small-btn">{{ t('inv.add_one') }}</button>
+    </div>
+  </form>
+  {% endfor %}
+</section>
+{% else %}
+<p class="empty">{{ t('inv.catalog_empty') }}</p>
+{% endif %}
+{% endblock %}

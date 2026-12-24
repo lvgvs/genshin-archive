@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 from datetime import datetime
 from importlib import resources
@@ -20,6 +21,7 @@ from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter
 from .service import Archive, ArchiveError
 from .tokens import TokenError
+from .weapons import InventoryError, WeaponInventory, holders_from
 
 templates = Jinja2Templates(directory=str(resources.files("genshin_archive").joinpath("templates")))
 router = APIRouter()
@@ -174,11 +176,147 @@ async def auto_refresh(request: Request, uid: str, on: str = Form("0"), minutes:
     return redirect(f"/p/{uid}", ok="auto_on" if on == "1" else "auto_off")
 
 
+def inventory_of(request: Request) -> WeaponInventory:
+    return WeaponInventory(archive_of(request).db)
+
+
+def weapons_back(uid: str, weapon_id: str | None = None, **params: Any) -> RedirectResponse:
+    response = redirect(f"/p/{uid}/weapons", **params)
+    if weapon_id:
+        response.headers["location"] += f"#w{weapon_id}"
+    return response
+
+
 @router.get("/p/{uid}/weapons", response_class=HTMLResponse)
 async def weapons_page(request: Request, uid: str) -> HTMLResponse:
     profile = profile_or_404(request, uid)
-    weapons = presenter_of(request).weapons(archive_of(request).list_characters(profile["id"]), lang_of(request))
-    return render(request, "weapons.html", profile=profile, weapons=weapons)
+    presenter, lang, inventory = presenter_of(request), lang_of(request), inventory_of(request)
+    items = archive_of(request).list_characters(profile["id"])
+    if inventory.mode(profile["id"]) != "manual":
+        return render(request, "weapons.html", profile=profile, manual=False,
+                      weapons=presenter.weapons(items, lang))
+    holders = holders_from(items)
+    pending = presenter.pending(inventory.sync(profile["id"], holders), lang)
+    groups = presenter.inventory(inventory.copies(profile["id"]), holders, lang)
+    return render(request, "weapons.html", profile=profile, manual=True, groups=groups, pending=pending,
+                  total=sum(g["count"] for g in groups), free=sum(g["free"] for g in groups),
+                  no_candidates=sum(1 for p in pending if not p["candidates"]))
+
+
+@router.get("/p/{uid}/weapons/start", response_class=HTMLResponse)
+async def weapons_start_page(request: Request, uid: str) -> Response:
+    profile = profile_or_404(request, uid)
+    if inventory_of(request).mode(profile["id"]) == "manual":
+        return weapons_back(uid)
+    holders = holders_from(archive_of(request).list_characters(profile["id"]))
+    return render(request, "weapons_start.html", profile=profile, held=len(holders))
+
+
+@router.post("/p/{uid}/weapons/start")
+async def weapons_start(request: Request, uid: str, seed: str = Form("1")) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    holders = holders_from(archive_of(request).list_characters(profile["id"]))
+    try:
+        inventory_of(request).start_manual(profile["id"], holders, seed == "1")
+    except InventoryError as exc:
+        return weapons_back(uid, err=exc.code)
+    return weapons_back(uid, ok="inventory_started")
+
+
+@router.post("/p/{uid}/weapons/stop")
+async def weapons_stop(request: Request, uid: str, confirm: str = Form("")) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    if confirm != "1":
+        return weapons_back(uid, err="inventory_stop_confirm")
+    inventory_of(request).stop_manual(profile["id"])
+    return weapons_back(uid, ok="inventory_stopped")
+
+
+@router.get("/p/{uid}/weapons/catalog", response_class=HTMLResponse)
+async def weapons_catalog(request: Request, uid: str, type: str = "", q: str = "", low: str = "") -> Response:
+    profile = profile_or_404(request, uid)
+    inventory = inventory_of(request)
+    if inventory.mode(profile["id"]) != "manual":
+        return redirect(f"/p/{uid}/weapons/start")
+    owned: dict[str, int] = {}
+    for c in inventory.copies(profile["id"]):
+        owned[c["weapon_id"]] = owned.get(c["weapon_id"], 0) + 1
+    presenter, lang = presenter_of(request), lang_of(request)
+    weapons = presenter.catalog(lang, owned, type or None, q, low == "1")
+    return render(request, "weapons_catalog.html", profile=profile, weapons=weapons, types=presenter.weapon_types(lang),
+                  f_type=type, f_q=q, f_low=low == "1",
+                  query=urlencode({k: v for k, v in (("type", type), ("q", q), ("low", low)) if v}))
+
+
+@router.post("/p/{uid}/weapons/add")
+async def weapons_add(request: Request, uid: str) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    form = await request.form()
+    weapon_id = str(form.get("weapon_id", ""))
+    back = str(form.get("back", ""))
+    target = f"/p/{uid}/weapons/catalog" + (f"?{back}&" if back else "?")
+    if not presenter_of(request).meta.weapon_info(weapon_id):
+        return RedirectResponse(target + "err=weapon_unknown", status_code=303)
+    try:
+        inventory_of(request).add(profile["id"], weapon_id, form.get("refinement", 1), form.get("level", 90),
+                                  form.get("quantity", 1))
+    except InventoryError as exc:
+        return RedirectResponse(target + urlencode({"err": exc.code}) + f"#w{weapon_id}", status_code=303)
+    return RedirectResponse(target + f"ok=weapon_added#w{weapon_id}", status_code=303)
+
+
+@router.post("/p/{uid}/weapons/copy/{copy_id}/{action}")
+async def weapons_copy_action(request: Request, uid: str, copy_id: int, action: str) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    inventory = inventory_of(request)
+    form = await request.form()
+    weapon_id = next((c["weapon_id"] for c in inventory.copies(profile["id"]) if c["id"] == copy_id), None)
+    try:
+        if action == "edit":
+            inventory.update(profile["id"], copy_id, form.get("refinement"), form.get("level"))
+        elif action == "duplicate":
+            inventory.duplicate(profile["id"], copy_id)
+        elif action == "delete":
+            inventory.delete(profile["id"], copy_id)
+        else:
+            raise HTTPException(404)
+    except InventoryError as exc:
+        return weapons_back(uid, weapon_id, err=exc.code)
+    return weapons_back(uid, weapon_id, ok=f"weapon_{action}d" if action != "edit" else "weapon_saved")
+
+
+@router.post("/p/{uid}/weapons/match")
+async def weapons_match(request: Request, uid: str, char_key: str = Form(""), choice: str = Form("")) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    inventory = inventory_of(request)
+    holders = holders_from(archive_of(request).list_characters(profile["id"]))
+    pending = {p["char_key"]: p for p in inventory.sync(profile["id"], holders)}
+    item = pending.get(char_key)
+    if not item:
+        return weapons_back(uid, err="weapon_match_gone")
+    if choice == "new":
+        copy_id = None
+    elif choice.isdigit() and int(choice) in {c["id"] for c in item["candidates"]}:
+        copy_id = int(choice)
+    else:
+        return weapons_back(uid, err="weapon_match_choose")
+    try:
+        inventory.link(profile["id"], item, copy_id)
+    except InventoryError as exc:
+        return weapons_back(uid, err=exc.code)
+    return weapons_back(uid, item["weapon_id"], ok="weapon_matched")
+
+
+@router.post("/p/{uid}/weapons/match-new")
+async def weapons_match_all_new(request: Request, uid: str) -> RedirectResponse:
+    """Add a new copy for every unlinked weapon that has no copy to choose from."""
+    profile = profile_or_404(request, uid)
+    inventory = inventory_of(request)
+    holders = holders_from(archive_of(request).list_characters(profile["id"]))
+    for item in inventory.sync(profile["id"], holders):
+        if not item["candidates"]:
+            inventory.link(profile["id"], item, None)
+    return weapons_back(uid, ok="weapon_matched_all")
 
 
 @router.post("/p/{uid}/refresh")
@@ -299,10 +437,19 @@ async def undo(request: Request, uid: str, audit_id: int) -> RedirectResponse:
     return redirect(f"/p/{uid}/tags", ok="undone")
 
 
+def free_weapons(inventory: WeaponInventory, profile_id: int, archive: Archive) -> list[dict[str, Any]]:
+    """Copies held by no character, for the GOOD export. Links are synced first so nothing is counted twice."""
+    if inventory.mode(profile_id) != "manual":
+        return []
+    inventory.sync(profile_id, holders_from(archive.list_characters(profile_id)))
+    return [c for c in inventory.copies(profile_id) if not c["char_key"]]
+
+
 @router.get("/p/{uid}/export/good.json")
 async def good_json(request: Request, uid: str) -> Response:
     profile = profile_or_404(request, uid)
-    good, _ = export_good(presenter_of(request).meta, archive_of(request).list_characters(profile["id"]))
+    good, _ = export_good(presenter_of(request).meta, archive_of(request).list_characters(profile["id"]),
+                          free_weapons(inventory_of(request), profile["id"], archive_of(request)))
     return Response(
         json.dumps(good, ensure_ascii=False, indent=1),
         media_type="application/json",
@@ -428,7 +575,12 @@ async def reset_app(request: Request, confirm: str = Form("")) -> RedirectRespon
 
 @router.post("/settings/meta")
 async def refresh_meta(request: Request) -> RedirectResponse:
-    await presenter_of(request).meta.refresh(request.app.state.client, force=True)
+    meta = presenter_of(request).meta
+    await meta.refresh(request.app.state.client, force=True)
+    icons = [w["icon"] for w in meta.weapon_catalog("en") if w.get("icon")]
+    task = asyncio.create_task(request.app.state.images.prefetch(icons))
+    request.app.state.background.add(task)
+    task.add_done_callback(request.app.state.background.discard)
     return redirect("/settings", ok="meta_refreshed")
 
 

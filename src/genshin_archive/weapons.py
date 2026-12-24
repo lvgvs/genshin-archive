@@ -1,0 +1,241 @@
+"""Weapon inventory a user keeps by hand, linked to the weapons their characters were last seen with.
+
+A profile is in one of two modes:
+- "auto": the weapons page lists what the archived characters hold (built from snapshots, nothing stored).
+- "manual": the user keeps copies in `weapon_copies`. Each copy can be linked to one character. Links follow
+  the characters' latest snapshots: see `WeaponInventory.sync`.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from .db import Database, now_iso
+from .meta import TRAVELER_IDS
+
+MIN_LEVEL, MAX_LEVEL = 1, 90
+MAX_REFINEMENT = 5
+LEVEL_CAPS = (20, 40, 50, 60, 70, 80)
+DEFAULT_LEVEL = 90
+DEFAULT_REFINEMENT = 1
+
+
+class InventoryError(Exception):
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+def ascension_for(level: int) -> int:
+    """Lowest ascension that allows this level: 90 -> 6, 80 -> 5, 20 -> 0. GOOD needs a valid pair."""
+    return sum(level > cap for cap in LEVEL_CAPS)
+
+
+def clean_values(refinement: Any, level: Any) -> tuple[int, int]:
+    try:
+        r, lv = int(refinement), int(level)
+    except (TypeError, ValueError) as exc:
+        raise InventoryError("weapon_values_invalid") from exc
+    if not (1 <= r <= MAX_REFINEMENT and MIN_LEVEL <= lv <= MAX_LEVEL):
+        raise InventoryError("weapon_values_invalid")
+    return r, lv
+
+
+def holders_from(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Weapon on each archived character's latest snapshot, keyed by character.
+
+    A Traveler element that isn't the latest one is left out: its weapon is the same physical weapon the
+    latest element holds, as it was back then.
+    """
+    holders: dict[str, dict[str, Any]] = {}
+    for item in items:
+        if item.get("traveler_active") is False:
+            continue
+        weapon = item["data"].get("weapon")
+        if not weapon or weapon.get("id") is None:
+            continue
+        holders[item["char_key"]] = {
+            "char_key": item["char_key"],
+            "weapon_id": str(weapon["id"]),
+            "level": int(weapon.get("level") or 1),
+            "ascension": int(weapon.get("ascension") or 0),
+            "refinement": int(weapon.get("refinement") or 1),
+            "icon": weapon.get("icon"),
+            "name_hash": weapon.get("name_hash"),
+            "rarity": weapon.get("rarity"),
+            "fetched_at": item.get("fetched_at"),
+            "in_showcase": bool(item.get("in_showcase")),
+            "traveler": str(item["data"].get("avatar_id")) in TRAVELER_IDS,
+            "data": item["data"],
+        }
+    return holders
+
+
+def _same_values(copy: dict[str, Any], holder: dict[str, Any]) -> bool:
+    return copy["refinement"] == holder["refinement"] and copy["level"] == holder["level"]
+
+
+class WeaponInventory:
+    def __init__(self, db: Database):
+        self.db = db
+
+    # ---------------------------------------------------------------- mode
+
+    def mode(self, profile_id: int) -> str:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT weapon_mode FROM profiles WHERE id = ?", (profile_id,)).fetchone()
+        return row[0] if row else "auto"
+
+    def start_manual(self, profile_id: int, holders: dict[str, dict[str, Any]], seed: bool) -> int:
+        """Switch to manual mode. With `seed`, every weapon a character holds becomes a linked copy."""
+        if self.mode(profile_id) == "manual":
+            raise InventoryError("inventory_exists")
+        with self.db.connect() as conn:
+            conn.execute("UPDATE profiles SET weapon_mode = 'manual' WHERE id = ?", (profile_id,))
+            conn.execute("DELETE FROM weapon_copies WHERE profile_id = ?", (profile_id,))
+            if seed:
+                for h in sorted(holders.values(), key=lambda h: h["char_key"]):
+                    self._insert(conn, profile_id, h["weapon_id"], h["refinement"], h["level"], h["ascension"],
+                                 h["char_key"])
+        return len(holders) if seed else 0
+
+    def stop_manual(self, profile_id: int) -> None:
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM weapon_copies WHERE profile_id = ?", (profile_id,))
+            conn.execute("UPDATE profiles SET weapon_mode = 'auto' WHERE id = ?", (profile_id,))
+
+    # --------------------------------------------------------------- copies
+
+    def copies(self, profile_id: int) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute("SELECT * FROM weapon_copies WHERE profile_id = ? ORDER BY id",
+                                (profile_id,)).fetchall()
+        return [dict(r) for r in rows]
+
+    def count(self, profile_id: int) -> int:
+        with self.db.connect() as conn:
+            return int(conn.execute("SELECT COUNT(*) FROM weapon_copies WHERE profile_id = ?",
+                                    (profile_id,)).fetchone()[0])
+
+    def _insert(self, conn: Any, profile_id: int, weapon_id: str, refinement: int, level: int,
+                ascension: int | None = None, char_key: str | None = None) -> int:
+        cur = conn.execute(
+            """INSERT INTO weapon_copies (profile_id, weapon_id, refinement, level, ascension, char_key, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (profile_id, str(weapon_id), refinement, level,
+             ascension if ascension is not None else ascension_for(level), char_key, now_iso()),
+        )
+        return int(cur.lastrowid)
+
+    def _require_manual(self, profile_id: int) -> None:
+        if self.mode(profile_id) != "manual":
+            raise InventoryError("inventory_not_manual")
+
+    def _free_copy(self, conn: Any, profile_id: int, copy_id: int) -> dict[str, Any]:
+        row = conn.execute("SELECT * FROM weapon_copies WHERE id = ? AND profile_id = ?",
+                           (copy_id, profile_id)).fetchone()
+        if not row:
+            raise InventoryError("weapon_copy_not_found")
+        if row["char_key"]:
+            raise InventoryError("weapon_copy_linked")
+        return dict(row)
+
+    def add(self, profile_id: int, weapon_id: str, refinement: Any = DEFAULT_REFINEMENT,
+            level: Any = DEFAULT_LEVEL, quantity: Any = 1) -> list[int]:
+        self._require_manual(profile_id)
+        r, lv = clean_values(refinement, level)
+        try:
+            n = int(quantity)
+        except (TypeError, ValueError) as exc:
+            raise InventoryError("weapon_values_invalid") from exc
+        if not 1 <= n <= 20:
+            raise InventoryError("weapon_values_invalid")
+        with self.db.connect() as conn:
+            return [self._insert(conn, profile_id, weapon_id, r, lv) for _ in range(n)]
+
+    def update(self, profile_id: int, copy_id: int, refinement: Any, level: Any) -> None:
+        """Only free copies can be edited; a linked copy takes its values from the character's snapshot."""
+        r, lv = clean_values(refinement, level)
+        with self.db.connect() as conn:
+            self._free_copy(conn, profile_id, copy_id)
+            conn.execute("UPDATE weapon_copies SET refinement = ?, level = ?, ascension = ? WHERE id = ?",
+                         (r, lv, ascension_for(lv), copy_id))
+
+    def duplicate(self, profile_id: int, copy_id: int) -> int:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT * FROM weapon_copies WHERE id = ? AND profile_id = ?",
+                               (copy_id, profile_id)).fetchone()
+            if not row:
+                raise InventoryError("weapon_copy_not_found")
+            return self._insert(conn, profile_id, row["weapon_id"], row["refinement"], row["level"],
+                                row["ascension"])
+
+    def delete(self, profile_id: int, copy_id: int) -> None:
+        with self.db.connect() as conn:
+            self._free_copy(conn, profile_id, copy_id)
+            conn.execute("DELETE FROM weapon_copies WHERE id = ?", (copy_id,))
+
+    # ---------------------------------------------------------------- links
+
+    def sync(self, profile_id: int, holders: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        """Bring links in line with the latest snapshots and return the weapons that still need a decision.
+
+        1. A link stays while the character still holds that weapon; the copy takes the snapshot's
+           refinement and level. Otherwise the link is dropped and the copy becomes free.
+        2. A character whose weapon has no link gets a free copy with the same weapon, refinement and level.
+           Such copies can't be told apart, so the oldest one is used.
+        3. Everything else is returned with its candidates (free copies of the same weapon with other values)
+           for the user to choose from. Nothing is linked by guessing.
+        """
+        if self.mode(profile_id) != "manual":
+            return []
+        with self.db.connect() as conn:
+            rows = [dict(r) for r in conn.execute(
+                "SELECT * FROM weapon_copies WHERE profile_id = ? ORDER BY id", (profile_id,))]
+            linked: set[str] = set()
+            for c in rows:
+                key = c["char_key"]
+                if not key:
+                    continue
+                h = holders.get(key)
+                if h and h["weapon_id"] == c["weapon_id"]:
+                    linked.add(key)
+                    if not _same_values(c, h) or c["ascension"] != h["ascension"]:
+                        conn.execute("UPDATE weapon_copies SET refinement = ?, level = ?, ascension = ? WHERE id = ?",
+                                     (h["refinement"], h["level"], h["ascension"], c["id"]))
+                else:
+                    conn.execute("UPDATE weapon_copies SET char_key = NULL WHERE id = ?", (c["id"],))
+                    c["char_key"] = None
+            free = [c for c in rows if not c["char_key"]]
+            pending = []
+            for key in sorted(holders):
+                if key in linked:
+                    continue
+                h = holders[key]
+                exact = next((c for c in free if c["weapon_id"] == h["weapon_id"] and _same_values(c, h)), None)
+                if exact:
+                    conn.execute("UPDATE weapon_copies SET char_key = ?, ascension = ? WHERE id = ?",
+                                 (key, h["ascension"], exact["id"]))
+                    free.remove(exact)
+                else:
+                    pending.append(h)
+        return [{**h, "candidates": [c for c in free if c["weapon_id"] == h["weapon_id"]]} for h in pending]
+
+    def link(self, profile_id: int, holder: dict[str, Any], copy_id: int | None) -> int:
+        """Link a character's weapon to a free copy, or to a new copy when `copy_id` is None."""
+        self._require_manual(profile_id)
+        with self.db.connect() as conn:
+            if conn.execute("SELECT 1 FROM weapon_copies WHERE profile_id = ? AND char_key = ?",
+                            (profile_id, holder["char_key"])).fetchone():
+                raise InventoryError("weapon_already_linked")
+            if copy_id is None:
+                return self._insert(conn, profile_id, holder["weapon_id"], holder["refinement"], holder["level"],
+                                    holder["ascension"], holder["char_key"])
+            copy = self._free_copy(conn, profile_id, copy_id)
+            if copy["weapon_id"] != holder["weapon_id"]:
+                raise InventoryError("weapon_copy_mismatch")
+            conn.execute(
+                "UPDATE weapon_copies SET char_key = ?, refinement = ?, level = ?, ascension = ? WHERE id = ?",
+                (holder["char_key"], holder["refinement"], holder["level"], holder["ascension"], copy_id),
+            )
+            return copy_id

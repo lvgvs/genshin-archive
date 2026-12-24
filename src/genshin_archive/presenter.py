@@ -350,6 +350,85 @@ class Presenter:
         result.sort(key=lambda g: (-(g["rarity"] or 0), g["name"].casefold()))
         return result
 
+    # ------------------------------------------------------- weapon inventory
+
+    def _weapon_head(self, weapon_id: str, lang: str, holder: dict[str, Any] | None = None) -> dict[str, Any]:
+        info = self.meta.weapon_info(weapon_id) or {}
+        name = self.meta.weapon_name(weapon_id, holder.get("name_hash") if holder else None, lang)
+        return {
+            "id": str(weapon_id),
+            "name": name.text or f"#{weapon_id}",
+            "resolved": name.resolved,
+            "rarity": info.get("rarity") or (holder or {}).get("rarity"),
+            "icon": safe_icon(info.get("icon") or (holder or {}).get("icon")),
+            "type": info.get("type"),
+            "type_name": self.meta.weapon_type_name(info.get("type"), lang),
+        }
+
+    def catalog(self, lang: str, owned: dict[str, int], weapon_type: str | None = None, query: str = "",
+                low: bool = False) -> list[dict[str, Any]]:
+        """All weapons, 3 stars and up unless `low`, filtered by type and a name search."""
+        q = query.strip().casefold()
+        result = []
+        for w in self.meta.weapon_catalog(lang):
+            if not low and (w["rarity"] or 0) < 3:
+                continue
+            if weapon_type and w["type"] != weapon_type:
+                continue
+            if q and q not in w["name"].casefold():
+                continue
+            result.append({**w, "icon": safe_icon(w["icon"]), "owned": owned.get(w["id"], 0),
+                           "type_name": self.meta.weapon_type_name(w["type"], lang)})
+        result.sort(key=lambda w: (-(w["rarity"] or 0), w["type"] or "", w["name"].casefold()))
+        return result
+
+    def weapon_types(self, lang: str) -> list[tuple[str, str]]:
+        types = sorted({w["type"] for w in self.meta.weapon_catalog("en") if w["type"]})
+        return [(t, self.meta.weapon_type_name(t, lang) or t) for t in types]
+
+    def inventory(self, copies: list[dict[str, Any]], holders: dict[str, dict[str, Any]],
+                  lang: str) -> list[dict[str, Any]]:
+        """Copies grouped by weapon. Each copy shows who holds it in their latest snapshot, if anyone."""
+        groups: dict[str, dict[str, Any]] = {}
+        for c in copies:
+            holder = holders.get(c["char_key"]) if c["char_key"] else None
+            group = groups.setdefault(c["weapon_id"], {**self._weapon_head(c["weapon_id"], lang, holder),
+                                                       "copies": []})
+            group["copies"].append({
+                "id": c["id"], "refinement": c["refinement"], "level": c["level"],
+                "holder": {
+                    "key": holder["char_key"],
+                    "character": self.char_name(holder["data"], lang)[0],
+                    "fetched_at": holder["fetched_at"],
+                    "in_showcase": holder["in_showcase"],
+                } if holder else None,
+            })
+        result = list(groups.values())
+        for g in result:
+            g["count"] = len(g["copies"])
+            g["free"] = sum(1 for c in g["copies"] if not c["holder"])
+            g["copies"].sort(key=lambda c: (c["holder"] is None, -c["refinement"], -c["level"], c["id"]))
+        result.sort(key=lambda g: (-(g["rarity"] or 0), g["name"].casefold()))
+        return result
+
+    def pending(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
+        """Characters' weapons that aren't linked to a copy yet, with the copies they could be."""
+        result = []
+        for h in items:
+            result.append({
+                **self._weapon_head(h["weapon_id"], lang, h),
+                "char_key": h["char_key"],
+                "character": self.char_name(h["data"], lang)[0],
+                "refinement": h["refinement"],
+                "level": h["level"],
+                "fetched_at": h["fetched_at"],
+                "in_showcase": h["in_showcase"],
+                "candidates": [{"id": c["id"], "refinement": c["refinement"], "level": c["level"]}
+                               for c in sorted(h["candidates"], key=lambda c: (-c["refinement"], -c["level"]))],
+            })
+        result.sort(key=lambda p: (bool(p["candidates"]) is False, p["character"].casefold()))
+        return result
+
     def diff(self, old: dict[str, Any], new: dict[str, Any], lang: str = "en") -> list[dict[str, Any]]:
         """What changed between two snapshots of the same character."""
         changes: list[dict[str, Any]] = []
