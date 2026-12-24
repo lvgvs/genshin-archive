@@ -35,6 +35,10 @@ Every tool takes an optional `profile`: a UID or the in-game name (nickname) fro
 When this token sees one profile, leave `profile` out; don't ask the user for it. With several profiles,
 ask the user which one they mean instead of guessing. Two profiles can share a name; then use the UID and,
 when asking, tell them apart by Adventure Rank or characters.
+Weapons: a profile can keep a weapon inventory by hand (list_weapons mode "manual"). Then list_characters
+and get_build carry `weapon_inventory`: "matched" (with the inventory copy's refinement and level, which can
+be ahead of an old snapshot), "unmatched" (the user hasn't said which copy it is yet) or "not_held_anymore"
+(the user said the character no longer holds the weapon shown in its snapshot; don't assume it does).
 """
 
 
@@ -147,6 +151,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         profile = profile_for(profile)
         tag_id = tag_for(profile, tag)["id"] if tag else None
         result = []
+        status = inventory.status(profile["id"], holders_from(archive.list_characters(profile["id"])))
         for item in archive.list_characters(profile["id"], tag_id):
             card = presenter.card(item, "en")
             weapon = item["data"].get("weapon") or {}
@@ -167,6 +172,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "last_snapshot": card["fetched_at"],
                 "tags": [t["name"] for t in card["tags"]],
                 **extra,
+                **({"weapon_inventory": status[item["char_key"]]} if item["char_key"] in status else {}),
             })
         return {"profile": {"uid": profile["uid"], "nickname": profile["nickname"]},
                 "characters": sorted(result, key=lambda r: r["character"])}
@@ -191,6 +197,10 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         build["tags"] = [t["name"] for t in item["tags"]]
         build["note"] = archive.get_note(profile["id"], key) or None
         build["profile"] = {"uid": profile["uid"], "nickname": profile["nickname"]}
+        if snapshot_id is None or snap["id"] == snaps[0]["id"]:
+            status = inventory.status(profile["id"], holders_from(archive.list_characters(profile["id"])))
+            if key in status:
+                build["weapon_inventory"] = status[key]
         return build
 
     @mcp.tool(annotations=read_only)
@@ -220,7 +230,8 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         it's free (in the bag). A held copy's values are never lower than the snapshot's; they can be higher
         when the snapshot is older than what the user entered (see snapshot_refinement/snapshot_level).
         `unlinked` are weapons seen on characters that the user hasn't matched to a
-        copy yet. This is the place to look for unused weapons.
+        copy yet. `not_held_anymore` are characters whose snapshot shows a weapon the user says they no longer
+        hold. This is the place to look for unused weapons.
         mode "auto": no inventory; `weapons` lists only what archived characters hold, from each character's
         latest snapshot. A weapon moved to a character that hasn't been in the showcase since can appear on
         both. Weapons in the bag are unknown.
@@ -244,6 +255,8 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 ],
                 "unlinked": [{"character": p["character"], "weapon": p["name"], "refinement": p["refinement"],
                               "level": p["level"], "snapshot_at": p["fetched_at"]} for p in pending],
+                "not_held_anymore": [{"character": d["character"], "weapon": d["name"], "snapshot_at": d["fetched_at"]}
+                                     for d in presenter.pending(inventory.dismissed(profile["id"], holders), "en")],
             }
         items = presenter.weapons(chars, "en")
         return {"mode": "auto", "weapons": [

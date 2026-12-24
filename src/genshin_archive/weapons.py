@@ -64,6 +64,7 @@ def holders_from(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
             "name_hash": weapon.get("name_hash"),
             "rarity": weapon.get("rarity"),
             "fetched_at": item.get("fetched_at"),
+            "last_seen": item.get("last_seen"),
             "in_showcase": bool(item.get("in_showcase")),
             "traveler": str(item["data"].get("avatar_id")) in TRAVELER_IDS,
             "data": item["data"],
@@ -109,6 +110,7 @@ class WeaponInventory:
     def stop_manual(self, profile_id: int) -> None:
         with self.db.connect() as conn:
             conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ?", (profile_id,))
+            conn.execute("DELETE FROM weapon_dismissals WHERE profile_id = ?", (profile_id,))
             conn.execute("DELETE FROM weapon_copies WHERE profile_id = ?", (profile_id,))
             conn.execute("UPDATE profiles SET weapon_mode = 'auto' WHERE id = ?", (profile_id,))
 
@@ -199,6 +201,7 @@ class WeaponInventory:
         if self.mode(profile_id) != "manual":
             return []
         with self.db.connect() as conn:
+            dismissed = self._valid_dismissals(conn, profile_id, holders)
             rows = [dict(r) for r in conn.execute(
                 "SELECT * FROM weapon_copies WHERE profile_id = ? ORDER BY id", (profile_id,))]
             linked: set[str] = set()
@@ -207,7 +210,7 @@ class WeaponInventory:
                 if not key:
                     continue
                 h = holders.get(key)
-                if h and h["weapon_id"] == c["weapon_id"]:
+                if h and h["weapon_id"] == c["weapon_id"] and key not in dismissed:
                     linked.add(key)
                     merged = _merged(c, h)
                     if merged != (c["refinement"], c["level"], c["ascension"]):
@@ -231,7 +234,7 @@ class WeaponInventory:
                                  (profile_id, b["char_key"], b["copy_id"]))
             pending = []
             for key in sorted(holders):
-                if key in linked:
+                if key in linked or key in dismissed:
                     continue
                 h = holders[key]
                 exact = next((c for c in free if c["weapon_id"] == h["weapon_id"] and _same_values(c, h)
@@ -244,6 +247,59 @@ class WeaponInventory:
                     pending.append(h)
         return [{**h, "candidates": [c for c in free if c["weapon_id"] == h["weapon_id"]]} for h in pending]
 
+    def _valid_dismissals(self, conn: Any, profile_id: int, holders: dict[str, dict[str, Any]]) -> set[str]:
+        """Characters the user said no longer hold their snapshot's weapon, dropping stale entries."""
+        valid = set()
+        for d in conn.execute("SELECT * FROM weapon_dismissals WHERE profile_id = ?", (profile_id,)).fetchall():
+            h = holders.get(d["char_key"])
+            if h is None:  # e.g. a Traveler element that isn't the latest one: keep for when it returns
+                valid.add(d["char_key"])
+            elif h["weapon_id"] == d["weapon_id"] and h["last_seen"] == d["last_seen"]:
+                valid.add(d["char_key"])
+            else:  # seen in the showcase again or holding another weapon: the new snapshot decides
+                conn.execute("DELETE FROM weapon_dismissals WHERE profile_id = ? AND char_key = ?",
+                             (profile_id, d["char_key"]))
+        return valid
+
+    def dismiss(self, profile_id: int, holder: dict[str, Any]) -> None:
+        """The user says the character no longer holds this weapon; its snapshot is older than that."""
+        self._require_manual(profile_id)
+        with self.db.connect() as conn:
+            conn.execute(
+                "INSERT OR REPLACE INTO weapon_dismissals (profile_id, char_key, weapon_id, last_seen) VALUES (?, ?, ?, ?)",
+                (profile_id, holder["char_key"], holder["weapon_id"], holder.get("last_seen")),
+            )
+
+    def undismiss(self, profile_id: int, char_key: str) -> None:
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM weapon_dismissals WHERE profile_id = ? AND char_key = ?", (profile_id, char_key))
+
+    def dismissed(self, profile_id: int, holders: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
+        """Holders the user marked as no longer holding their snapshot's weapon (only the current ones)."""
+        if self.mode(profile_id) != "manual":
+            return []
+        with self.db.connect() as conn:
+            keys = self._valid_dismissals(conn, profile_id, holders)
+        return [{**holders[k], "candidates": []} for k in sorted(keys) if k in holders]
+
+    def status(self, profile_id: int, holders: dict[str, dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        """Per character holding a weapon: is it matched to a copy, waiting, or marked as not held anymore."""
+        if self.mode(profile_id) != "manual":
+            return {}
+        pending = {p["char_key"] for p in self.sync(profile_id, holders)}
+        gone = {d["char_key"] for d in self.dismissed(profile_id, holders)}
+        copies = {c["char_key"]: c for c in self.copies(profile_id) if c["char_key"]}
+        result: dict[str, dict[str, Any]] = {}
+        for key in holders:
+            if key in copies:
+                result[key] = {"status": "matched", "refinement": copies[key]["refinement"],
+                               "level": copies[key]["level"]}
+            elif key in gone:
+                result[key] = {"status": "not_held_anymore"}
+            elif key in pending:
+                result[key] = {"status": "unmatched"}
+        return result
+
     def link(self, profile_id: int, holder: dict[str, Any], copy_id: int | None) -> int:
         """Link a character's weapon to a free copy, or to a new copy when `copy_id` is None.
 
@@ -251,6 +307,8 @@ class WeaponInventory:
         self._require_manual(profile_id)
         with self.db.connect() as conn:
             conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ? AND char_key = ?",
+                         (profile_id, holder["char_key"]))
+            conn.execute("DELETE FROM weapon_dismissals WHERE profile_id = ? AND char_key = ?",
                          (profile_id, holder["char_key"]))
             if conn.execute("SELECT 1 FROM weapon_copies WHERE profile_id = ? AND char_key = ?",
                             (profile_id, holder["char_key"])).fetchone():

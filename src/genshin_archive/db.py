@@ -180,6 +180,16 @@ CREATE TABLE weapon_link_blocks (
     copy_id INTEGER NOT NULL REFERENCES weapon_copies(id) ON DELETE CASCADE,
     PRIMARY KEY (profile_id, char_key, copy_id)
 );
+
+-- The user said a character no longer holds the weapon in its latest snapshot (the snapshot is old).
+-- Holds until the character is seen in the showcase again (last_seen changes) or holds another weapon.
+CREATE TABLE weapon_dismissals (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    char_key TEXT NOT NULL,
+    weapon_id TEXT NOT NULL,
+    last_seen TEXT,
+    PRIMARY KEY (profile_id, char_key)
+);
 """
 
 MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4]

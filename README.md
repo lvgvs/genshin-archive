@@ -24,7 +24,7 @@ The Traveler gets a separate page for each element, because talents and constell
 
 You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update.
 
-The weapons page lists the weapons your characters hold and who holds each one. If you want the weapons in your bag there too, keep your weapon inventory by hand: pick weapons from the full in-game list (icons included), set refinement and level, and the app matches the weapons your characters hold to your copies using their latest snapshots. When it can't tell which copy a character holds, it asks you instead of guessing.
+The weapons page lists the weapons your characters hold and who holds each one. If you want the weapons in your bag there too, keep your weapon inventory by hand: pick weapons from the full in-game list (icons included), set refinement and level, and the app matches the weapons your characters hold to your copies using their latest snapshots. When it can't tell which copy a character holds, it asks you instead of guessing. A copy matched to the wrong character can be unlinked. If a character's latest snapshot is older than a weapon swap, you can mark that the character no longer holds the weapon; this lasts until the character shows up in the showcase again.
 
 ![Weapon inventory](docs/screenshots/weapons.webp)
 
@@ -64,7 +64,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.3.1
+  ghcr.io/lvgvs/genshin-archive:0.3.2
 ```
 
 ### Without Docker
@@ -72,7 +72,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.3.1
+pip install git+https://github.com/lvgvs/genshin-archive@v0.3.2
 DATA_DIR=./data genshin-archive
 ```
 
@@ -133,11 +133,11 @@ The assistant gets these tools:
 | Tool | Access | What it does |
 |---|---|---|
 | `list_profiles` | read | Profiles the token can see: UID, in-game name, Adventure Rank, character count, last refresh and auto refresh. |
-| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by tag. |
+| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. With a hand-kept weapon inventory, also whether the character's weapon is matched to a copy. Can filter by tag. |
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
-| `list_weapons` | read | Your weapons. With a hand-kept inventory: every copy with refinement, level and who holds it, plus weapons not matched yet. Without one: weapons your characters hold and who holds them. |
+| `list_weapons` | read | Your weapons. With a hand-kept inventory: every copy with refinement, level and who holds it, plus weapons not matched yet and characters marked as no longer holding theirs. Without one: weapons your characters hold and who holds them. |
 | `export_good` | read | The latest builds in GOOD format, plus anything left out. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
 | `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |

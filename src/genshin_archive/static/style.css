@@ -338,3 +338,9 @@ a.button.danger { background: var(--danger); color: #fff; border-color: var(--da
 .copy .copy-holder { grid-column: 1 / -1; }
 .link-btn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
 .link-btn:hover { color: var(--text); }
+.dismissed summary { cursor: pointer; }
+.dismissed-list { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; font-size: .9rem; }
+.dismissed-list li { display: flex; justify-content: space-between; gap: .8rem; align-items: baseline; flex-wrap: wrap; }
+.dismissed-list form { margin: 0; }
+.dismissed { margin: 1rem 0; }
+.dismissed + .inv-list { margin-top: 1rem; }

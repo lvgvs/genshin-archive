@@ -341,3 +341,49 @@ def test_unlink_block_kept_while_traveler_element_is_inactive(settings, transpor
     pending = inv.sync(pid, h)  # back to Dendro: the block is still there
     assert [p["char_key"] for p in pending] == ["10000005-508"]
     asyncio.run(client_.aclose())
+
+
+def test_not_held_anymore_until_seen_again(settings, transport, upstream):
+    """Stale snapshot: the user says Hu Tao no longer holds Homa. It stays out of the matching list and
+    nothing is added, until Hu Tao shows up in the showcase again."""
+    from .test_core import expire_cooldown
+
+    app, tc, archive, pid = client(settings, transport)
+    inv = WeaponInventory(archive.db)
+    inv.start_manual(pid, holders(archive, pid), seed=True)
+    homa = next(c for c in inv.copies(pid) if c["char_key"] == "10000046")
+    tc.post(f"/p/{UID}/weapons/copy/{homa['id']}/unlink")
+    assert "No longer holds this weapon" in tc.get(f"/p/{UID}/weapons").text
+    tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000046", "choice": "dismiss"})
+    count = len(inv.copies(pid))
+    assert inv.sync(pid, holders(archive, pid)) == []
+    page = tc.get(f"/p/{UID}/weapons").text
+    assert 'id="unlinked"' not in page and "Marked as no longer held (1)" in page
+    assert len(inv.copies(pid)) == count
+
+    mcp = create_mcp(archive, app.state.presenter)
+    current_grants.set(frozenset({pid}))
+
+    async def tool(name, args=None):
+        from mcp import Client
+        async with Client(mcp) as c:
+            return json.loads((await c.call_tool(name, args or {})).content[0].text)
+    chars = {c["key"]: c for c in asyncio.run(tool("list_characters"))["characters"]}
+    assert chars["10000046"]["weapon_inventory"] == {"status": "not_held_anymore"}
+    assert chars["10000052"]["weapon_inventory"]["status"] == "matched"
+    assert asyncio.run(tool("get_build", {"character": "Hu Tao"}))["weapon_inventory"]["status"] == "not_held_anymore"
+    assert [d["character"] for d in asyncio.run(tool("list_weapons"))["not_held_anymore"]] == ["Hu Tao"]
+
+    # Undo brings it back; dismiss again, then Hu Tao appears in the showcase: back in the list.
+    tc.post(f"/p/{UID}/weapons/undismiss", data={"char_key": "10000046"})
+    assert [p["char_key"] for p in inv.sync(pid, holders(archive, pid))] == ["10000046"]
+    tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000046", "choice": "dismiss"})
+    expire_cooldown(archive)
+    with archive.db.connect() as conn:  # make the next refresh clearly later than the dismissal
+        conn.execute("UPDATE characters SET last_seen = '2026-01-01T00:00:00+00:00'")
+        conn.execute("UPDATE weapon_dismissals SET last_seen = '2026-01-01T00:00:00+00:00'")
+    tc.post(f"/p/{UID}/refresh")
+    assert [p["char_key"] for p in inv.sync(pid, holders(archive, pid))] == ["10000046"]
+    chars = {c["key"]: c for c in asyncio.run(tool("list_characters"))["characters"]}
+    assert chars["10000046"]["weapon_inventory"] == {"status": "unmatched"}
+    tc.__exit__(None, None, None)

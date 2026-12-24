@@ -257,7 +257,7 @@
   "inv.manage": "Envanteri elle tut",
   "inv.summary": "Envanterinde {total} silah var, {free} tanesi hiçbir karakterde değil.",
   "inv.pending_title": "Eşleşmeyen silahlar ({n})",
-  "inv.pending_hint": "Bu silahlar karakterlerinin son kaydında görüldü ama envanterindeki hangi kopya oldukları belli değil. Kopyayı seç ya da silahı yeni kopya olarak ekle.",
+  "inv.pending_hint": "Bu silahlar karakterlerinin son kaydında görüldü ama envanterindeki hangi kopya oldukları belli değil. Kopyayı seç, silahı yeni kopya olarak ekle ya da karakterin artık bu silahı taşımadığını belirt.",
   "inv.add_all_new": "Kopyası olmayan {n} silahın hepsini yeni kopya olarak ekle",
   "inv.seen_on": "son kayıt {date}",
   "inv.which_copy": "Hangi kopya?",
@@ -326,5 +326,12 @@
   "inv.unlink": "Bağı kaldır",
   "inv.unlink_hint": "Bu kopya karakterdeki silah değil. Kopya boşa çıkar, karakterin silahı eşleşmeyenler listesinde bekler.",
   "ok.weapon_unlinked": "Bağ kaldırıldı. Karakter için doğru kopyayı aşağıdan seç.",
-  "err.weapon_copy_not_linked": "Bu kopya hiçbir karakterde değil."
+  "err.weapon_copy_not_linked": "Bu kopya hiçbir karakterde değil.",
+  "inv.dismiss": "Artık bu silahı taşımıyor",
+  "inv.dismiss_hint": "(son kayıt eski; envantere bir şey eklenmez)",
+  "inv.dismissed_title": "Artık taşımıyor olarak işaretlenenler ({n})",
+  "inv.dismissed_hint": "Bu karakterlerin son kayıttaki silahı artık taşımadığını söyledin. Karakter vitrinde aynı silahla yeniden görünürse eşleşmeyenler listesine geri döner.",
+  "inv.undismiss": "Geri al",
+  "ok.weapon_dismissed": "Artık taşımıyor olarak işaretlendi. Karakter bu silahla yeniden görünürse geri döner.",
+  "ok.weapon_undismissed": "Eşleşmeyenler listesine geri alındı."
 }

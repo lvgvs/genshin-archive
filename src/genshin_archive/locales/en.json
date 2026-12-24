@@ -257,7 +257,7 @@
   "inv.manage": "Keep inventory by hand",
   "inv.summary": "{total} weapons in your inventory, {free} not held by any character.",
   "inv.pending_title": "Weapons to match ({n})",
-  "inv.pending_hint": "These weapons were on your characters in their latest snapshot, but it isn't clear which copy in your inventory they are. Pick the copy, or add the weapon as a new copy.",
+  "inv.pending_hint": "These weapons were on your characters in their latest snapshot, but it isn't clear which copy in your inventory they are. Pick the copy, add the weapon as a new copy, or say the character no longer holds it.",
   "inv.add_all_new": "Add all {n} weapons without a copy as new copies",
   "inv.seen_on": "latest snapshot {date}",
   "inv.which_copy": "Which copy is it?",
@@ -326,5 +326,12 @@
   "inv.unlink": "Unlink",
   "inv.unlink_hint": "This copy isn't the one the character holds. The copy becomes free and the character's weapon waits under Weapons to match.",
   "ok.weapon_unlinked": "Unlinked. Pick the right copy for the character below.",
-  "err.weapon_copy_not_linked": "That copy isn't held by any character."
+  "err.weapon_copy_not_linked": "That copy isn't held by any character.",
+  "inv.dismiss": "No longer holds this weapon",
+  "inv.dismiss_hint": "(the snapshot is older; nothing is added to your inventory)",
+  "inv.dismissed_title": "Marked as no longer held ({n})",
+  "inv.dismissed_hint": "You said these characters no longer hold the weapon in their latest snapshot. They come back to Weapons to match if the character shows up in the showcase with the same weapon again.",
+  "inv.undismiss": "Undo",
+  "ok.weapon_dismissed": "Marked as no longer held. It comes back if the character shows up with this weapon again.",
+  "ok.weapon_undismissed": "Back in Weapons to match."
 }

@@ -197,8 +197,10 @@ async def weapons_page(request: Request, uid: str) -> HTMLResponse:
                       weapons=presenter.weapons(items, lang))
     holders = holders_from(items)
     pending = presenter.pending(inventory.sync(profile["id"], holders), lang)
+    dismissed = presenter.pending(inventory.dismissed(profile["id"], holders), lang)
     groups = presenter.inventory(inventory.copies(profile["id"]), holders, lang)
     return render(request, "weapons.html", profile=profile, manual=True, groups=groups, pending=pending,
+                  dismissed=dismissed,
                   total=sum(g["count"] for g in groups), free=sum(g["free"] for g in groups),
                   no_candidates=sum(1 for p in pending if not p["candidates"]))
 
@@ -299,6 +301,9 @@ async def weapons_match(request: Request, uid: str, char_key: str = Form(""), ch
     item = pending.get(char_key)
     if not item:
         return weapons_back(uid, err="weapon_match_gone")
+    if choice == "dismiss":
+        inventory.dismiss(profile["id"], item)
+        return weapons_back(uid, ok="weapon_dismissed")
     if choice == "new":
         copy_id = None
     elif choice.isdigit() and int(choice) in {c["id"] for c in item["candidates"]}:
@@ -310,6 +315,15 @@ async def weapons_match(request: Request, uid: str, char_key: str = Form(""), ch
     except InventoryError as exc:
         return weapons_back(uid, err=exc.code)
     return weapons_back(uid, item["weapon_id"], ok="weapon_matched")
+
+
+@router.post("/p/{uid}/weapons/undismiss")
+async def weapons_undismiss(request: Request, uid: str, char_key: str = Form("")) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    inventory_of(request).undismiss(profile["id"], char_key)
+    response = redirect(f"/p/{uid}/weapons", ok="weapon_undismissed")
+    response.headers["location"] += "#unlinked"
+    return response
 
 
 @router.post("/p/{uid}/weapons/match-new")

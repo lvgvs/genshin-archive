@@ -63,12 +63,29 @@
       {% endfor %}
       <label class="choice"><input type="radio" name="choice" value="new" {% if not p.candidates %}checked{% endif %} required>
         {{ t('inv.as_new_copy') }}</label>
+      <label class="choice"><input type="radio" name="choice" value="dismiss" required>
+        <span>{{ t('inv.dismiss') }} <span class="muted tiny">{{ t('inv.dismiss_hint') }}</span></span></label>
     </fieldset>
     <button type="submit" class="small-btn">{{ t('inv.match') }}</button>
   </form>
   {% endfor %}
   <p class="muted tiny">{{ t('inv.match_note') }}</p>
 </section>
+{% endif %}
+
+{% if dismissed %}
+<details class="panel dismissed">
+  <summary>{{ t('inv.dismissed_title', n=dismissed|length) }}</summary>
+  <p class="muted small">{{ t('inv.dismissed_hint') }}</p>
+  <ul class="dismissed-list">
+    {% for d in dismissed %}
+    <li>
+      <span><a href="/p/{{ profile.uid }}/c/{{ d.char_key }}">{{ d.character }}</a> · {{ d.name }} · R{{ d.refinement }} · {{ t('char.level_short') }} {{ d.level }} <span class="muted tiny">{{ t('inv.seen_on', date=d.fetched_at|localdate) }}</span></span>
+      <form method="post" action="/p/{{ profile.uid }}/weapons/undismiss"><input type="hidden" name="char_key" value="{{ d.char_key }}"><button type="submit" class="link-btn tiny">{{ t('inv.undismiss') }}</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
 {% endif %}
 
 {% if groups %}
