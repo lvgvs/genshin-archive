@@ -89,6 +89,7 @@ def test_cross_site_post_blocked(settings, transport):
 
 
 def test_web_password(settings, transport):
+    """Scripts can still send the login as HTTP Basic; browsers get the sign-in page (tests/test_login.py)."""
     locked = replace(settings, web_password="secret")
     with client_for(locked, transport) as tc:
         assert tc.get("/").status_code == 401
@@ -96,7 +97,9 @@ def test_web_password(settings, transport):
         auth = "Basic " + base64.b64encode(b"admin:secret").decode()
         assert tc.get("/", headers={"authorization": auth}).status_code == 200
         wrong = "Basic " + base64.b64encode(b"admin:nope").decode()
-        assert tc.get("/", headers={"authorization": wrong}).status_code == 401
+        r = tc.get("/", headers={"authorization": wrong})
+        assert r.status_code == 401 and "9 attempts left" in r.text
+        assert "www-authenticate" not in r.headers  # no browser login popup any more
 
 
 def test_images_cached_and_validated(settings, transport, upstream):

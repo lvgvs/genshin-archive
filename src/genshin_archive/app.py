@@ -3,21 +3,20 @@
 from __future__ import annotations
 
 import asyncio
-import base64
 import contextlib
 import json
 import logging
-import secrets
 from collections.abc import AsyncIterator
 from importlib import resources
 from typing import Any
-from urllib.parse import urlparse
+from urllib.parse import urlencode, urlparse
 
 import httpx
 from fastapi import FastAPI, Request
-from fastapi.responses import Response
+from fastapi.responses import PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from .auth import COOKIE, LoginLimiter, basic_credentials, credentials_ok, minutes, session_ok
 from .config import Settings, load_settings
 from .db import Database
 from .images import ImageCache
@@ -104,13 +103,15 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     web.state.meta = meta
     web.state.tokens = tokens
     web.state.background = set()
+    limiter = LoginLimiter()
+    web.state.login_limiter = limiter
 
     @web.middleware("http")
     async def guard(request: Request, call_next: Any) -> Response:
-        if request.url.path != "/healthz" and settings.web_password:
-            if not _basic_ok(request.headers.get("authorization"), settings.web_user, settings.web_password):
-                return Response("Authentication required", status_code=401,
-                                headers={"WWW-Authenticate": 'Basic realm="Genshin Archive"'})
+        if settings.web_password and not _public(request.url.path):
+            denied = _login_required(request, settings, limiter)
+            if denied:
+                return denied
         if request.method == "POST" and not _same_origin(request):
             return Response("Cross-site request blocked", status_code=403)
         response = await call_next(request)
@@ -147,14 +148,41 @@ async def _auto_refresh_loop(archive: Archive) -> None:
             log.exception("auto refresh failed")
 
 
-def _basic_ok(header: str | None, user: str, password: str) -> bool:
-    if not header or not header.startswith("Basic "):
-        return False
-    try:
-        given_user, _, given_pass = base64.b64decode(header[6:]).decode("utf-8").partition(":")
-    except (ValueError, UnicodeDecodeError):
-        return False
-    return secrets.compare_digest(given_user, user) & secrets.compare_digest(given_pass, password)
+PUBLIC = ("/healthz", "/login", "/favicon.ico")
+
+
+def _public(path: str) -> bool:
+    """Pages reachable without signing in: the sign-in page itself, its styles and the language switch."""
+    return path in PUBLIC or path.startswith(("/static/", "/lang/"))
+
+
+def _login_required(request: Request, settings: Settings, limiter: LoginLimiter) -> Response | None:
+    """None when the request is signed in (session cookie or a correct Basic header), else the response."""
+    user, password = settings.web_user, settings.web_password or ""
+    if session_ok(request.cookies.get(COOKIE), user, password):
+        return None
+    given = basic_credentials(request.headers.get("authorization"))
+    if given is None:
+        if "text/html" in request.headers.get("accept", ""):
+            target = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+            return RedirectResponse("/login?" + urlencode({"next": target if request.method == "GET" else "/"}),
+                                    status_code=303)
+        return PlainTextResponse("Sign in first, or send the WEB_USER/WEB_PASSWORD login as HTTP Basic.",
+                                 status_code=401)
+    ip = request.client.host if request.client else ""
+    wait = limiter.locked_for(ip)
+    if wait:
+        return PlainTextResponse(f"Too many wrong attempts. Try again in {minutes(wait)} min.", status_code=429,
+                                 headers={"Retry-After": str(wait)})
+    if credentials_ok(user, password, *given):
+        limiter.success(ip)
+        return None
+    left = limiter.fail(ip)
+    if not left:
+        return PlainTextResponse(f"Too many wrong attempts. Try again in {minutes(limiter.lock)} min.",
+                                 status_code=429, headers={"Retry-After": str(limiter.lock)})
+    return PlainTextResponse(f"Wrong username or password. {left} attempts left before a {minutes(limiter.lock)} "
+                             "min lock.", status_code=401)
 
 
 def _same_origin(request: Request) -> bool:

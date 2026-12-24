@@ -70,7 +70,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.2.3
+  ghcr.io/lvgvs/genshin-archive:1.2.4
 ```
 
 ### Docker olmadan
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.2.3
+pip install git+https://github.com/lvgvs/genshin-archive@v1.2.4
 DATA_DIR=./data genshin-archive
 ```
 
@@ -121,13 +121,26 @@ Bunları `compose.yaml` içinde ya da `docker run` komutunda `-e` ile verirsin. 
 
 | Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `WEB_PASSWORD` | boş | Web arayüzünü göstermeden önce kullanıcı adı ve şifre sorar. |
+| `WEB_PASSWORD` | boş | Giriş sayfasını açar. Bkz. [Web girişi](#web-girişi). |
 | `WEB_USER` | `admin` | Bu girişin kullanıcı adı. |
 | `TZ` | UTC | Arayüzdeki tarihlerin saat dilimi, örneğin `Europe/Istanbul`. |
 | `PUID` / `PGID` | `1000` | Veri klasöründeki dosyaların sahibi olan kullanıcı ve grup. |
 | `DATA_DIR` | imajda `/data` | Uygulamanın verilerini tuttuğu yer. |
 | `PORT` | `8080` | Konteyner içindeki port. 8780 doluysa bunun yerine port eşlemesinin sol tarafını değiştir. |
 | `AUTO_REFRESH_MINUTES` | `60` | Otomatik yenilemeyi ilk açtığında profilin başlangıç aralığı. Her profil için uygulamadan değiştirebilirsin. |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Ziyaretçinin IP adresini bildirmesine güvenilen proxy'ler. Bkz. [Web girişi](#web-girişi). |
+
+## Web girişi
+
+`WEB_PASSWORD` ayarlarsan uygulama bir giriş sayfası gösterir. Giriş yaptığın tarayıcıda oturumun 30 gün açık kalır, **Çıkış yap** üst menüde durur. `WEB_USER` ya da `WEB_PASSWORD` değişince bütün tarayıcılarda oturum kapanır.
+
+15 dakika içinde 10 yanlış denemeden sonra o IP adresinden giriş 15 dakika kilitlenir. Giriş sayfası 5 deneme hakkın kaldığında geri saymaya başlar, kilit seni hazırlıksız yakalamaz. Konteyneri yeniden başlatınca sayaç sıfırlanır. Kendini kilitlersen de içeri bu yolla girersin. Sınır tahmin etmeyi yavaşlatır ama yine de uzun bir şifre seç.
+
+Betikler aynı kullanıcı adı ve şifreyi HTTP Basic ile gönderebilir (`curl -u admin:şifre`). Oradaki yanlış denemeler de aynı sınıra sayılır. Yapay zeka asistanları kendi token'larını kullanır, şifreye ihtiyaçları yok.
+
+Şifreyi unutursan `compose.yaml` dosyandaki `WEB_PASSWORD` satırına bak (ya da `docker run` komutundaki `-e WEB_PASSWORD=` kısmına). Satırı boşaltıp konteyneri yeniden oluşturursan (`docker compose up -d`) giriş kapanır. Yeni bir şifreyi de aynı yoldan koyarsın.
+
+Uygulama bir reverse proxy ya da Cloudflare Tunnel arkasındaysa bütün istekleri proxy'den geliyor sanar. O zaman bir kişinin yanlış denemeleri, sen de dahil herkesi dışarıda bırakır. `FORWARDED_ALLOW_IPS` ayarına proxy'nin IP adresini yaz, uygulama ziyaretçinin adresini proxy'nin gönderdiği `X-Forwarded-For` başlığından okusun. `*` değerini yalnızca uygulamanın portuna proxy'den başka hiçbir şey ulaşamıyorsa kullan. Yoksa herkes bu başlığı taklit edip sınırı aşabilir.
 
 ## Yapay zeka asistanı bağlama
 

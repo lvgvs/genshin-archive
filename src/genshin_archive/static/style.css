@@ -52,6 +52,9 @@ code { background: var(--bg2); padding: .15rem .4rem; border-radius: 6px; border
 .topbar nav { display: flex; align-items: center; gap: 1.1rem; }
 .topbar nav a { color: var(--muted); }
 .topbar nav a:hover { color: var(--text); text-decoration: none; }
+.topbar nav form.logout { margin: 0; }
+button.link { background: none; border: 0; padding: 0; color: var(--muted); font: inherit; cursor: pointer; }
+button.link:hover { color: var(--text); filter: none; }
 .lang { display: flex; gap: .4rem; font-size: .85rem; border-left: 1px solid var(--line); padding-left: 1rem; }
 .lang strong { color: var(--gold); }
 
@@ -354,3 +357,6 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .card.special .card-art { background: linear-gradient(160deg, #b8504a, #5c2329); }
 .avatar-mini { width: 28px; height: 28px; border-radius: 50%; vertical-align: middle; margin-right: .45rem; background: var(--bg2); }
 .summary-grid > .panel { margin: 0; }
+.login-panel { max-width: 24rem; margin: 3rem auto; }
+.login-form { display: grid; gap: .9rem; }
+.login-form label { display: grid; gap: .3rem; }

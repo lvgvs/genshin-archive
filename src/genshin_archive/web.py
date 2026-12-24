@@ -17,6 +17,7 @@ from starlette.background import BackgroundTask
 
 from . import __version__
 from .artifacts import unmatched, worn_pieces
+from .auth import COOKIE, SESSION_DAYS, WARN_AT, credentials_ok, make_session, minutes, safe_next, session_ok
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
 from .enka import server_of
 from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts, parse_good_weapons
@@ -80,6 +81,7 @@ def render(request: Request, name: str, **ctx: Any) -> HTMLResponse:
         current_url=str(request.url.path) + (f"?{request.url.query}" if request.url.query else ""),
         flash=flash_message(request, t),
         profile_icon=presenter_of(request).meta.profile_icon,
+        login_on=bool(request.app.state.settings.web_password),
     )
     return templates.TemplateResponse(request, name, ctx)
 
@@ -631,6 +633,64 @@ async def set_lang(code: str, next: str = "/") -> RedirectResponse:
     response = RedirectResponse(target, status_code=303)
     if code in LANGS:
         response.set_cookie("lang", code, max_age=365 * 86400, samesite="lax")
+    return response
+
+
+def _login_page(request: Request, status: int = 200, **ctx: Any) -> HTMLResponse:
+    ctx.setdefault("next", safe_next(request.query_params.get("next")))
+    ctx.setdefault("user", "")
+    ctx.setdefault("error", None)
+    ctx.setdefault("left", None)
+    ctx.setdefault("wait", None)
+    wait = request.app.state.login_limiter.locked_for(client_ip(request))
+    if wait and ctx["wait"] is None:
+        ctx["wait"] = minutes(wait)
+    response = no_store(render(request, "login.html", **ctx))
+    response.status_code = status if not ctx["wait"] else 429
+    return response
+
+
+def client_ip(request: Request) -> str:
+    return request.client.host if request.client else ""
+
+
+@router.get("/login", response_model=None)
+async def login_page(request: Request) -> Response:
+    settings = request.app.state.settings
+    if not settings.web_password or session_ok(request.cookies.get(COOKIE), settings.web_user, settings.web_password):
+        return RedirectResponse(safe_next(request.query_params.get("next")), status_code=303)
+    return _login_page(request)
+
+
+@router.post("/login", response_model=None)
+async def login(request: Request, username: str = Form(""), password: str = Form(""),
+                next: str = Form("/")) -> Response:
+    settings = request.app.state.settings
+    target = safe_next(next)
+    if not settings.web_password:
+        return RedirectResponse(target, status_code=303)
+    limiter = request.app.state.login_limiter
+    ip = client_ip(request)
+    if limiter.locked_for(ip):
+        return _login_page(request, next=target, user=username)
+    if credentials_ok(settings.web_user, settings.web_password, username, password):
+        limiter.success(ip)
+        response = RedirectResponse(target, status_code=303)
+        response.set_cookie(COOKIE, make_session(settings.web_user, settings.web_password),
+                            max_age=SESSION_DAYS * 86400, httponly=True, samesite="lax",
+                            secure=request.url.scheme == "https")
+        return response
+    left = limiter.fail(ip)
+    if not left:
+        return _login_page(request, next=target, user=username, wait=minutes(limiter.lock))
+    return _login_page(request, 401, next=target, user=username, error=True,
+                       left=left if left <= WARN_AT else None, lock_minutes=minutes(limiter.lock))
+
+
+@router.post("/logout")
+async def logout() -> RedirectResponse:
+    response = RedirectResponse("/login", status_code=303)
+    response.delete_cookie(COOKIE)
     return response
 
 

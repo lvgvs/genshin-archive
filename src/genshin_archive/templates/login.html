@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% set hide_nav = True %}
+{% block title %}{{ t('login.title') }} · Genshin Archive{% endblock %}
+{% block content %}
+<section class="panel login-panel">
+  <h1>{{ t('login.title') }}</h1>
+  {% if wait %}
+  <div class="flash error">{{ t('login.locked', minutes=wait) }}</div>
+  {% elif error %}
+  <div class="flash error">
+    {{ t('login.wrong') }}
+    {% if left %}<br><strong>{{ t('login.left_one' if left == 1 else 'login.left', n=left, minutes=lock_minutes) }}</strong>{% endif %}
+  </div>
+  {% endif %}
+  <form method="post" action="/login" class="login-form">
+    <input type="hidden" name="next" value="{{ next }}">
+    <label>{{ t('login.user') }}
+      <input name="username" value="{{ user }}" autocomplete="username" autocapitalize="none" required {% if not user %}autofocus{% endif %}>
+    </label>
+    <label>{{ t('login.password') }}
+      <input name="password" type="password" autocomplete="current-password" required {% if user %}autofocus{% endif %}>
+    </label>
+    <button type="submit"{% if wait %} disabled{% endif %}>{{ t('login.submit') }}</button>
+  </form>
+  <p class="muted small">{{ t('login.forgot') }}</p>
+</section>
+{% endblock %}

@@ -70,7 +70,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.2.3
+  ghcr.io/lvgvs/genshin-archive:1.2.4
 ```
 
 ### Without Docker
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.2.3
+pip install git+https://github.com/lvgvs/genshin-archive@v1.2.4
 DATA_DIR=./data genshin-archive
 ```
 
@@ -121,13 +121,26 @@ You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is
 
 | Setting | Default | What it does |
 |---|---|---|
-| `WEB_PASSWORD` | empty | Asks for a username and password before showing the web interface. |
+| `WEB_PASSWORD` | empty | Turns on the sign-in page. See [Web login](#web-login). |
 | `WEB_USER` | `admin` | Username for that login. |
 | `TZ` | UTC | Time zone for dates in the interface, for example `Europe/Istanbul`. |
 | `PUID` / `PGID` | `1000` | User and group that own the files in the data folder. |
 | `DATA_DIR` | `/data` in the image | Where the app keeps its data. |
 | `PORT` | `8080` | Port inside the container. Change the left side of the port mapping instead if 8780 is taken. |
 | `AUTO_REFRESH_MINUTES` | `60` | Interval a profile starts with when you first turn on auto refresh. You can change it per profile in the app. |
+| `FORWARDED_ALLOW_IPS` | `127.0.0.1` | Proxies the app trusts to report the visitor's IP address. See [Web login](#web-login). |
+
+## Web login
+
+If you set `WEB_PASSWORD`, the app shows a sign-in page. You stay signed in on that browser for 30 days, and **Sign out** is in the top menu. Changing `WEB_USER` or `WEB_PASSWORD` signs out every browser.
+
+After 10 wrong attempts within 15 minutes, sign-in from that IP address is locked for 15 minutes. The sign-in page counts down from 5 attempts left, so the lock doesn't catch you off guard. Restarting the container resets the count, which is also the way back in if you lock yourself out. The limit makes guessing slow, but pick a long password anyway.
+
+Scripts can send the same username and password as HTTP Basic (`curl -u admin:password`). Wrong attempts there count toward the same limit. AI assistants use their own tokens and don't need the password.
+
+If you forget the password, look at the `WEB_PASSWORD` line in your `compose.yaml` (or the `-e WEB_PASSWORD=` part of your `docker run` command). Empty the line and recreate the container (`docker compose up -d`) to turn the login off, or put a new password there the same way.
+
+If the app runs behind a reverse proxy or Cloudflare Tunnel, it sees every request as coming from the proxy. One person's wrong attempts would then lock out everyone, you included. Set `FORWARDED_ALLOW_IPS` to the proxy's IP address so the app reads the visitor's address from the proxy's `X-Forwarded-For` header. Use `*` only if nothing but the proxy can reach the app's port; otherwise anyone can fake that header and get around the limit.
 
 ## Connecting an AI assistant
 

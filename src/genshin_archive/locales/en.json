@@ -134,7 +134,7 @@
   "settings.mcp": "MCP access",
   "settings.mcp_how": "Use Streamable HTTP and send the token as Authorization: Bearer <token>. Profiles you add later aren't given to existing tokens; tick them here.",
   "settings.web_auth": "Web login",
-  "settings.web_auth_on": "The web interface asks for a username and password (WEB_USER / WEB_PASSWORD).",
+  "settings.web_auth_on": "The web interface asks you to sign in (WEB_USER / WEB_PASSWORD). After 10 wrong attempts in 15 minutes, sign-in from that IP address is locked for 15 minutes.",
   "settings.web_auth_off": "Anyone who can reach the interface can use it. Set WEB_PASSWORD if it's reachable from outside your home network.",
   "settings.meta": "Game data",
   "settings.meta_updated": "Last updated",
@@ -360,5 +360,15 @@
   "characters.none": "No characters match these filters.",
   "profile.stars": "Stars",
   "profile.all_stars": "All stars",
-  "char.element_unknown": "You pick this character's element in game, and Enka doesn't report it. Import from HoYoLAB once and the app remembers it; later showcase refreshes keep it."
+  "char.element_unknown": "You pick this character's element in game, and Enka doesn't report it. Import from HoYoLAB once and the app remembers it; later showcase refreshes keep it.",
+  "nav.logout": "Sign out",
+  "login.title": "Sign in",
+  "login.user": "Username",
+  "login.password": "Password",
+  "login.submit": "Sign in",
+  "login.wrong": "Wrong username or password.",
+  "login.left": "{n} attempts left. After that, sign-in is locked for {minutes} minutes.",
+  "login.left_one": "1 attempt left. After that, sign-in is locked for {minutes} minutes.",
+  "login.locked": "Too many wrong attempts. Sign-in from this IP address is locked; try again in {minutes} min.",
+  "login.forgot": "Forgot the password? It's the WEB_PASSWORD value in your compose file."
 }

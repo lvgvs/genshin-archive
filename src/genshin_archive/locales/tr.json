@@ -134,7 +134,7 @@
   "settings.mcp": "MCP erişimi",
   "settings.mcp_how": "Streamable HTTP kullan, token'ı Authorization: Bearer <token> başlığıyla gönder. Sonradan eklediğin profiller mevcut token'lara verilmez, buradan işaretlemen gerekir.",
   "settings.web_auth": "Web girişi",
-  "settings.web_auth_on": "Web arayüzü kullanıcı adı ve şifre istiyor (WEB_USER / WEB_PASSWORD).",
+  "settings.web_auth_on": "Web arayüzü giriş istiyor (WEB_USER / WEB_PASSWORD). 15 dakika içinde 10 yanlış denemeden sonra o IP adresinden giriş 15 dakika kilitlenir.",
   "settings.web_auth_off": "Arayüze erişebilen herkes girebilir. Ev ağının dışından erişiliyorsa WEB_PASSWORD ayarla.",
   "settings.meta": "Oyun verisi",
   "settings.meta_updated": "Son güncelleme",
@@ -360,5 +360,15 @@
   "characters.none": "Bu süzgeçlere uyan karakter yok.",
   "profile.stars": "Yıldız",
   "profile.all_stars": "Bütün yıldızlar",
-  "char.element_unknown": "Bu karakterin elementini oyunda sen seçiyorsun ve Enka bunu bildirmiyor. Bir kez HoYoLAB'den içe aktarırsan uygulama elementi öğrenir, sonraki vitrin yenilemeleri de onu korur."
+  "char.element_unknown": "Bu karakterin elementini oyunda sen seçiyorsun ve Enka bunu bildirmiyor. Bir kez HoYoLAB'den içe aktarırsan uygulama elementi öğrenir, sonraki vitrin yenilemeleri de onu korur.",
+  "nav.logout": "Çıkış yap",
+  "login.title": "Giriş yap",
+  "login.user": "Kullanıcı adı",
+  "login.password": "Şifre",
+  "login.submit": "Giriş yap",
+  "login.wrong": "Kullanıcı adı ya da şifre yanlış.",
+  "login.left": "Kilitlenmeden önce {n} deneme hakkın kaldı. Kilitlenirse {minutes} dakika beklemen gerekir.",
+  "login.left_one": "Kilitlenmeden önce 1 deneme hakkın kaldı. Kilitlenirse {minutes} dakika beklemen gerekir.",
+  "login.locked": "Çok fazla yanlış deneme yapıldı. Bu IP adresinden giriş kilitlendi, {minutes} dakika sonra tekrar dene.",
+  "login.forgot": "Şifreyi mi unuttun? Compose dosyandaki WEB_PASSWORD değerine bakabilirsin."
 }
