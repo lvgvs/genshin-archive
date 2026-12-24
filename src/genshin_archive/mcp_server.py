@@ -217,7 +217,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
         mode "manual": the user keeps their weapon inventory by hand. `copies` lists every copy with
         refinement and level; `held_by` is the character holding it in their latest snapshot, or null when
-        it's free (in the bag). `unlinked` are weapons seen on characters that the user hasn't matched to a
+        it's free (in the bag). A held copy's values are never lower than the snapshot's; they can be higher
+        when the snapshot is older than what the user entered (see snapshot_refinement/snapshot_level).
+        `unlinked` are weapons seen on characters that the user hasn't matched to a
         copy yet. This is the place to look for unused weapons.
         mode "auto": no inventory; `weapons` lists only what archived characters hold, from each character's
         latest snapshot. A weapon moved to a character that hasn't been in the showcase since can appear on
@@ -234,7 +236,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "copies": [
                     {"weapon": g["name"], "id": g["id"], "rarity": g["rarity"], "type": g["type_name"],
                      "refinement": c["refinement"], "level": c["level"],
-                     "held_by": {"character": c["holder"]["character"], "snapshot_at": c["holder"]["fetched_at"]}
+                     "held_by": {"character": c["holder"]["character"], "snapshot_at": c["holder"]["fetched_at"],
+                                 "snapshot_refinement": c["holder"]["refinement"],
+                                 "snapshot_level": c["holder"]["level"]}
                      if c["holder"] else None}
                     for g in groups for c in g["copies"]
                 ],
@@ -300,11 +304,14 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         """Export the latest builds in GOOD format (importable into Genshin Optimizer)."""
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
-        free = []
+        free: list[dict[str, Any]] = []
+        held: dict[str, dict[str, Any]] = {}
         if inventory.mode(profile["id"]) == "manual":
             inventory.sync(profile["id"], holders_from(chars))
-            free = [c for c in inventory.copies(profile["id"]) if not c["char_key"]]
-        good, skipped = good_export(presenter.meta, chars, free)
+            copies = inventory.copies(profile["id"])
+            free = [c for c in copies if not c["char_key"]]
+            held = {c["char_key"]: c for c in copies if c["char_key"]}
+        good, skipped = good_export(presenter.meta, chars, free, held)
         return {"good": good, "skipped": skipped}
 
     return mcp

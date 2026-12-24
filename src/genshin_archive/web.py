@@ -437,19 +437,22 @@ async def undo(request: Request, uid: str, audit_id: int) -> RedirectResponse:
     return redirect(f"/p/{uid}/tags", ok="undone")
 
 
-def free_weapons(inventory: WeaponInventory, profile_id: int, archive: Archive) -> list[dict[str, Any]]:
-    """Copies held by no character, for the GOOD export. Links are synced first so nothing is counted twice."""
+def inventory_for_good(inventory: WeaponInventory, profile_id: int,
+                       items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Free copies and held copies (by character) for the GOOD export. Links are synced first."""
     if inventory.mode(profile_id) != "manual":
-        return []
-    inventory.sync(profile_id, holders_from(archive.list_characters(profile_id)))
-    return [c for c in inventory.copies(profile_id) if not c["char_key"]]
+        return [], {}
+    inventory.sync(profile_id, holders_from(items))
+    copies = inventory.copies(profile_id)
+    return [c for c in copies if not c["char_key"]], {c["char_key"]: c for c in copies if c["char_key"]}
 
 
 @router.get("/p/{uid}/export/good.json")
 async def good_json(request: Request, uid: str) -> Response:
     profile = profile_or_404(request, uid)
-    good, _ = export_good(presenter_of(request).meta, archive_of(request).list_characters(profile["id"]),
-                          free_weapons(inventory_of(request), profile["id"], archive_of(request)))
+    items = archive_of(request).list_characters(profile["id"])
+    free, held = inventory_for_good(inventory_of(request), profile["id"], items)
+    good, _ = export_good(presenter_of(request).meta, items, free, held)
     return Response(
         json.dumps(good, ensure_ascii=False, indent=1),
         media_type="application/json",

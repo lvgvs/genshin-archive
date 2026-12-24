@@ -401,6 +401,9 @@ class Presenter:
                     "character": self.char_name(holder["data"], lang)[0],
                     "fetched_at": holder["fetched_at"],
                     "in_showcase": holder["in_showcase"],
+                    "refinement": holder["refinement"],
+                    "level": holder["level"],
+                    "differs": (holder["refinement"], holder["level"]) != (c["refinement"], c["level"]),
                 } if holder else None,
             })
         result = list(groups.values())
@@ -423,7 +426,9 @@ class Presenter:
                 "level": h["level"],
                 "fetched_at": h["fetched_at"],
                 "in_showcase": h["in_showcase"],
-                "candidates": [{"id": c["id"], "refinement": c["refinement"], "level": c["level"]}
+                "candidates": [{"id": c["id"], "refinement": c["refinement"], "level": c["level"],
+                                "result_r": max(c["refinement"], h["refinement"]),
+                                "result_level": max(c["level"], h["level"])}
                                for c in sorted(h["candidates"], key=lambda c: (-c["refinement"], -c["level"]))],
             })
         result.sort(key=lambda p: (bool(p["candidates"]) is False, p["character"].casefold()))

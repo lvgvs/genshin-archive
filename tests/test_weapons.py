@@ -75,11 +75,11 @@ def test_sync_follows_snapshots_and_never_guesses(settings, transport):
     assert len(pending[ENGULFING]["candidates"]) == 2
     assert all(c["char_key"] is None for c in inv.copies(pid) if c["weapon_id"] == ENGULFING)
 
-    # Snapshot changes: Hu Tao's Homa goes to R2 Lv. 80, the copy follows.
+    # Snapshot shows R2 Lv. 80: refinement goes up, level stays at 90 because it never goes down.
     h["10000046"].update(refinement=2, level=80, ascension=5)
     inv.sync(pid, h)
     homa = next(c for c in inv.copies(pid) if c["id"] == first)
-    assert (homa["refinement"], homa["level"], homa["ascension"]) == (2, 80, 5)
+    assert (homa["refinement"], homa["level"], homa["ascension"]) == (2, 90, 6)
     # Hu Tao now holds another weapon: the Homa copy becomes free.
     h["10000046"]["weapon_id"] = AQUA
     inv.sync(pid, h)
@@ -142,7 +142,7 @@ def test_weapons_pages(settings, transport):
 
     # Raiden holds Engulfing R2: two candidates, the user picks one.
     page = tc.get(f"/p/{UID}/weapons").text
-    assert "Free copy: R1 · Lv. 90" in page
+    assert "Free copy: R1 · Lv. 90" in page and "becomes R2 · Lv. 90" in page
     pick = defaults[1]["id"]
     tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000052", "choice": str(pick)})
     linked = next(c for c in inv.copies(pid) if c["id"] == pick)
@@ -222,4 +222,39 @@ def test_reset_and_profile_delete_remove_copies(settings, transport):
     tc.post(f"/p/{UID}/delete")
     with archive.db.connect() as conn:
         assert conn.execute("SELECT COUNT(*) FROM weapon_copies").fetchone()[0] == 0
+    tc.__exit__(None, None, None)
+
+
+def test_linked_copy_never_goes_below_an_older_snapshot(settings, transport):
+    app, tc, archive, pid = client(settings, transport)
+    inv = WeaponInventory(archive.db)
+    h = holders(archive, pid)
+    inv.start_manual(pid, h, seed=False)
+    # Hu Tao's snapshot shows Homa R1 Lv. 90; the user has refined it to R3 since.
+    (copy_id,) = inv.add(pid, HOMA, 3, 90)
+    page = tc.get(f"/p/{UID}/weapons").text
+    assert "Free copy: R3 · Lv. 90" in page and "becomes R1" not in page
+    tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000046", "choice": str(copy_id)})
+    copy = next(c for c in inv.copies(pid) if c["id"] == copy_id)
+    assert (copy["char_key"], copy["refinement"]) == ("10000046", 3)
+    inv.sync(pid, holders(archive, pid))
+    assert next(c for c in inv.copies(pid) if c["id"] == copy_id)["refinement"] == 3
+    assert "shows R1 · Lv. 90" in tc.get(f"/p/{UID}/weapons").text
+    tc.cookies.set("lang", "tr")
+    assert "son kayıtta R1 · Sv. 90" in tc.get(f"/p/{UID}/weapons").text
+    tc.cookies.set("lang", "en")
+
+    good = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
+    assert validate_good(good) == []
+    assert next(w for w in good["weapons"] if w["key"] == "StaffOfHoma")["refinement"] == 3
+
+    mcp = create_mcp(archive, app.state.presenter)
+    current_grants.set(frozenset({pid}))
+
+    async def call():
+        from mcp import Client
+        async with Client(mcp) as c:
+            return json.loads((await c.call_tool("list_weapons", {})).content[0].text)
+    homa = next(c for c in asyncio.run(call())["copies"] if c["weapon"] == "Staff of Homa")
+    assert homa["refinement"] == 3 and homa["held_by"]["snapshot_refinement"] == 1
     tc.__exit__(None, None, None)

@@ -264,7 +264,7 @@
   "inv.free_copy": "Free copy: R{r} · Lv. {level}",
   "inv.as_new_copy": "Add as a new copy",
   "inv.match": "Match",
-  "inv.match_note": "After matching, the copy takes the refinement and level from the character's latest snapshot.",
+  "inv.match_note": "Refinement and level never go down in game, so a matched copy keeps whichever is higher: its own values or the ones in the character's latest snapshot.",
   "inv.free": "Not held by any character",
   "inv.edit": "Edit",
   "inv.refinement": "Refinement",
@@ -274,7 +274,7 @@
   "inv.duplicate": "Duplicate",
   "inv.delete": "Delete",
   "inv.delete_confirm": "Delete this copy from your inventory?",
-  "inv.linked_note": "A copy held by a character takes its refinement and level from that character's latest snapshot, so it can't be edited here.",
+  "inv.linked_note": "A copy held by a character goes up when the character's latest snapshot shows a higher refinement or level, and never down. If the snapshot shows something else, it's written next to the copy. Copies held by a character can't be edited here.",
   "inv.empty": "Your inventory is empty.",
   "inv.stop_title": "Stop keeping inventory by hand",
   "inv.stop_hint": "Deletes every copy you added and goes back to the automatic list from your snapshots.",
@@ -320,5 +320,7 @@
   "err.weapon_match_gone": "That weapon no longer needs matching.",
   "err.weapon_match_choose": "Pick a copy or add it as a new copy.",
   "inv.no_free_copy": "No free copy of this weapon in your inventory.",
-  "reset.count_weapons": "Weapons in inventory: {n}"
+  "reset.count_weapons": "Weapons in inventory: {n}",
+  "inv.becomes": "→ becomes R{r} · Lv. {level}",
+  "inv.snapshot_differs": "latest snapshot {date} shows R{r} · Lv. {level}"
 }

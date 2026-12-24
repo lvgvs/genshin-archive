@@ -75,6 +75,13 @@ def _same_values(copy: dict[str, Any], holder: dict[str, Any]) -> bool:
     return copy["refinement"] == holder["refinement"] and copy["level"] == holder["level"]
 
 
+def _merged(copy: dict[str, Any], holder: dict[str, Any]) -> tuple[int, int, int]:
+    """Refinement, level and ascension never go down in game. A snapshot can be older than what the user
+    entered, so a linked copy keeps the higher of its own values and the snapshot's."""
+    return (max(copy["refinement"], holder["refinement"]), max(copy["level"], holder["level"]),
+            max(copy["ascension"], holder["ascension"]))
+
+
 class WeaponInventory:
     def __init__(self, db: Database):
         self.db = db
@@ -180,8 +187,9 @@ class WeaponInventory:
     def sync(self, profile_id: int, holders: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
         """Bring links in line with the latest snapshots and return the weapons that still need a decision.
 
-        1. A link stays while the character still holds that weapon; the copy takes the snapshot's
-           refinement and level. Otherwise the link is dropped and the copy becomes free.
+        1. A link stays while the character still holds that weapon; the copy goes up to the snapshot's
+           refinement and level when those are higher, never down. Otherwise the link is dropped and the
+           copy becomes free.
         2. A character whose weapon has no link gets a free copy with the same weapon, refinement and level.
            Such copies can't be told apart, so the oldest one is used.
         3. Everything else is returned with its candidates (free copies of the same weapon with other values)
@@ -200,9 +208,10 @@ class WeaponInventory:
                 h = holders.get(key)
                 if h and h["weapon_id"] == c["weapon_id"]:
                     linked.add(key)
-                    if not _same_values(c, h) or c["ascension"] != h["ascension"]:
+                    merged = _merged(c, h)
+                    if merged != (c["refinement"], c["level"], c["ascension"]):
                         conn.execute("UPDATE weapon_copies SET refinement = ?, level = ?, ascension = ? WHERE id = ?",
-                                     (h["refinement"], h["level"], h["ascension"], c["id"]))
+                                     (*merged, c["id"]))
                 else:
                     conn.execute("UPDATE weapon_copies SET char_key = NULL WHERE id = ?", (c["id"],))
                     c["char_key"] = None
@@ -215,14 +224,16 @@ class WeaponInventory:
                 exact = next((c for c in free if c["weapon_id"] == h["weapon_id"] and _same_values(c, h)), None)
                 if exact:
                     conn.execute("UPDATE weapon_copies SET char_key = ?, ascension = ? WHERE id = ?",
-                                 (key, h["ascension"], exact["id"]))
+                                 (key, max(exact["ascension"], h["ascension"]), exact["id"]))
                     free.remove(exact)
                 else:
                     pending.append(h)
         return [{**h, "candidates": [c for c in free if c["weapon_id"] == h["weapon_id"]]} for h in pending]
 
     def link(self, profile_id: int, holder: dict[str, Any], copy_id: int | None) -> int:
-        """Link a character's weapon to a free copy, or to a new copy when `copy_id` is None."""
+        """Link a character's weapon to a free copy, or to a new copy when `copy_id` is None.
+
+        A chosen copy keeps its values where they are higher than the snapshot's (see `_merged`)."""
         self._require_manual(profile_id)
         with self.db.connect() as conn:
             if conn.execute("SELECT 1 FROM weapon_copies WHERE profile_id = ? AND char_key = ?",
@@ -236,6 +247,6 @@ class WeaponInventory:
                 raise InventoryError("weapon_copy_mismatch")
             conn.execute(
                 "UPDATE weapon_copies SET char_key = ?, refinement = ?, level = ?, ascension = ? WHERE id = ?",
-                (holder["char_key"], holder["refinement"], holder["level"], holder["ascension"], copy_id),
+                (holder["char_key"], *_merged(copy, holder), copy_id),
             )
             return copy_id

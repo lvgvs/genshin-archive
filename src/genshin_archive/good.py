@@ -56,7 +56,8 @@ def pascal_key(name: str) -> str:
 
 
 def export_good(meta: MetaStore, characters: list[dict[str, Any]],
-                free_weapons: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
+                free_weapons: list[dict[str, Any]] | None = None,
+                held_weapons: dict[str, dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
 
     When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
@@ -107,6 +108,11 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
         if not gear:
             continue
         weapon = data.get("weapon")
+        copy = (held_weapons or {}).get(item["char_key"])
+        if weapon and copy and str(copy["weapon_id"]) == str(weapon.get("id")):
+            # The inventory copy can be ahead of an old snapshot; it never lags behind it.
+            weapon = {**weapon, "level": copy["level"], "ascension": copy["ascension"],
+                      "refinement": copy["refinement"]}
         if weapon:
             wname = meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en")
             wkey = good_key(wname.text) if wname.resolved else None  # type: ignore[arg-type]

@@ -59,7 +59,7 @@
       <legend class="tiny muted">{% if p.candidates %}{{ t('inv.which_copy') }}{% else %}{{ t('inv.no_free_copy') }}{% endif %}</legend>
       {% for c in p.candidates %}
       <label class="choice"><input type="radio" name="choice" value="{{ c.id }}" {% if loop.first and p.candidates|length == 1 %}checked{% endif %} required>
-        {{ t('inv.free_copy', r=c.refinement, level=c.level) }}</label>
+        <span>{{ t('inv.free_copy', r=c.refinement, level=c.level) }}{% if (c.result_r, c.result_level) != (c.refinement, c.level) %} <span class="muted tiny">{{ t('inv.becomes', r=c.result_r, level=c.result_level) }}</span>{% endif %}</span></label>
       {% endfor %}
       <label class="choice"><input type="radio" name="choice" value="new" {% if not p.candidates %}checked{% endif %} required>
         {{ t('inv.as_new_copy') }}</label>
@@ -87,7 +87,7 @@
       <li class="copy{% if not c.holder %} free{% endif %}">
         <span class="copy-vals">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>
         {% if c.holder %}
-        <span class="copy-holder"><a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a> <span class="muted tiny nowrap">{{ t('inv.seen_on', date=c.holder.fetched_at|localdate) }}</span></span>
+        <span class="copy-holder"><a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a> {% if c.holder.differs %}<span class="muted tiny">{{ t('inv.snapshot_differs', date=c.holder.fetched_at|localdate, r=c.holder.refinement, level=c.holder.level) }}</span>{% else %}<span class="muted tiny nowrap">{{ t('inv.seen_on', date=c.holder.fetched_at|localdate) }}</span>{% endif %}</span>
         {% else %}
         <span class="copy-holder muted">{{ t('inv.free') }}</span>
         <details class="copy-edit">

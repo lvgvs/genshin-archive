@@ -333,3 +333,4 @@ a.button.danger { background: var(--danger); color: #fff; border-color: var(--da
 .cat-add { align-items: flex-end; }
 .cat-add .field { display: grid; gap: .15rem; font-size: .72rem; color: var(--muted); }
 .cat-add button { margin-left: auto; }
+.pending + .inv-list { margin-top: 1rem; }

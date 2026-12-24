@@ -264,7 +264,7 @@
   "inv.free_copy": "Boştaki kopya: R{r} · Sv. {level}",
   "inv.as_new_copy": "Yeni kopya olarak ekle",
   "inv.match": "Eşle",
-  "inv.match_note": "Eşleştirince kopyanın arıtma ve seviyesi karakterin son kaydına göre güncellenir.",
+  "inv.match_note": "Arıtma ve seviye oyunda düşmez. Bu yüzden eşleşen kopya, kendi değeriyle karakterin son kaydındaki değerden hangisi yüksekse onu korur.",
   "inv.free": "Hiçbir karakterde değil",
   "inv.edit": "Düzenle",
   "inv.refinement": "Arıtma",
@@ -274,7 +274,7 @@
   "inv.duplicate": "Kopyala",
   "inv.delete": "Sil",
   "inv.delete_confirm": "Bu kopya envanterden silinsin mi?",
-  "inv.linked_note": "Bir karakterdeki kopyanın arıtma ve seviyesi o karakterin son kaydından gelir, bu yüzden burada düzenlenemez.",
+  "inv.linked_note": "Bir karakterdeki kopya, karakterin son kaydında daha yüksek arıtma ya da seviye görünürse yükselir, hiçbir zaman düşmez. Son kayıt farklı bir değer gösteriyorsa kopyanın yanında yazar. Karakterdeki kopyalar burada düzenlenemez.",
   "inv.empty": "Envanterin boş.",
   "inv.stop_title": "Elle envanteri bırak",
   "inv.stop_hint": "Eklediğin bütün kopyaları siler ve vitrin kayıtlarından oluşan otomatik listeye döner.",
@@ -320,5 +320,7 @@
   "err.weapon_match_gone": "Bu silahın eşleştirilmesine artık gerek yok.",
   "err.weapon_match_choose": "Bir kopya seç ya da yeni kopya olarak ekle.",
   "inv.no_free_copy": "Envanterinde bu silahın boşta kopyası yok.",
-  "reset.count_weapons": "Envanterdeki silah: {n}"
+  "reset.count_weapons": "Envanterdeki silah: {n}",
+  "inv.becomes": "→ R{r} · Sv. {level} olur",
+  "inv.snapshot_differs": "{date} tarihli son kayıtta R{r} · Sv. {level}"
 }
