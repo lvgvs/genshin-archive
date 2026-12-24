@@ -12,6 +12,11 @@
       <button type="submit" {% if cooldown %}disabled title="{{ t('profile.refresh_wait', s=cooldown) }}"{% endif %}>{{ t('profile.refresh') }}</button>
     </form>
     <div class="muted small">{{ t('profile.last_refresh') }}: {{ profile.last_fetch_at|localtime }}{% if cooldown %} · {{ t('profile.refresh_wait', s=cooldown) }}{% endif %}</div>
+    <form method="post" action="/p/{{ profile.uid }}/auto-refresh" class="auto-refresh small">
+      <span class="muted">{{ t('profile.auto_refresh') }}: {{ t('profile.auto_on_state', m=auto_minutes) if profile.auto_refresh else t('profile.auto_off_state') }}</span>
+      <input type="hidden" name="on" value="{{ '0' if profile.auto_refresh else '1' }}">
+      <button type="submit" class="small-btn ghost">{{ t('profile.auto_turn_off') if profile.auto_refresh else t('profile.auto_turn_on') }}</button>
+    </form>
   </div>
 </section>
 
@@ -22,6 +27,7 @@
       <a class="chip {% if active_tag == tag.id %}active{% endif %}" style="--tag: {{ tag.color }}" href="?tag={{ tag.id }}&sort={{ sort }}{% if active_element %}&element={{ active_element }}{% endif %}">{{ tag.name }} <span class="count">{{ tag.char_count }}</span></a>
     {% endfor %}
     <a class="chip ghost" href="/p/{{ profile.uid }}/tags">{{ t('profile.manage_tags') }}</a>
+    <a class="chip ghost" href="/p/{{ profile.uid }}/weapons">{{ t('profile.weapons') }}</a>
   </div>
   <form method="get" class="filters">
     {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}

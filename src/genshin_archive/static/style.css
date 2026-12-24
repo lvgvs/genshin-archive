@@ -258,3 +258,11 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .stat-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 1.5rem; }
 .stats.compact { grid-template-columns: 1fr; }
 .stats.compact div { padding: .2rem 0; font-size: .9rem; gap: .8rem; }
+
+.auto-refresh { display: flex; gap: .5rem; align-items: center; justify-content: flex-end; margin-top: .35rem; }
+.flash.traveler p { margin: .2rem 0; }
+.weapon-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: .8rem; }
+.weapon-row { display: flex; gap: .8rem; align-items: flex-start; }
+.weapon-row img { width: 56px; height: 56px; border-radius: 8px; background: var(--line); flex: none; }
+.restore { display: grid; gap: .5rem; max-width: 480px; }
+.weapon-list .panel { margin: 0; }

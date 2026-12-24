@@ -8,11 +8,13 @@ from importlib import resources
 from typing import Any
 from urllib.parse import urlencode
 
-from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi import APIRouter, Form, HTTPException, Request, UploadFile
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
+from starlette.background import BackgroundTask
 
 from . import __version__
+from .backup import MAX_UPLOAD, BackupError, create_backup, restore_backup, tmp_dir
 from .good import export_good
 from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter
@@ -156,7 +158,22 @@ async def profile_page(request: Request, uid: str, tag: int | None = None, eleme
         request, "profile.html", profile=profile, cards=cards, tags=tags, elements=elements,
         active_tag=tag, active_element=element, sort=sort, sorts=SORTS,
         cooldown=archive.cooldown_seconds(profile),
+        auto_minutes=request.app.state.settings.auto_refresh_minutes,
     )
+
+
+@router.post("/p/{uid}/auto-refresh")
+async def auto_refresh(request: Request, uid: str, on: str = Form("0")) -> RedirectResponse:
+    profile_or_404(request, uid)
+    archive_of(request).set_auto_refresh(uid, on == "1")
+    return redirect(f"/p/{uid}", ok="auto_on" if on == "1" else "auto_off")
+
+
+@router.get("/p/{uid}/weapons", response_class=HTMLResponse)
+async def weapons_page(request: Request, uid: str) -> HTMLResponse:
+    profile = profile_or_404(request, uid)
+    weapons = presenter_of(request).weapons(archive_of(request).list_characters(profile["id"]), lang_of(request))
+    return render(request, "weapons.html", profile=profile, weapons=weapons)
 
 
 @router.post("/p/{uid}/refresh")
@@ -189,8 +206,16 @@ async def character_page(request: Request, uid: str, key: str, snapshot: int | N
             "changes": presenter.diff(prev["data"], snap["data"], lang) if prev else None,
         })
     char_tags = {t["id"] for c in archive.list_characters(profile["id"]) if c["char_key"] == key for t in c["tags"]}
+    variants = archive.traveler_variants(profile["id"], key)
+    this = next((v for v in variants if v["char_key"] == key), None)
+    traveler = {
+        "active": this["traveler_active"],
+        "last_seen": this["last_seen"],
+        "others": [{"key": v["char_key"], "name": presenter.char_name(v["data"], lang)[0], "active": v["traveler_active"]}
+                   for v in variants if v["char_key"] != key],
+    } if this else None
     return render(
-        request, "character.html", profile=profile, char=char, key=key,
+        request, "character.html", profile=profile, char=char, key=key, traveler=traveler,
         view=presenter.detail(current["data"], lang, current["raw"]), snapshot=current, latest=current["id"] == snaps[0]["id"],
         history=history, tags=archive.list_tags(profile["id"]), char_tags=char_tags,
         note=archive.get_note(profile["id"], key),
@@ -292,9 +317,41 @@ async def settings_page(request: Request) -> HTMLResponse:
     settings = request.app.state.settings
     meta_status = presenter.meta.status()
     return render(request, "settings.html", meta=meta_status, unresolved=unresolved,
+                  auto_minutes=settings.auto_refresh_minutes,
                   meta_time=datetime.fromtimestamp(meta_status["fetched_at"]).strftime("%Y-%m-%d %H:%M")
                   if meta_status["fetched_at"] else None,
                   web_auth=bool(settings.web_password), mcp_url=str(request.base_url).rstrip("/") + "/mcp")
+
+
+@router.get("/settings/backup")
+async def download_backup(request: Request) -> FileResponse:
+    archive = archive_of(request)
+    path = create_backup(archive.db)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M")
+    return FileResponse(path, media_type="application/vnd.sqlite3", filename=f"genshin-archive-{stamp}.db",
+                        background=BackgroundTask(path.unlink, missing_ok=True))
+
+
+@router.post("/settings/restore")
+async def upload_backup(request: Request, file: UploadFile, confirm: str = Form("")) -> RedirectResponse:
+    if confirm != "1":
+        return redirect("/settings", err="restore_confirm")
+    archive = archive_of(request)
+    target = tmp_dir(archive.db) / f"restore-{datetime.now().strftime('%Y%m%d%H%M%S%f')}.db"
+    size = 0
+    try:
+        with target.open("wb") as out:
+            while chunk := await file.read(1024 * 1024):
+                size += len(chunk)
+                if size > MAX_UPLOAD:
+                    return redirect("/settings", err="backup_too_big")
+                out.write(chunk)
+        restore_backup(archive.db, target)
+    except BackupError as exc:
+        return redirect("/settings", err=exc.code)
+    finally:
+        target.unlink(missing_ok=True)
+    return redirect("/settings", ok="restored")
 
 
 @router.post("/settings/meta")
@@ -324,7 +381,8 @@ async def image(request: Request, name: str) -> Response:
 def builds_json(request: Request, profile: dict[str, Any]) -> list[dict[str, Any]]:
     presenter = presenter_of(request)
     items = archive_of(request).list_characters(profile["id"])
-    return [presenter.build_dict(i["data"], i["latest_snapshot_id"], i["fetched_at"], i["raw"]) for i in items]
+    return [presenter.build_dict(i["data"], i["latest_snapshot_id"], i["fetched_at"], i["raw"], i["traveler_active"],
+                                 i["last_seen"]) for i in items]
 
 
 @router.get("/api/profiles/{uid}/characters")

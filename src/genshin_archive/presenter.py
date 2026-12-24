@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
+from .enka import char_key
 from .meta import TRAVELER_IDS, MetaStore
 from .stats import GROUPS, PERCENT, base_rows, full_stats
 
@@ -36,6 +37,11 @@ DMG_BONUS = ["physical_dmg", "pyro_dmg", "hydro_dmg", "anemo_dmg", "electro_dmg"
 ELEMENTS = {"Fire": "pyro", "Water": "hydro", "Wind": "anemo", "Electric": "electro", "Ice": "cryo",
             "Rock": "geo", "Grass": "dendro"}
 TALENT_LABELS = ("normal", "skill", "burst")
+TRAVELER_NOTE = (
+    "The Traveler is one character in game: talents and constellations are per element, weapon and "
+    "artifacts are shared. Only the element seen last in the showcase (active_element: true) has the current "
+    "weapon and artifacts. For other elements they are what the Traveler had on last_seen."
+)
 STATS_NOTE = (
     "Values match the in-game character details screen (out of combat). They include ascension stats, "
     "2-piece set bonuses and always-on weapon and character passives. Conditional or in-combat effects "
@@ -124,7 +130,7 @@ class Presenter:
         self.meta = meta
 
     def char_name(self, data: dict[str, Any], lang: str) -> tuple[str, bool]:
-        name = self.meta.char_name(data["avatar_id"], data.get("depot"), lang)
+        name = self.meta.display_name(data["avatar_id"], data.get("depot"), lang)
         if name.resolved:
             return name.text, True  # type: ignore[return-value]
         return f"#{data['avatar_id']}", False
@@ -241,7 +247,8 @@ class Presenter:
     # ----------------------------------------------------------- MCP / JSON
 
     def build_dict(self, data: dict[str, Any], snapshot_id: int | None = None,
-                   fetched_at: str | None = None, raw: dict[str, Any] | None = None) -> dict[str, Any]:
+                   fetched_at: str | None = None, raw: dict[str, Any] | None = None,
+                   traveler_active: bool | None = None, last_seen: str | None = None) -> dict[str, Any]:
         """Language-neutral build description with English names, for MCP clients."""
         info = self.meta.character(data["avatar_id"], data.get("depot"))
         name, resolved = self.char_name(data, "en")
@@ -278,9 +285,9 @@ class Presenter:
                 "crit_value": piece_cv(art),
             })
         panel = panel_view(data.get("panel") or {})
-        return {
+        out = {
             "character": name,
-            "key": data["avatar_id"],
+            "key": char_key(data),
             "element": element_key(info.element),
             "rarity": info.rarity,
             "level": data.get("level"),
@@ -300,6 +307,46 @@ class Presenter:
             "unresolved": unresolved,
             "is_traveler": data["avatar_id"] in TRAVELER_IDS,
         }
+        if out["is_traveler"] and traveler_active is not None:
+            out["active_element"] = traveler_active
+            out["last_seen"] = last_seen
+            out["traveler_note"] = TRAVELER_NOTE
+        return out
+
+    def weapons(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
+        """Weapons in the archive grouped by weapon, with their owners. Inactive Traveler elements are
+        skipped: they show the weapon the Traveler had back then, not a second copy."""
+        groups: dict[Any, dict[str, Any]] = {}
+        for item in items:
+            if item.get("traveler_active") is False:
+                continue
+            data = item["data"]
+            weapon = data.get("weapon")
+            if not weapon:
+                continue
+            name = self.meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), lang)
+            group = groups.setdefault(weapon.get("id"), {
+                "id": weapon.get("id"),
+                "name": name.text or f"#{weapon.get('id')}",
+                "resolved": name.resolved,
+                "rarity": weapon.get("rarity"),
+                "icon": safe_icon(weapon.get("icon")),
+                "owners": [],
+            })
+            group["owners"].append({
+                "character": self.char_name(data, lang)[0],
+                "key": item["char_key"],
+                "level": weapon.get("level"),
+                "refinement": weapon.get("refinement"),
+                "in_showcase": bool(item.get("in_showcase")),
+                "fetched_at": item.get("fetched_at"),
+            })
+        result = list(groups.values())
+        for g in result:
+            g["count"] = len(g["owners"])
+            g["owners"].sort(key=lambda o: o["character"].casefold())
+        result.sort(key=lambda g: (-(g["rarity"] or 0), g["name"].casefold()))
+        return result
 
     def diff(self, old: dict[str, Any], new: dict[str, Any], lang: str = "en") -> list[dict[str, Any]]:
         """What changed between two snapshots of the same character."""

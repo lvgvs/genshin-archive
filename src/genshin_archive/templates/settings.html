@@ -25,6 +25,24 @@
 </section>
 
 <section class="panel">
+  <h2>{{ t('settings.auto_refresh') }}</h2>
+  <p class="small">{{ t('settings.auto_refresh_hint', m=auto_minutes) }}</p>
+</section>
+
+<section class="panel">
+  <h2>{{ t('settings.backup') }}</h2>
+  <p class="small">{{ t('settings.backup_hint') }}</p>
+  <p><a class="button ghost" href="/settings/backup">{{ t('settings.backup_download') }}</a></p>
+  <h3>{{ t('settings.restore') }}</h3>
+  <form method="post" action="/settings/restore" enctype="multipart/form-data" class="restore">
+    <input type="file" name="file" accept=".db,application/vnd.sqlite3" required>
+    <label class="small"><input type="checkbox" name="confirm" value="1" required> {{ t('settings.restore_confirm') }}</label>
+    <p class="muted small">{{ t('settings.restore_warn') }}</p>
+    <button type="submit" class="danger ghost">{{ t('settings.restore') }}</button>
+  </form>
+</section>
+
+<section class="panel">
   <h2>{{ t('settings.meta') }}</h2>
   <p class="small">{{ t('settings.meta_updated') }}: {{ meta_time or '-' }}</p>
   <p class="muted small">{{ t('settings.meta_counts', chars=meta.characters, avatars=meta.yatta_avatars, weapons=meta.yatta_weapons, sets=meta.yatta_sets) }}</p>

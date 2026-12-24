@@ -12,7 +12,7 @@ import httpx
 
 from .config import Settings
 from .db import Database, now_iso
-from .enka import EnkaError, build_hash, fetch_profile, parse_avatar, player_info, valid_uid
+from .enka import TRAVELER_AVATARS, EnkaError, build_hash, char_key, fetch_profile, parse_avatar, player_info, valid_uid
 from .meta import MetaStore
 
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -131,7 +131,7 @@ class Archive:
                 conn.execute("UPDATE characters SET in_showcase = 0 WHERE profile_id = ?", (profile["id"],))
                 for avatar in avatars:
                     data = parse_avatar(avatar)
-                    key = data["avatar_id"]
+                    key = char_key(data)
                     digest = build_hash(data)
                     row = conn.execute(
                         """SELECT s.hash FROM characters c JOIN snapshots s ON s.id = c.latest_snapshot_id
@@ -194,7 +194,28 @@ class Archive:
             item["raw"] = json.loads(item["raw"])
             item["tags"] = tags.get(item["char_key"], [])
             result.append(item)
+        active = self._active_travelers(profile_id)
+        for item in result:
+            aid = str(item["data"]["avatar_id"])
+            item["traveler_active"] = (active.get(aid) == item["char_key"]) if aid in TRAVELER_AVATARS else None
         return result
+
+    def _active_travelers(self, profile_id: int) -> dict[str, str]:
+        """The Traveler element seen most recently, per Traveler avatar. Only that element's weapon and
+        artifacts are current; the other elements keep what they had when they were last in the showcase."""
+        with self.db.connect() as conn:
+            rows = conn.execute(
+                """SELECT char_key FROM characters WHERE profile_id = ? AND (char_key LIKE '10000005%'
+                   OR char_key LIKE '10000007%') ORDER BY last_seen, latest_snapshot_id""",
+                (profile_id,),
+            ).fetchall()
+        return {r["char_key"].split("-")[0]: r["char_key"] for r in rows}
+
+    def traveler_variants(self, profile_id: int, key: str) -> list[dict[str, Any]]:
+        aid = key.split("-")[0]
+        if aid not in TRAVELER_AVATARS:
+            return []
+        return [c for c in self.list_characters(profile_id) if str(c["data"]["avatar_id"]) == aid]
 
     def get_character(self, profile_id: int, char_key: str) -> dict[str, Any] | None:
         with self.db.connect() as conn:
@@ -213,7 +234,8 @@ class Archive:
                 for r in rows]
 
     def find_char_key(self, profile_id: int, query: str) -> str | None:
-        """Match a character by key (avatar ID) or by English/Turkish name, case-insensitive."""
+        """Match a character by key or by English/Turkish name, ignoring case, spaces and brackets.
+        "Traveler (Anemo)", "TravelerAnemo" and the key pick one element; plain "Traveler" picks the active one."""
         query = (query or "").strip()
         if not query:
             return None
@@ -221,14 +243,49 @@ class Archive:
         for c in chars:
             if c["char_key"] == query:
                 return c["char_key"]
-        q = query.casefold()
+        norm = lambda s: re.sub(r"[\W_]+", "", s.casefold())  # noqa: E731
+        q = norm(query)
+        plain = []
         for c in chars:
             d = c["data"]
             for lang in ("en", "tr"):
-                name = self.meta.char_name(d["avatar_id"], d.get("depot"), lang).text
-                if name and name.casefold() == q:
+                full = self.meta.display_name(d["avatar_id"], d.get("depot"), lang).text
+                base = self.meta.char_name(d["avatar_id"], d.get("depot"), lang).text
+                if full and norm(full) == q:
                     return c["char_key"]
+                if base and norm(base) == q:
+                    plain.append(c)
+        if plain:
+            plain.sort(key=lambda c: c["traveler_active"] is not False, reverse=True)
+            return plain[0]["char_key"]
         return None
+
+    # -------------------------------------------------------- auto refresh
+
+    def set_auto_refresh(self, uid: str, on: bool) -> None:
+        profile = self.require_profile(uid)
+        with self.db.connect() as conn:
+            conn.execute("UPDATE profiles SET auto_refresh = ? WHERE id = ?", (1 if on else 0, profile["id"]))
+
+    def auto_refresh_due(self, now: datetime | None = None) -> list[str]:
+        now = now or datetime.now(UTC)
+        every = timedelta(minutes=self.settings.auto_refresh_minutes)
+        due = []
+        for p in self.list_profiles():
+            last = _parse_time(p.get("last_fetch_at"))
+            if p.get("auto_refresh") and (last is None or now - last >= every) and self.cooldown_seconds(p) == 0:
+                due.append(p["uid"])
+        return due
+
+    async def run_auto_refresh(self) -> list[str]:
+        done = []
+        for uid in self.auto_refresh_due():
+            try:
+                await self.refresh(uid)
+                done.append(uid)
+            except Exception:  # one failing profile must not stop the others
+                continue
+        return done
 
     # ---------------------------------------------------------------- tags
 

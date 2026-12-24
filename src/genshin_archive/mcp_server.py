@@ -23,7 +23,9 @@ left the showcase keep their last snapshot, so `last_snapshot` can be old.
 
 You can read builds, history and tags, start a refresh, and add or remove EXISTING tags.
 You cannot create, rename or delete tags, edit notes, or change build data.
-Stats are the in-game panel values; percent stats (cr, cd, er, dmg, heal) are percents.
+`stats_note` in get_build says exactly what the stat values include.
+The Traveler has one record per element ("Traveler (Anemo)"). Weapon and artifacts are shared between
+elements, so only the record with `active_element: true` has the current ones.
 When a name could not be resolved it appears as '#<id>' and is listed under `unresolved`;
 do not guess what it is.
 `uid` can be omitted when the archive has exactly one profile.
@@ -93,6 +95,8 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "characters": p["char_count"],
                 "last_refresh": p["last_fetch_at"],
                 "refresh_available_in_seconds": archive.cooldown_seconds(p),
+                "auto_refresh": bool(p.get("auto_refresh")),
+                "auto_refresh_minutes": archive.settings.auto_refresh_minutes if p.get("auto_refresh") else None,
             }
             for p in archive.list_profiles()
         ]}
@@ -108,6 +112,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
             card = presenter.card(item, "en")
             weapon = item["data"].get("weapon") or {}
             wname = presenter.meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en").text if weapon else None
+            extra = {"active_element": item["traveler_active"]} if item["traveler_active"] is not None else {}
             result.append({
                 "character": card["name"],
                 "key": card["key"],
@@ -121,6 +126,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "in_showcase_now": card["in_showcase"],
                 "last_snapshot": card["fetched_at"],
                 "tags": [t["name"] for t in card["tags"]],
+                **extra,
             })
         return {"characters": sorted(result, key=lambda r: r["character"])}
 
@@ -138,9 +144,10 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         snap = snaps[0] if snapshot_id is None else next((s for s in snaps if s["id"] == snapshot_id), None)
         if not snap:
             raise ArchiveError(f"snapshot_not_found: {snapshot_id}")
-        build = presenter.build_dict(snap["data"], snap["id"], snap["fetched_at"], snap["raw"])
-        build["tags"] = [t["name"] for t in next(
-            (c["tags"] for c in archive.list_characters(profile["id"]) if c["char_key"] == key), [])]
+        item = next(c for c in archive.list_characters(profile["id"]) if c["char_key"] == key)
+        build = presenter.build_dict(snap["data"], snap["id"], snap["fetched_at"], snap["raw"], item["traveler_active"],
+                                     item["last_seen"])
+        build["tags"] = [t["name"] for t in item["tags"]]
         build["note"] = archive.get_note(profile["id"], key) or None
         return build
 
@@ -160,6 +167,23 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "changes": presenter.diff(prev["data"], snap["data"]) if prev else "first snapshot",
             })
         return {"character": character, "snapshots": out}
+
+    @mcp.tool(annotations=read_only)
+    @_friendly
+    def list_weapons(uid: str | None = None) -> dict[str, Any]:
+        """Weapons in the archive with how many copies are equipped and by whom (level, refinement).
+
+        Built from each character's latest snapshot, so a weapon moved to a character that has not been in the
+        showcase since can appear on both. Only weapons on archived characters are known, not the inventory.
+        """
+        profile = profile_for(uid)
+        items = presenter.weapons(archive.list_characters(profile["id"]), "en")
+        return {"weapons": [
+            {"weapon": w["name"], "id": w["id"], "rarity": w["rarity"], "count": w["count"],
+             "owners": [{"character": o["character"], "level": o["level"], "refinement": o["refinement"],
+                         "in_showcase_now": o["in_showcase"], "snapshot_at": o["fetched_at"]} for o in w["owners"]]}
+            for w in items
+        ]}
 
     @mcp.tool(annotations=read_only)
     @_friendly

@@ -214,6 +214,18 @@ class MetaStore:
             return Name(y["name"], "yatta")
         return Name(None, None)
 
+    def display_name(self, avatar_id: str, depot: int | None, lang: str) -> Name:
+        """Character name as shown in the archive: the Traveler gets its element, "Traveler (Anemo)"."""
+        name = self.char_name(avatar_id, depot, lang)
+        if name.text and str(avatar_id) in TRAVELER_IDS:
+            from .i18n import translate
+            from .presenter import element_key
+
+            element = element_key(self.character(avatar_id, depot).element)
+            if element:
+                return Name(f"{name.text} ({translate(lang, 'el.' + element)})", name.source)
+        return name
+
     def weapon_name(self, item_id: Any, name_hash: Any, lang: str) -> Name:
         text = self._loc(lang, name_hash)
         if text:

@@ -1,0 +1,200 @@
+from __future__ import annotations
+
+import asyncio
+import sqlite3
+from datetime import UTC, datetime, timedelta
+
+import pytest
+
+from genshin_archive.backup import BackupError, check_backup, create_backup, restore_backup
+from genshin_archive.db import Database
+from genshin_archive.good import export_good
+
+from .conftest import UID, load
+from .test_core import expire_cooldown, make_archive
+from .test_web_mcp import add_profile, client_for
+
+
+def traveler_payload(upstream, depot: int) -> dict:
+    """The showcase with Venti's build worn by the Traveler of the given element depot."""
+    payload = load("enka_profile.json")
+    venti = next(a for a in payload["avatarInfoList"] if a["avatarId"] == 10000022)
+    venti["avatarId"] = 10000005
+    venti["skillDepotId"] = depot
+    return payload
+
+
+async def two_elements(settings, transport, upstream):
+    archive, presenter, client = make_archive(settings, transport)
+    archive.add_profile(UID)
+    upstream.profile = traveler_payload(upstream, 504)
+    await archive.refresh(UID)
+    expire_cooldown(archive)
+    with archive.db.connect() as conn:  # make the second refresh clearly later
+        conn.execute("UPDATE characters SET last_seen = '2026-01-01T00:00:00+00:00'")
+    upstream.profile = traveler_payload(upstream, 508)
+    await archive.refresh(UID)
+    return archive, presenter, client
+
+
+def test_traveler_elements_are_separate(settings, transport, upstream):
+    async def scenario():
+        archive, presenter, client = await two_elements(settings, transport, upstream)
+        profile = archive.require_profile(UID)
+        chars = {c["char_key"]: c for c in archive.list_characters(profile["id"])}
+        assert {"10000005-504", "10000005-508"} <= set(chars)
+        assert "10000005" not in chars
+        assert chars["10000005-508"]["traveler_active"] is True
+        assert chars["10000005-504"]["traveler_active"] is False
+        assert chars["10000046"]["traveler_active"] is None
+        assert len(archive.snapshots(profile["id"], "10000005-504")) == 1
+        assert presenter.char_name(chars["10000005-504"]["data"], "en")[0] == "Traveler (Anemo)"
+        assert presenter.char_name(chars["10000005-508"]["data"], "tr")[0] == "Gezgin (Doğa)"
+        assert archive.find_char_key(profile["id"], "Traveler") == "10000005-508"
+        assert archive.find_char_key(profile["id"], "TravelerAnemo") == "10000005-504"
+        assert archive.find_char_key(profile["id"], "gezgin (rüzgar)") == "10000005-504"
+
+        old = chars["10000005-504"]
+        build = presenter.build_dict(old["data"], old["latest_snapshot_id"], old["fetched_at"], old["raw"],
+                                     old["traveler_active"], old["last_seen"])
+        assert build["key"] == "10000005-504" and build["active_element"] is False and build["traveler_note"]
+
+        good, _ = export_good(presenter.meta, archive.list_characters(profile["id"]))
+        keys = {c["key"] for c in good["characters"]}
+        assert {"TravelerAnemo", "TravelerDendro"} <= keys
+        traveler_weapons = [w for w in good["weapons"] if w["location"] == "Traveler"]
+        assert len(traveler_weapons) == 1
+        assert len([a for a in good["artifacts"] if a["location"] == "Traveler"]) == len(old["data"]["artifacts"])
+
+        weapons = presenter.weapons(archive.list_characters(profile["id"]), "en")
+        owners = [o["key"] for w in weapons for o in w["owners"]]
+        assert "10000005-504" not in owners and "10000005-508" in owners
+        await client.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_migration_splits_old_traveler_record(settings, transport, upstream):
+    async def scenario():
+        archive, _, client = await two_elements(settings, transport, upstream)
+        await client.aclose()
+        path = settings.db_path
+        # Rebuild the v1 layout: one merged Traveler record, with a tag and a note on it.
+        conn = sqlite3.connect(path)
+        pid = conn.execute("SELECT id FROM profiles").fetchone()[0]
+        latest = conn.execute("SELECT MAX(id) FROM snapshots WHERE char_key LIKE '10000005-%'").fetchone()[0]
+        conn.execute("UPDATE snapshots SET char_key = '10000005' WHERE char_key LIKE '10000005-%'")
+        conn.execute("DELETE FROM characters WHERE char_key LIKE '10000005-%'")
+        conn.execute("INSERT INTO characters VALUES (?, '10000005', '2026-01-01T00:00:00+00:00', "
+                     "'2100-01-01T00:00:00+00:00', 1, ?)", (pid, latest))
+        conn.execute("INSERT INTO tags (profile_id, name, color) VALUES (?, 'Main', '#e0b04a')", (pid,))
+        conn.execute("INSERT INTO character_tags VALUES (?, '10000005', 1)", (pid,))
+        conn.execute("INSERT INTO notes VALUES (?, '10000005', 'hello', '2026-01-01T00:00:00+00:00')", (pid,))
+        conn.execute("ALTER TABLE profiles DROP COLUMN auto_refresh")
+        conn.execute("PRAGMA user_version = 1")
+        conn.commit()
+        conn.close()
+
+        archive2, _, client2 = make_archive(settings, transport)
+        chars = {c["char_key"]: c for c in archive2.list_characters(pid)}
+        assert "10000005" not in chars
+        assert chars["10000005-508"]["traveler_active"] is True
+        assert chars["10000005-508"]["in_showcase"] == 1 and chars["10000005-504"]["in_showcase"] == 0
+        assert [t["name"] for t in chars["10000005-504"]["tags"]] == ["Main"]
+        assert archive2.get_note(pid, "10000005-504") == "hello" == archive2.get_note(pid, "10000005-508")
+        assert archive2.get_profile(UID)["auto_refresh"] == 0
+        await client2.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_backup_roundtrip(settings, transport, tmp_path):
+    async def scenario():
+        archive, _, client = make_archive(settings, transport)
+        archive.add_profile(UID)
+        await archive.refresh(UID)
+        backup = create_backup(archive.db)
+        check_backup(backup)
+        archive.delete_profile(UID)
+        assert archive.list_profiles() == []
+        restore_backup(archive.db, backup)
+        assert [p["uid"] for p in archive.list_profiles()] == [UID]
+        backup.unlink()
+
+        junk = tmp_path / "junk.db"
+        junk.write_bytes(b"not a database")
+        with pytest.raises(BackupError, match="backup_invalid"):
+            check_backup(junk)
+        other = tmp_path / "other.db"
+        sqlite3.connect(other).execute("CREATE TABLE x (a)").connection.commit()
+        with pytest.raises(BackupError, match="backup_invalid"):
+            check_backup(other)
+        newer = tmp_path / "newer.db"
+        Database(newer)
+        conn = sqlite3.connect(newer)
+        conn.execute("PRAGMA user_version = 99")
+        conn.commit()
+        conn.close()
+        with pytest.raises(BackupError, match="backup_too_new"):
+            check_backup(newer)
+        await client.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_auto_refresh_is_opt_in(settings, transport):
+    async def scenario():
+        archive, _, client = make_archive(settings, transport)
+        archive.add_profile(UID)
+        await archive.refresh(UID)
+        later = datetime.now(UTC) + timedelta(minutes=settings.auto_refresh_minutes + 1)
+        expire_cooldown(archive)
+        assert archive.auto_refresh_due(later) == []
+        archive.set_auto_refresh(UID, True)
+        assert archive.auto_refresh_due(later) == [UID]
+        assert archive.auto_refresh_due() == []  # just refreshed
+        archive.set_auto_refresh(UID, False)
+        assert archive.auto_refresh_due(later) == []
+        await client.aclose()
+
+    asyncio.run(scenario())
+
+
+def test_new_pages(settings, transport, upstream):
+    upstream.profile = traveler_payload(upstream, 504)
+    with client_for(settings, transport) as tc:
+        add_profile(tc)
+        page = tc.get(f"/p/{UID}")
+        assert "Auto refresh: off" in page.text and f"/p/{UID}/weapons" in page.text
+        r = tc.post(f"/p/{UID}/auto-refresh", data={"on": "1"}, follow_redirects=False)
+        assert "ok=auto_on" in r.headers["location"]
+        assert "every 60 minutes" in tc.get(f"/p/{UID}").text
+
+        weapons = tc.get(f"/p/{UID}/weapons")
+        assert weapons.status_code == 200 and "Traveler (Anemo)" in weapons.text
+
+        char = tc.get(f"/p/{UID}/c/10000005-504")
+        assert char.status_code == 200 and "Traveler (Anemo)" in char.text
+        assert "isn't using this element" not in char.text  # the only element so far is the active one
+        hu_tao = tc.get(f"/p/{UID}/c/10000046")
+        assert "isn't using this element" not in hu_tao.text and "Other elements" not in hu_tao.text
+
+        backup = tc.get("/settings/backup")
+        assert backup.status_code == 200 and backup.content.startswith(b"SQLite format 3")
+        assert "attachment" in backup.headers["content-disposition"]
+        no_confirm = tc.post("/settings/restore", files={"file": ("a.db", backup.content)}, follow_redirects=False)
+        assert "err=restore_confirm" in no_confirm.headers["location"]
+        bad = tc.post("/settings/restore", files={"file": ("a.db", b"nope")}, data={"confirm": "1"},
+                      follow_redirects=False)
+        assert "err=backup_invalid" in bad.headers["location"]
+        tc.post(f"/p/{UID}/delete")
+        ok = tc.post("/settings/restore", files={"file": ("a.db", backup.content)}, data={"confirm": "1"},
+                     follow_redirects=False)
+        assert "ok=restored" in ok.headers["location"]
+        assert tc.get(f"/p/{UID}").status_code == 200
+        assert not list((settings.data_dir / "tmp").iterdir())
+
+        tc.cookies.set("lang", "tr")
+        tr = tc.get(f"/p/{UID}")
+        assert "Otomatik yenileme: açık, 60 dakikada bir" in tr.text
+        assert "Yedeği indir" in tc.get("/settings").text

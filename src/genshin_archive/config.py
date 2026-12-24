@@ -8,6 +8,8 @@ from pathlib import Path
 
 from . import __version__
 
+MIN_AUTO_REFRESH = 10
+
 
 @dataclass(frozen=True)
 class Settings:
@@ -20,6 +22,7 @@ class Settings:
     enka_base: str = "https://enka.network"
     enka_store: str = "https://raw.githubusercontent.com/EnkaNetwork/API-docs/master/store"
     yatta_base: str = "https://gi.yatta.moe"
+    auto_refresh_minutes: int = 60
 
     @property
     def db_path(self) -> Path:
@@ -51,4 +54,5 @@ def load_settings() -> Settings:
         web_password=_blank_to_none(os.environ.get("WEB_PASSWORD")),
         user_agent=ua or f"genshin-archive/{__version__}",
         meta_max_age_hours=int(os.environ.get("META_MAX_AGE_HOURS", "24")),
+        auto_refresh_minutes=max(MIN_AUTO_REFRESH, int(os.environ.get("AUTO_REFRESH_MINUTES", "60"))),
     )

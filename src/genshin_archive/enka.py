@@ -152,6 +152,18 @@ def parse_avatar(avatar: dict[str, Any]) -> dict[str, Any]:
     return data
 
 
+TRAVELER_AVATARS = ("10000005", "10000007")
+
+
+def char_key(data: dict[str, Any]) -> str:
+    """Archive key of a parsed avatar. The Traveler shares one avatar ID across elements, so the
+    element's skill depot is part of the key (``10000005-504``)."""
+    aid = str(data["avatar_id"])
+    if aid in TRAVELER_AVATARS and data.get("depot") is not None:
+        return f"{aid}-{data['depot']}"
+    return aid
+
+
 def build_hash(data: dict[str, Any]) -> str:
     return hashlib.sha256(json.dumps(data, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
 

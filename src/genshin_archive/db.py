@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
@@ -81,7 +82,63 @@ CREATE TABLE notes (
 );
 """
 
-MIGRATIONS = [SCHEMA_V1]
+SCHEMA_V2 = """
+ALTER TABLE profiles ADD COLUMN auto_refresh INTEGER NOT NULL DEFAULT 0;
+"""
+
+TRAVELERS = ("10000005", "10000007")
+
+
+def split_travelers(conn: sqlite3.Connection) -> None:
+    """v1 stored every Traveler element under one key. Give each element (skill depot) its own record,
+    read from the depot saved in every snapshot. Tags and notes are copied to every element; the element
+    that held the latest snapshot keeps last_seen and the showcase flag."""
+    rows = conn.execute(
+        "SELECT id, profile_id, char_key, fetched_at, data FROM snapshots WHERE char_key IN (?, ?) ORDER BY id",
+        TRAVELERS,
+    ).fetchall()
+    groups: dict[tuple[int, str], dict[str, list[tuple[int, str]]]] = {}
+    for r in rows:
+        depot = json.loads(r["data"]).get("depot")
+        if depot is None:
+            continue
+        new_key = f"{r['char_key']}-{depot}"
+        conn.execute("UPDATE snapshots SET char_key = ? WHERE id = ?", (new_key, r["id"]))
+        groups.setdefault((r["profile_id"], r["char_key"]), {}).setdefault(new_key, []).append(
+            (r["id"], r["fetched_at"]))
+    for (pid, old), variants in groups.items():
+        char = conn.execute("SELECT * FROM characters WHERE profile_id = ? AND char_key = ?", (pid, old)).fetchone()
+        if not char:
+            continue
+        current = next((k for k, snaps in variants.items() if any(i == char["latest_snapshot_id"] for i, _ in snaps)),
+                       None)
+        for new_key, snaps in variants.items():
+            is_current = new_key == current
+            latest_id, latest_at = max(snaps)
+            conn.execute(
+                """INSERT INTO characters (profile_id, char_key, first_seen, last_seen, in_showcase, latest_snapshot_id)
+                   VALUES (?, ?, ?, ?, ?, ?)""",
+                (pid, new_key, min(at for _, at in snaps), char["last_seen"] if is_current else latest_at,
+                 char["in_showcase"] if is_current else 0, latest_id),
+            )
+            conn.execute(
+                """INSERT OR IGNORE INTO character_tags (profile_id, char_key, tag_id)
+                   SELECT profile_id, ?, tag_id FROM character_tags WHERE profile_id = ? AND char_key = ?""",
+                (new_key, pid, old),
+            )
+            conn.execute(
+                """INSERT OR IGNORE INTO notes (profile_id, char_key, text, updated_at)
+                   SELECT profile_id, ?, text, updated_at FROM notes WHERE profile_id = ? AND char_key = ?""",
+                (new_key, pid, old),
+            )
+        for table in ("character_tags", "notes"):
+            conn.execute(f"DELETE FROM {table} WHERE profile_id = ? AND char_key = ?", (pid, old))
+        if current:
+            conn.execute("UPDATE tag_audit SET char_key = ? WHERE profile_id = ? AND char_key = ?", (current, pid, old))
+        conn.execute("DELETE FROM characters WHERE profile_id = ? AND char_key = ?", (pid, old))
+
+
+MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers]]
 
 
 def now_iso() -> str:
@@ -111,6 +168,10 @@ class Database:
     def migrate(self) -> None:
         with self.connect() as conn:
             version = conn.execute("PRAGMA user_version").fetchone()[0]
-            for index, script in enumerate(MIGRATIONS[version:], start=version + 1):
-                conn.executescript(script)
+            for index, step in enumerate(MIGRATIONS[version:], start=version + 1):
+                for part in step if isinstance(step, list) else [step]:
+                    if callable(part):
+                        part(conn)
+                    else:
+                        conn.executescript(part)
                 conn.execute(f"PRAGMA user_version = {index}")

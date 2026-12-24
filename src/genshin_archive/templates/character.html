@@ -3,6 +3,13 @@
 {% block content %}
 <p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
 
+{% if traveler %}
+<div class="flash info traveler">
+  {% if not traveler.active %}<p>{{ t('char.traveler_inactive', date=traveler.last_seen|localtime) }}</p>{% endif %}
+  {% if traveler.others %}<p>{{ t('char.traveler_others') }} {% for o in traveler.others %}<a href="/p/{{ profile.uid }}/c/{{ o.key }}">{{ o.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
+</div>
+{% endif %}
+
 {% if not latest %}
 <div class="flash info">{{ t('char.viewing_old', date=snapshot.fetched_at|localtime) }} <a href="/p/{{ profile.uid }}/c/{{ key }}">{{ t('char.back_latest') }}</a></div>
 {% endif %}

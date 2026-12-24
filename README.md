@@ -18,9 +18,15 @@ You enter a UID and the app reads the characters in that player's in-game showca
 
 Each refresh saves a dated snapshot of a character's weapon, artifacts, stats, talents and constellation when any of them changed. Characters you take off the showcase keep their last snapshot, so you can swap characters in and out and archive your whole roster over time. The character page lists every snapshot and what changed between them: level, talents, weapon, and which artifact was replaced or upgraded.
 
+The Traveler gets one record per element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so only the element you used last has the current ones. The page of any other Traveler element says this and shows the date its gear is from.
+
+Refreshing is manual unless you turn on auto refresh for a profile on its page. It then refreshes every 60 minutes; `AUTO_REFRESH_MINUTES` changes the interval.
+
 Builds are shown with splash art, weapon and artifact icons, the main stats, set bonuses and the crit value of each artifact. An "All stats" section below lists every stat Enka reports: HP, ATK and DEF split into base and bonus, plus healing, shield strength, cooldown reduction, all DMG bonuses and all resistances. Images are downloaded once and kept on disk.
 
 You define your own tags, such as "main team" or "to build", each with a colour. A character can have any number of them. The grid filters by tag or element and sorts by level, constellation, crit value or last update. Every character also has a free-text note.
+
+The weapons page lists every weapon your archived characters hold, with the number of copies and who has them.
 
 The MCP server lets an AI assistant read builds, history and tags, start a refresh, and add or remove existing tags. It can't create or delete tags, edit notes or change build data. Each tag change it makes shows up in a log on the tags page, with an undo button.
 
@@ -91,6 +97,7 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 | `TZ` | UTC | Time zone for dates in the interface. |
 | `META_MAX_AGE_HOURS` | `24` | How often names and icon lists are downloaded again. |
 | `ENKA_USER_AGENT` | `genshin-archive/<version>` | User-Agent sent to Enka and the other sources. |
+| `AUTO_REFRESH_MINUTES` | `60` | How often profiles with auto refresh turned on are refreshed. At least 10. |
 
 ## Connecting an AI assistant
 
@@ -107,7 +114,7 @@ Point an MCP client that supports Streamable HTTP at `http://<host>:8780/mcp` an
 }
 ```
 
-When the archive holds a single profile, no tool needs a `uid`. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`.
+When the archive holds a single profile, no tool needs a `uid`. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element used last.
 
 | Tool | Access | What it returns or does |
 |---|---|---|
@@ -116,6 +123,7 @@ When the archive holds a single profile, no tool needs a `uid`. Characters can b
 | `get_build` | read | One character in full: talents (base and constellation bonus), weapon, every stat Enka reports, artifacts with substats, set bonuses, tags and note. Optional `snapshot_id`. |
 | `get_build_history` | read | All snapshots of a character with the changes between them. |
 | `list_tags` | read | Tags with description, colour and members. |
+| `list_weapons` | read | Weapons on archived characters with the number of copies, owners, level and refinement. |
 | `export_good` | read | The latest builds as GOOD JSON, plus anything that was skipped. |
 | `refresh_profile` | starts a fetch | Asks the app to fetch the showcase from Enka. The app writes the data; the assistant only starts the fetch. |
 | `tag_character` | tag write | Adds an existing tag to a character. Logged and undoable. |
@@ -126,6 +134,8 @@ A name that neither data source knows yet appears as `#<id>` and is listed under
 ## Data and network
 
 Everything lives in `/data`: `archive.db` (SQLite), `meta/` (name and icon lists) and `images/`. Each snapshot also keeps the raw Enka data for that character.
+
+The settings page can download the database as one backup file and restore it later, for example after moving to another machine. Images and name lists aren't in the backup; the app downloads them again.
 
 The app only sends requests to these hosts:
 

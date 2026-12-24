@@ -66,5 +66,65 @@
   "SideIconName": "UI_AvatarIcon_Side_Venti",
   "QualityType": "QUALITY_ORANGE",
   "WeaponType": "WEAPON_BOW"
+ },
+ "10000005-504": {
+  "Element": "Wind",
+  "Consts": [
+   "UI_Talent_S_PlayerWind_01",
+   "UI_Talent_S_PlayerWind_02",
+   "UI_Talent_U_PlayerWind_02",
+   "UI_Talent_S_PlayerWind_03",
+   "UI_Talent_U_PlayerWind_01",
+   "UI_Talent_S_PlayerWind_04"
+  ],
+  "SkillOrder": [
+   100543,
+   10067,
+   10068
+  ],
+  "Skills": {
+   "10067": "Skill_S_PlayerWind_01",
+   "10068": "Skill_E_PlayerWind_01",
+   "100543": "Skill_A_01"
+  },
+  "NameTextMapHash": 1533656818,
+  "ProudMap": {
+   "10067": 732,
+   "10068": 739,
+   "100543": 730
+  },
+  "SideIconName": "UI_AvatarIcon_Side_PlayerBoy",
+  "QualityType": "QUALITY_ORANGE",
+  "WeaponType": "WEAPON_SWORD_ONE_HAND"
+ },
+ "10000005-508": {
+  "Element": "Grass",
+  "Consts": [
+   "UI_Talent_S_PlayerGrass_01",
+   "UI_Talent_S_PlayerGrass_02",
+   "UI_Talent_S_PlayerGrass_03",
+   "UI_Talent_S_PlayerGrass_04",
+   "UI_Talent_S_PlayerGrass_05",
+   "UI_Talent_S_PlayerGrass_06"
+  ],
+  "SkillOrder": [
+   100547,
+   10117,
+   10118
+  ],
+  "Skills": {
+   "10117": "Skill_E_PlayerGrass_01",
+   "10118": "Skill_S_PlayerGrass_01",
+   "100547": "Skill_A_01"
+  },
+  "NameTextMapHash": 1533656818,
+  "ProudMap": {
+   "10117": 1132,
+   "10118": 1139,
+   "100547": 1130
+  },
+  "SideIconName": "UI_AvatarIcon_Side_PlayerBoy",
+  "QualityType": "QUALITY_ORANGE",
+  "WeaponType": "WEAPON_SWORD_ONE_HAND"
  }
 }

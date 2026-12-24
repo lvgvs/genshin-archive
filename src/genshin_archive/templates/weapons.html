@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t('weapons.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+<h1>{{ t('weapons.title') }}</h1>
+<p class="muted small">{{ t('weapons.hint') }}</p>
+{% if weapons %}
+<section class="weapon-list">
+  {% for w in weapons %}
+  <div class="panel weapon-row r{{ w.rarity or 0 }}">
+    {% if w.icon %}<img src="/img/{{ w.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endif %}
+    <div>
+      <div class="item-name">{{ w.name }}{% if not w.resolved %} <span class="warn" title="{{ t('char.unresolved') }}">?</span>{% endif %}{% if w.count > 1 %} <span class="badge">×{{ w.count }}</span>{% endif %}</div>
+      <div class="small">
+        {% for o in w.owners %}<a href="/p/{{ profile.uid }}/c/{{ o.key }}">{{ o.character }}</a> <span class="muted">R{{ o.refinement }} · {{ t('char.level_short') }} {{ o.level }}{% if not o.in_showcase %} · {{ o.fetched_at|localdate }}{% endif %}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</section>
+{% else %}
+<p class="empty">{{ t('weapons.empty') }}</p>
+{% endif %}
+{% endblock %}

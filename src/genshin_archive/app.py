@@ -84,8 +84,10 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
         task = None
         if meta.is_stale():
             task = asyncio.create_task(meta.refresh(client))
+        auto = asyncio.create_task(_auto_refresh_loop(archive))
         async with mcp.session_manager.run():
             yield
+        auto.cancel()
         if task and not task.done():
             task.cancel()
         await client.aclose()
@@ -116,6 +118,16 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
               name="static")
     web.include_router(router)
     return Dispatcher(web, mcp_app, settings.mcp_token)
+
+
+async def _auto_refresh_loop(archive: Archive) -> None:
+    """Refresh profiles that have auto refresh turned on. Off by default; checked once a minute."""
+    while True:
+        await asyncio.sleep(60)
+        try:
+            await archive.run_auto_refresh()
+        except Exception:
+            log.exception("auto refresh failed")
 
 
 def _basic_ok(header: str | None, user: str, password: str) -> bool:

@@ -35,6 +35,10 @@ GOOD_STATS = {
 }
 
 
+ELEMENT_KEYS = {"Fire": "Pyro", "Water": "Hydro", "Wind": "Anemo", "Electric": "Electro", "Grass": "Dendro",
+                "Ice": "Cryo", "Rock": "Geo"}
+
+
 def pascal_key(name: str) -> str:
     """'Gladiator's Finale' -> 'GladiatorsFinale', '"The Catch"' -> 'TheCatch'."""
     words = re.sub(r"[^0-9A-Za-z\s]", "", name).split()
@@ -47,8 +51,18 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict
     for item in characters:
         data = item["data"]
         aid = data["avatar_id"]
+        gear = True
+        location = None
         if aid in TRAVELER_IDS:
-            key = "Traveler"
+            # GOOD has one character per Traveler element ("TravelerAnemo") but the gear sits on
+            # location "Traveler". Only the active element carries the current weapon and artifacts.
+            element = ELEMENT_KEYS.get(meta.character(aid, data.get("depot")).element or "")
+            if not element:
+                skipped.append(f"character {aid} (Traveler without element)")
+                continue
+            key = f"Traveler{element}"
+            location = "Traveler"
+            gear = item.get("traveler_active") is not False
         else:
             name = meta.char_name(aid, data.get("depot"), "en")
             if not name.resolved:
@@ -66,7 +80,8 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict
             "ascension": data.get("ascension", 0),
             "talent": {"auto": base[0], "skill": base[1], "burst": base[2]},
         })
-        weapon = data.get("weapon")
+        location = location or key
+        weapon = data.get("weapon") if gear else None
         if weapon:
             wname = meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en")
             if wname.resolved:
@@ -75,12 +90,12 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict
                     "level": weapon.get("level", 1),
                     "ascension": weapon.get("ascension", 0),
                     "refinement": weapon.get("refinement", 1),
-                    "location": key,
+                    "location": location,
                     "lock": False,
                 })
             else:
                 skipped.append(f"weapon {weapon.get('id')} on {key}")
-        for art in data.get("artifacts", []):
+        for art in data.get("artifacts", []) if gear else []:
             sname = meta.set_name(art.get("set_id"), art.get("set_hash"), "en")
             main = GOOD_STATS.get(art["main"]["prop"] or "")
             if not sname.resolved or not main:
@@ -92,7 +107,7 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]]) -> tuple[dict
                 "level": art.get("level", 0),
                 "rarity": art.get("rarity", 5),
                 "mainStatKey": main,
-                "location": key,
+                "location": location,
                 "lock": False,
                 "substats": [
                     {"key": GOOD_STATS[s["prop"]], "value": s["value"]}

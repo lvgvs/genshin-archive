@@ -18,9 +18,15 @@ Bir UID girdiğinde uygulama, o oyuncunun oyundaki vitrininde duran karakterleri
 
 Her yenilemede karakterin silahı, artifact'ları, statları, yetenekleri ve constellation'ı değiştiyse tarihli bir snapshot kaydedilir. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece vitrine sırayla başka karakterler koyup zamanla bütün kadronu arşivleyebilirsin. Karakter sayfası her snapshot'ı ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah ve hangi artifact'ın değişip hangisinin geliştirildiği.
 
+Gezgin her element için ayrı kayıt olarak tutulur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden yalnızca en son kullandığın elementte güncel olanlar görünür. Diğer elementlerin sayfası bunu belirtir ve ekipmanın hangi tarihten kaldığını gösterir.
+
+Yenileme elle yapılır. İstersen profil sayfasından o profil için otomatik yenilemeyi açabilirsin. Açıkken 60 dakikada bir yeniler, aralığı `AUTO_REFRESH_MINUTES` ile değiştirebilirsin.
+
 Build'ler splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifact'ın kritik değeriyle görünür. Altındaki "Tüm istatistikler" bölümü Enka'nın bildirdiği her istatistiği listeler: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, ayrıca iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler. Görseller bir kez indirilip diskte tutulur.
 
 Etiketleri sen tanımlarsın: "ana takım", "build'lenecek" gibi, her biri kendi rengiyle. Bir karaktere istediğin kadar etiket verebilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. Her karakterin bir de serbest not alanı var.
+
+Silahlar sayfası arşivdeki karakterlerin taktığı bütün silahları, kaç tane olduklarını ve kimde durduklarını listeler.
 
 MCP sunucusu sayesinde bir yapay zeka asistanı build'leri, geçmişi ve etiketleri okuyabilir, yenilemeyi başlatabilir, var olan etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
 
@@ -91,6 +97,7 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 | `TZ` | UTC | Arayüzdeki tarihlerin saat dilimi. |
 | `META_MAX_AGE_HOURS` | `24` | İsim ve ikon listelerinin kaç saatte bir yeniden indirileceği. |
 | `ENKA_USER_AGENT` | `genshin-archive/<sürüm>` | Enka'ya ve diğer kaynaklara gönderilen User-Agent. |
+| `AUTO_REFRESH_MINUTES` | `60` | Otomatik yenilemesi açık profillerin kaç dakikada bir yenileneceği. En az 10. |
 
 ## Yapay zeka asistanı bağlama
 
@@ -107,7 +114,7 @@ Streamable HTTP destekleyen bir MCP istemcisini `http://<host>:8780/mcp` adresin
 }
 ```
 
-Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin.
+Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kullanılan element seçilir.
 
 | Araç | Erişim | Ne döndürür ya da yapar |
 |---|---|---|
@@ -116,6 +123,7 @@ Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngili
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler (taban ve constellation bonusu), silah, Enka'nın bildirdiği bütün istatistikler, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. İsteğe bağlı `snapshot_id`. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarındaki değişiklikler. |
 | `list_tags` | okuma | Etiketler: açıklama, renk ve üyeler. |
+| `list_weapons` | okuma | Arşivdeki karakterlerin silahları: kaç tane oldukları, kimde durdukları, seviye ve arıtma. |
 | `export_good` | okuma | En son build'ler GOOD JSON olarak, atlananların listesiyle. |
 | `refresh_profile` | çekmeyi başlatır | Uygulamadan vitrini Enka'dan çekmesini ister. Veriyi uygulama yazar, asistan yalnızca çekmeyi başlatır. |
 | `tag_character` | etiket yazma | Bir karaktere var olan bir etiketi ekler. Kayda geçer, geri alınabilir. |
@@ -126,6 +134,8 @@ Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngili
 ## Veri ve ağ
 
 Her şey `/data` altında durur: `archive.db` (SQLite), `meta/` (isim ve ikon listeleri) ve `images/`. Her snapshot o karakterin ham Enka verisini de saklar.
+
+Ayarlar sayfasından veritabanını tek bir yedek dosyası olarak indirip sonra geri yükleyebilirsin, örneğin başka bir makineye taşınırken. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
 
 Uygulama yalnızca şu adreslere istek gönderir:
 
