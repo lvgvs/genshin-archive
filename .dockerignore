@@ -7,6 +7,6 @@
 .ruff_cache
 data
 tests
-deploy
+compose.yaml
 *.db
 .env

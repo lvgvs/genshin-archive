@@ -1,0 +1,24 @@
+# Genshin Archive
+# Start with `docker compose up -d`, then open http://localhost:8780
+
+services:
+  genshin-archive:
+    image: ghcr.io/lvgvs/genshin-archive:0.1.1
+    container_name: genshin-archive
+    restart: unless-stopped
+    ports:
+      - "8780:8080"
+    volumes:
+      - ./data:/data
+    environment:
+      # Token that AI assistants send as "Authorization: Bearer <token>".
+      # Generate one with `openssl rand -hex 32`. Delete this line to turn MCP off.
+      - MCP_TOKEN=CHANGE_ME_long_random_token
+      # Login for the web interface. Empty means no login.
+      - WEB_USER=admin
+      - WEB_PASSWORD=
+      # Files in /data belong to this user and group.
+      - PUID=1000
+      - PGID=1000
+      # Time zone for dates in the interface, e.g. Europe/Berlin.
+      - TZ=UTC
