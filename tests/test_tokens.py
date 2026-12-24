@@ -16,12 +16,13 @@ INIT = {"jsonrpc": "2.0", "id": 1, "method": "initialize",
         "params": {"protocolVersion": "2025-06-18", "capabilities": {}, "clientInfo": {"name": "t", "version": "1"}}}
 
 
-def two_profile_transport(upstream) -> httpx.MockTransport:
+def two_profile_transport(upstream, nickname: str = "Second") -> httpx.MockTransport:
     def handler(request: httpx.Request) -> httpx.Response:
         if str(request.url).endswith(f"/api/uid/{UID2}"):
             body = upstream.clone()
             body["avatarInfoList"] = body["avatarInfoList"][:1]
-            body["playerInfo"]["nickname"] = "Second"
+            body["playerInfo"]["nickname"] = nickname
+            body["playerInfo"]["level"] = 45
             return httpx.Response(200, json=body)
         return upstream.handler(request)
     return httpx.MockTransport(handler)
@@ -37,8 +38,8 @@ def call(tc: TestClient, token: str, tool: str, args: dict | None = None) -> dic
     return {"error": text} if result.get("isError") else json.loads(text)
 
 
-def setup(settings, upstream):
-    app = create_app(settings, two_profile_transport(upstream))
+def setup(settings, upstream, nickname: str = "Second"):
+    app = create_app(settings, two_profile_transport(upstream, nickname))
     tc = TestClient(app, base_url="http://archive.local")
     tc.__enter__()
     for uid in (UID, UID2):
@@ -55,15 +56,19 @@ def test_token_sees_only_granted_profiles(settings, upstream):
     second = tokens.create("second only", {ids[UID2]})
     empty = tokens.create("nothing", set())
 
-    names = {p["nickname"] for p in call(tc, both, "list_profiles")["profiles"]}
-    assert len(names) == 2 and "Second" in names
+    listing = call(tc, both, "list_profiles")
+    assert listing["profile_required"] is True
+    assert {p["nickname"] for p in listing["profiles"]} >= {"Second"} and len(listing["profiles"]) == 2
     need = call(tc, both, "list_characters")
     assert "profile_required" in need["error"] and UID2 in need["error"] and "Second" in need["error"]
     by_name = call(tc, both, "list_characters", {"profile": "second"})
     assert by_name["profile"] == {"uid": UID2, "nickname": "Second"} and len(by_name["characters"]) == 1
 
-    assert [p["uid"] for p in call(tc, second, "list_profiles")["profiles"]] == [UID2]
-    assert len(call(tc, second, "list_characters")["characters"]) == 1  # one profile: no need to name it
+    single = call(tc, second, "list_profiles")
+    assert single["profile_required"] is False and [p["uid"] for p in single["profiles"]] == [UID2]
+    chars = call(tc, second, "list_characters")  # one profile: no need to name it
+    assert len(chars["characters"]) == 1 and chars["profile"] == {"uid": UID2, "nickname": "Second"}
+    assert call(tc, second, "get_build", {"character": chars["characters"][0]["character"]})["profile"]["uid"] == UID2
     hidden = call(tc, second, "get_build", {"character": "Hu Tao", "profile": UID})
     assert "profile_not_found" in hidden["error"] and UID not in hidden["error"].split("use:")[1]
     tags = call(tc, second, "list_tags", {"profile": UID})
@@ -120,4 +125,18 @@ def test_token_ui(settings, upstream):
     assert app.state.tokens.list() == []
     tc.cookies.set("lang", "tr")
     assert "Henüz token yok" in tc.get("/settings").text
+    tc.__exit__(None, None, None)
+
+
+def test_same_name_profiles(settings, upstream):
+    first_name = upstream.profile["playerInfo"]["nickname"]
+    app, tc, ids = setup(settings, upstream, nickname=first_name)
+    token = app.state.tokens.create("both", set(ids.values()))
+    clash = call(tc, token, "list_characters", {"profile": first_name.upper()})
+    assert "profile_ambiguous" in clash["error"] and "Use the UID" in clash["error"]
+    assert UID in clash["error"] and UID2 in clash["error"]
+    assert "AR 45" in clash["error"] and "1 character;" in clash["error"] and "3 characters" in clash["error"]
+    need = call(tc, token, "list_characters")
+    assert "profile_required" in need["error"] and "AR 45" in need["error"]
+    assert call(tc, token, "list_characters", {"profile": UID2})["profile"]["uid"] == UID2
     tc.__exit__(None, None, None)

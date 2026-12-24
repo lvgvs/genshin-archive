@@ -30,9 +30,10 @@ The Traveler has one record per element ("Traveler (Anemo)"). Weapon and artifac
 elements; `latest_element: true` marks the element seen in the most recent Traveler snapshot.
 When a name could not be resolved it appears as '#<id>' and is listed under `unresolved`;
 do not guess what it is.
-Every tool takes an optional `profile`: a UID or the in-game name (nickname) from list_profiles. It can
-be left out when this token sees exactly one profile. With several profiles, ask the user which one they
-mean instead of guessing.
+Every tool takes an optional `profile`: a UID or the in-game name (nickname) from list_profiles.
+When this token sees one profile, leave `profile` out; don't ask the user for it. With several profiles,
+ask the user which one they mean instead of guessing. Two profiles can share a name; then use the UID and,
+when asking, tell them apart by Adventure Rank or characters.
 """
 
 
@@ -69,7 +70,15 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         return [p for p in archive.list_profiles() if p["id"] in grants]
 
     def describe(profiles: list[dict[str, Any]]) -> str:
-        return ", ".join(f"{p['uid']} ({p['nickname'] or 'no name yet'})" for p in profiles)
+        """`uid (name, AR 60, 12 characters)` per profile, enough to ask the user which one they mean."""
+        parts = []
+        for p in profiles:
+            facts = [p["nickname"] or "no name yet"]
+            if p.get("level"):
+                facts.append(f"AR {p['level']}")
+            facts.append(f"{p['char_count']} character{'' if p['char_count'] == 1 else 's'}")
+            parts.append(f"{p['uid']} ({', '.join(facts)})")
+        return "; ".join(parts)
 
     def profile_for(profile: str | None) -> dict[str, Any]:
         """Pick a profile this token may use, by UID or in-game name (case-insensitive)."""
@@ -109,8 +118,12 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def list_profiles() -> dict[str, Any]:
-        """List the game profiles this token can use: UID and in-game name (nickname)."""
-        return {"profiles": [
+        """List the game profiles this token can use: UID and in-game name (nickname).
+
+        `profile_required` is false when there is only one: then leave `profile` out of every tool call.
+        """
+        visible = allowed()
+        return {"profile_required": len(visible) > 1, "profiles": [
             {
                 "uid": p["uid"],
                 "nickname": p["nickname"],
@@ -122,7 +135,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "auto_refresh": bool(p.get("auto_refresh")),
                 "auto_refresh_minutes": archive.auto_minutes(p) if p.get("auto_refresh") else None,
             }
-            for p in allowed()
+            for p in visible
         ]}
 
     @mcp.tool(annotations=read_only)

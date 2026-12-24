@@ -114,7 +114,7 @@ Sonra Streamable HTTP destekleyen bir MCP istemcisini `Authorization: Bearer <to
 }
 ```
 
-Her araç isteğe bağlı bir `profile` alır: UID ya da oyundaki ad. Token tek profil görüyorsa verilmesi gerekmez. Birden fazla profil varsa asistan UID ve ad listesini alır ve hangisini kastettiğini sana sorabilir. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kayıttaki element seçilir.
+Her araç isteğe bağlı bir `profile` alır: UID ya da oyundaki ad. Token tek profil görüyorsa verilmesi gerekmez. Birden fazla profil varsa asistan her profilin UID'sini, adını, Macera Seviyesi'ni ve karakter sayısını alır ve hangisini kastettiğini sana sorabilir. İki profil aynı adı taşıyorsa UID'yi kullanır, onları bu bilgilerle ayırt eder. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kayıttaki element seçilir.
 
 | Araç | Erişim | Ne döndürür ya da yapar |
 |---|---|---|

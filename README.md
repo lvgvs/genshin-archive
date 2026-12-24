@@ -114,7 +114,7 @@ Then point an MCP client that supports Streamable HTTP at `http://<host>:8780/mc
 }
 ```
 
-Every tool takes an optional `profile`: a UID or the in-game name. When the token sees one profile it can be left out. With several, the assistant gets the list of UIDs and names and can ask you which one you mean. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element of the latest snapshot.
+Every tool takes an optional `profile`: a UID or the in-game name. When the token sees one profile it can be left out. With several, the assistant gets each profile's UID, name, Adventure Rank and character count and can ask you which one you mean. If two profiles share a name, it uses the UID and tells them apart by those details. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element of the latest snapshot.
 
 | Tool | Access | What it returns or does |
 |---|---|---|
