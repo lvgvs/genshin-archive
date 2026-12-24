@@ -60,7 +60,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.2.1
+  ghcr.io/lvgvs/genshin-archive:0.2.2
 ```
 
 ### Docker olmadan
@@ -68,7 +68,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.2.1
+pip install git+https://github.com/lvgvs/genshin-archive@v0.2.2
 DATA_DIR=./data genshin-archive
 ```
 
@@ -144,6 +144,8 @@ Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) 
 ## Yedek ve taşıma
 
 Ayarlar sayfası arşivinin tamamını tek bir yedek dosyası olarak indirir: profiller, snapshot'lar, etiketler ve notlar. Başka bir makineye geçmek için uygulamayı orada kur, ayarlar sayfasını aç ve dosyayı geri yükle. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
+
+Baştan başlamak istersen ayarlar sayfasının en altındaki "Uygulamayı sıfırla"yı kullan. Kaç profil, snapshot, etiket, not ve MCP token'ının silineceğini gösterir ve onay ister.
 
 ## Veriler ve ağ
 

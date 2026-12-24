@@ -61,6 +61,24 @@ def check_backup(path: Path) -> None:
         raise BackupError("backup_too_new")
 
 
+# User data, children first. Images and name lists are caches outside the database and stay.
+RESET_TABLES = ("mcp_token_profiles", "mcp_tokens", "tag_audit", "character_tags", "notes", "tags",
+                "characters", "snapshots", "profiles")
+
+
+def archive_counts(db: Database) -> dict[str, int]:
+    with db.connect() as conn:
+        return {t: int(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0])  # noqa: S608 - fixed names
+                for t in ("profiles", "snapshots", "tags", "notes", "mcp_tokens")}
+
+
+def reset_archive(db: Database) -> None:
+    """Delete every profile, snapshot, tag, note and MCP token in one transaction."""
+    with db.connect() as conn:
+        for table in RESET_TABLES:
+            conn.execute(f"DELETE FROM {table}")  # noqa: S608 - fixed names
+
+
 def restore_backup(db: Database, path: Path) -> None:
     """Replace the live database with the uploaded one, then bring it to the current schema."""
     check_backup(path)

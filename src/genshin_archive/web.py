@@ -14,7 +14,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
 from . import __version__
-from .backup import MAX_UPLOAD, BackupError, create_backup, restore_backup, tmp_dir
+from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
 from .good import export_good
 from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter
@@ -411,6 +411,19 @@ async def upload_backup(request: Request, file: UploadFile, confirm: str = Form(
     finally:
         target.unlink(missing_ok=True)
     return redirect("/settings", ok="restored")
+
+
+@router.get("/settings/reset", response_class=HTMLResponse)
+async def reset_page(request: Request) -> HTMLResponse:
+    return render(request, "reset.html", counts=archive_counts(archive_of(request).db))
+
+
+@router.post("/settings/reset")
+async def reset_app(request: Request, confirm: str = Form("")) -> RedirectResponse:
+    if confirm != "1":
+        return redirect("/settings/reset", err="reset_confirm")
+    reset_archive(archive_of(request).db)
+    return redirect("/", ok="reset_done")
 
 
 @router.post("/settings/meta")

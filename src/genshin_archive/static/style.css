@@ -282,3 +282,10 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 @media (max-width: 640px) { .token { grid-template-columns: 1fr; } .token-actions { grid-column: 1; } }
 .token.new { grid-template-columns: 1fr; }
 .token.new input[type=text] { max-width: 360px; }
+.danger-zone { border-color: color-mix(in srgb, var(--danger) 55%, var(--line)); }
+.danger-zone h1, .danger-zone h2 { color: var(--danger); }
+a.button.danger { background: var(--danger); color: #fff; border-color: var(--danger); }
+.reset-counts { margin: .4rem 0 .8rem; padding-left: 1.2rem; }
+.reset-form { display: grid; gap: .8rem; margin-top: 1rem; }
+.reset-actions { display: flex; gap: .6rem; align-items: center; }
+.nowrap { white-space: nowrap; }

@@ -93,4 +93,9 @@
     <p class="small">{{ t('settings.unresolved_none') }}</p>
   {% endif %}
 </section>
+<section class="panel danger-zone">
+  <h2>{{ t('settings.reset') }}</h2>
+  <p class="small">{{ t('settings.reset_hint') }}</p>
+  <p><a class="button danger" href="/settings/reset">{{ t('settings.reset_button') }}</a></p>
+</section>
 {% endblock %}

@@ -60,7 +60,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.2.1
+  ghcr.io/lvgvs/genshin-archive:0.2.2
 ```
 
 ### Without Docker
@@ -68,7 +68,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.2.1
+pip install git+https://github.com/lvgvs/genshin-archive@v0.2.2
 DATA_DIR=./data genshin-archive
 ```
 
@@ -144,6 +144,8 @@ If a name isn't known yet (a character from a new update, for example), the assi
 ## Backup and moving
 
 The settings page downloads your whole archive as one backup file: profiles, snapshots, tags and notes. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
+
+To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes and MCP tokens will be deleted and asks you to confirm.
 
 ## Your data and the network
 

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ t('reset.title') }}{% endblock %}
+{% block content %}
+<section class="panel danger-zone">
+  <h1>{{ t('reset.title') }}</h1>
+  <p>{{ t('reset.intro') }}</p>
+  <ul class="reset-counts">
+    <li>{{ t('reset.count_profiles', n=counts.profiles) }}</li>
+    <li>{{ t('reset.count_snapshots', n=counts.snapshots) }}</li>
+    <li>{{ t('reset.count_tags', n=counts.tags) }}</li>
+    <li>{{ t('reset.count_notes', n=counts.notes) }}</li>
+    <li>{{ t('reset.count_tokens', n=counts.mcp_tokens) }}</li>
+  </ul>
+  <p class="small">{{ t('reset.kept') }}</p>
+  <p class="small"><strong>{{ t('reset.no_undo') }}</strong> <a href="/settings/backup">{{ t('reset.backup_first') }}</a></p>
+  <form method="post" action="/settings/reset" class="reset-form">
+    <label class="small"><input type="checkbox" name="confirm" value="1" required> {{ t('reset.confirm') }}</label>
+    <div class="reset-actions">
+      <button type="submit" class="danger">{{ t('reset.button') }}</button>
+      <a class="button ghost" href="/settings">{{ t('reset.cancel') }}</a>
+    </div>
+  </form>
+</section>
+{% endblock %}

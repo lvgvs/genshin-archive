@@ -229,3 +229,26 @@ def test_traveler_inactive_page_names_latest_element(settings, transport, upstre
         assert "latest snapshot is" not in tc.get(f"/p/{UID}/c/10000005-508").text
         tc.cookies.set("lang", "tr")
         assert "Gezgin&#39;in en son kaydı Doğa elementinde" in tc.get(f"/p/{UID}/c/10000005-504").text
+
+
+def test_reset_needs_confirmation_and_clears_archive(settings, transport):
+    from fastapi.testclient import TestClient
+
+    from genshin_archive.app import create_app
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        tc.post("/profiles", data={"uid": UID})
+        archive = app.state.archive
+        pid = archive.get_profile(UID)["id"]
+        archive.create_tag(pid, "Main", "#e0b04a")
+        app.state.tokens.create("t", {pid})
+        page = tc.get("/settings/reset")
+        assert page.status_code == 200 and "Profiles: 1" in page.text and "MCP tokens: 1" in page.text
+        r = tc.post("/settings/reset", follow_redirects=False)
+        assert "err=reset_confirm" in r.headers["location"] and archive.list_profiles()
+        r = tc.post("/settings/reset", data={"confirm": "1"}, follow_redirects=False)
+        assert "ok=reset_done" in r.headers["location"]
+        assert archive.list_profiles() == [] and app.state.tokens.list() == []
+        assert "Profiles: 0" in tc.get("/settings/reset").text
+        tc.post("/profiles", data={"uid": UID})  # works again after reset
+        assert len(archive.list_profiles()) == 1
