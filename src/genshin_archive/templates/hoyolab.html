@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ t('hoyolab.title') }} · Genshin Archive{% endblock %}
+{% block content %}
+<p class="back"><a href="/settings">← {{ t('settings.title') }}</a></p>
+<h1>{{ t('hoyolab.title') }}</h1>
+<div class="flash info small">{{ t('hoyolab.warning') }}</div>
+
+<section class="panel">
+  <h2>{{ t('hoyolab.step_cookie') }}</h2>
+  <ol class="small steps">
+    <li>{{ t('hoyolab.how_1') }}</li>
+    <li>{{ t('hoyolab.how_2') }}</li>
+    <li>{{ t('hoyolab.how_3') }}</li>
+  </ol>
+  <form method="post" action="/hoyolab" class="stack" autocomplete="off">
+    <textarea name="cookie" rows="4" spellcheck="false" placeholder="ltuid_v2=…; ltoken_v2=…" aria-label="{{ t('hoyolab.cookie') }}" required>{{ cookie }}</textarea>
+    <p class="muted tiny">{{ t('hoyolab.not_stored') }}</p>
+    <div><button type="submit">{{ t('hoyolab.check') }}</button></div>
+  </form>
+  {% if error %}<div class="flash error small">{{ error_text }}{% if error.detail %} <span class="muted">({{ error.detail }})</span>{% endif %}</div>{% endif %}
+</section>
+
+{% if accounts %}
+<section class="panel">
+  <h2>{{ t('hoyolab.accounts') }}</h2>
+  <ul class="hoyolab-accounts">
+    {% for a in accounts %}
+    <li>
+      <span><strong>{{ a.nickname }}</strong> · UID {{ a.uid }} · {{ t('profile.ar') }} {{ a.level }} · {{ a.server }} · {{ t('hoyolab.char_count', n=a.characters) }}</span>
+      <form method="post" action="/hoyolab/diagnostic"><input type="hidden" name="uid" value="{{ a.uid }}"><textarea name="cookie" hidden>{{ cookie }}</textarea><button type="submit" class="small-btn ghost">{{ t('hoyolab.diagnostic') }}</button></form>
+    </li>
+    {% endfor %}
+  </ul>
+  <p class="muted small">{{ t('hoyolab.diagnostic_hint') }}</p>
+</section>
+{% endif %}
+{% endblock %}

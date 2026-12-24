@@ -652,3 +652,54 @@ async def builds_export(request: Request, uid: str) -> Response:
         headers={"Content-Disposition": f'attachment; filename="genshin-archive-{uid}-builds.json"'},
     )
 
+
+# ------------------------------------------------------------------ HoYoLAB (optional, experimental)
+
+async def _hoyolab_accounts(cookies: dict[str, str]) -> list[dict[str, Any]]:
+    from . import hoyolab
+
+    found = await hoyolab.accounts(cookies)
+    for account in found:
+        account["characters"] = len((await hoyolab.characters(cookies, account["uid"])).get("list") or [])
+    return found
+
+
+@router.get("/hoyolab", response_class=HTMLResponse)
+async def hoyolab_page(request: Request) -> Response:
+    return no_store(render(request, "hoyolab.html", cookie="", accounts=None, error=None))
+
+
+@router.post("/hoyolab", response_class=HTMLResponse)
+async def hoyolab_check(request: Request) -> Response:
+    """Test the pasted cookie: list the Genshin accounts on it. Nothing is written."""
+    from .hoyolab import HoyolabError, parse_cookie
+
+    form = await request.form()
+    text = str(form.get("cookie", ""))
+    try:
+        found = await _hoyolab_accounts(parse_cookie(text))
+        return no_store(render(request, "hoyolab.html", cookie=text, accounts=found, error=None))
+    except HoyolabError as exc:
+        return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc,
+                                       error_text=translate(lang_of(request), f"err.hoyolab_{exc.code}")))
+
+
+@router.post("/hoyolab/diagnostic")
+async def hoyolab_diagnostic(request: Request) -> Response:
+    """The raw HoYoLAB answer for one account, as a file, so the import can be checked against real data.
+    The cookie is not in it."""
+    from . import hoyolab
+    from .hoyolab import HoyolabError, parse_cookie
+
+    form = await request.form()
+    text, uid = str(form.get("cookie", "")), str(form.get("uid", ""))
+    try:
+        if not uid.isdigit():
+            raise HoyolabError("no_account")
+        body = await hoyolab.characters(parse_cookie(text), uid)
+    except HoyolabError as exc:
+        return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc,
+                                       error_text=translate(lang_of(request), f"err.hoyolab_{exc.code}")))
+    payload = json.dumps({"source": "hoyolab character/detail", "uid": uid, "data": body}, ensure_ascii=False, indent=1)
+    return no_store(Response(payload, media_type="application/json", headers={
+        "Content-Disposition": f'attachment; filename="hoyolab-{uid}.json"'}))
