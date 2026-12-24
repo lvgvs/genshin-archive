@@ -12,6 +12,7 @@ from typing import Any
 
 from .good_keys import GoodKeys
 from .meta import TRAVELER_IDS, MetaStore
+from .weapons import ascension_for
 
 GOOD_STATS = {
     "FIGHT_PROP_HP": "hp",
@@ -102,7 +103,8 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 "key": key,
                 "level": data.get("level") or 1,
                 "constellation": data.get("constellation") or 0,
-                "ascension": data.get("ascension") or 0,
+                "ascension": data["ascension"] if data.get("ascension") is not None
+                else ascension_for(int(data.get("level") or 1)),
                 "talent": {"auto": base[0], "skill": base[1], "burst": base[2]},
             })
         if not gear:

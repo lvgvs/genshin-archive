@@ -201,6 +201,7 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .tag-check input { accent-color: var(--tag); }
 
 .artifacts { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: .8rem; }
+.artifact .holder { border-top: 1px solid var(--line); padding-top: .35rem; }
 .artifact { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem; display: grid; gap: .45rem; align-content: start; }
 .art-head { display: flex; gap: .6rem; align-items: center; }
 .art-head img { width: 52px; height: 52px; }

@@ -188,7 +188,12 @@ AFFIX_PROPS = {2: "FIGHT_PROP_HP", 3: "FIGHT_PROP_HP_PERCENT", 5: "FIGHT_PROP_AT
 def substat_upgrades(raw: dict[str, Any] | None) -> dict[str, list[int | None]]:
     """Per artifact slot, how many times each substat was upgraded (0 = only its first roll), in the
     order of the substats. Read from the raw roll list, so it works for every stored snapshot.
-    A substat whose rolls can't be told apart gets None."""
+    A substat whose rolls can't be told apart gets None. HoYoLAB snapshots carry the count directly."""
+    from .hoyolab_convert import is_hoyolab
+    from .hoyolab_convert import substat_upgrades as hoyolab_upgrades
+
+    if is_hoyolab(raw):
+        return hoyolab_upgrades(raw)  # type: ignore[arg-type]
     out: dict[str, list[int | None]] = {}
     for equip in (raw or {}).get("equipList") or []:
         relic, flat = equip.get("reliquary"), equip.get("flat") or {}

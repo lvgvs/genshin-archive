@@ -7,6 +7,7 @@ from collections import Counter
 from typing import Any
 
 from .enka import char_key, substat_upgrades
+from .hoyolab_convert import is_hoyolab
 from .meta import TRAVELER_IDS, MetaStore
 from .stats import GROUPS, PERCENT, base_rows, full_stats
 
@@ -42,6 +43,10 @@ TRAVELER_NOTE = (
     "artifacts are shared. latest_element: true marks the element of the Traveler's most recent snapshot. "
     "This says what the archive saw last, not what the player uses now. For other elements the weapon and "
     "artifacts are as of their own last_seen."
+)
+HOYOLAB_NOTE = (
+    " This snapshot came from a HoYoLAB import: stats are rounded the way HoYoLAB shows them and there is no "
+    "*_flat/*_percent split. The next Enka entry for the same build replaces it with exact values."
 )
 STATS_NOTE = (
     "Values match the in-game character details screen (out of combat). They include ascension stats, "
@@ -87,6 +92,7 @@ def talents(data: dict[str, Any], skill_order: list[int], proud_map: dict[str, i
         base = int(levels.get(str(sid), 0))
         proud = proud_map.get(str(sid))
         bonus = int(extra.get(str(proud), 0)) if proud is not None else 0
+        bonus = bonus or int(extra.get(f"s{sid}", 0))  # HoYoLAB import of a character Enka doesn't know yet
         result.append({"talent": label, "base": base, "bonus": bonus, "level": base + bonus})
     return result
 
@@ -201,26 +207,8 @@ class Presenter:
                 "sub_text": fmt_value(sub.get("value"), pct, lang) if sub else None,
                 "base_atk_text": fmt_value(weapon.get("base_atk"), False, lang),
             }
-        arts = []
         upgrades = substat_upgrades(raw)
-        for art in data.get("artifacts", []):
-            sname = self.meta.set_name(art.get("set_id"), art.get("set_hash"), lang)
-            mkey, mpct = stat_info(art["main"]["prop"])
-            ups = upgrades.get(art["slot"]) or []
-            arts.append({
-                **art,
-                "icon": safe_icon(art.get("icon")),
-                "set_name": sname.text or f"#{art.get('set_id')}",
-                "resolved": sname.resolved,
-                "main_key": mkey,
-                "main_text": fmt_value(art["main"]["value"], mpct, lang),
-                "subs_view": [
-                    {"key": stat_info(s["prop"])[0], "text": fmt_value(s["value"], stat_info(s["prop"])[1], lang),
-                     "upgrades": ups[i] if i < len(ups) else None}
-                    for i, s in enumerate(art.get("subs", []))
-                ],
-                "cv": piece_cv(art),
-            })
+        arts = [self.artifact_view(art, upgrades.get(art["slot"]) or [], lang) for art in data.get("artifacts", [])]
         panel = panel_view(data.get("panel") or {})
         panel_text = {
             k: fmt_value(v, k in ("cr", "cd", "er", "heal", "dmg"), lang) if v is not None else None
@@ -247,6 +235,40 @@ class Presenter:
             "cv": crit_value(data.get("artifacts", [])),
             "all_stats": self.all_stats(raw, lang),
         }
+
+    def artifact_view(self, art: dict[str, Any], ups: list[int | None], lang: str) -> dict[str, Any]:
+        sname = self.meta.set_name(art.get("set_id"), art.get("set_hash"), lang)
+        mkey, mpct = stat_info(art["main"]["prop"])
+        return {
+            **art,
+            "icon": safe_icon(art.get("icon")),
+            "set_name": sname.text or f"#{art.get('set_id')}",
+            "resolved": sname.resolved,
+            "main_key": mkey,
+            "main_text": fmt_value(art["main"]["value"], mpct, lang),
+            "subs_view": [
+                {"key": stat_info(s["prop"])[0], "text": fmt_value(s["value"], stat_info(s["prop"])[1], lang),
+                 "upgrades": ups[i] if i < len(ups) else None}
+                for i, s in enumerate(art.get("subs", []))
+            ],
+            "cv": piece_cv(art),
+        }
+
+    def artifacts(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
+        """Every artifact the archived characters wear in their latest snapshot, with who wears it.
+        Inactive Traveler elements are skipped: their pieces are what the Traveler wore back then."""
+        result = []
+        for item in items:
+            if item.get("traveler_active") is False:
+                continue
+            data = item["data"]
+            upgrades = substat_upgrades(item.get("raw"))
+            for art in data.get("artifacts", []):
+                view = self.artifact_view(art, upgrades.get(art["slot"]) or [], lang)
+                view["holder"] = {"character": self.char_name(data, lang)[0], "key": item["char_key"],
+                                  "in_showcase": bool(item.get("in_showcase")), "fetched_at": item.get("fetched_at")}
+                result.append(view)
+        return result
 
     # ----------------------------------------------------------- MCP / JSON
 
@@ -306,12 +328,13 @@ class Presenter:
             else "talent order and constellation bonus unknown for this character (metadata missing)",
             "weapon": weapon_out,
             "stats": full_stats(raw) if raw else {k: v for k, v in panel.items() if v is not None and k != "dmg_key"},
-            "stats_note": STATS_NOTE,
+            "stats_note": STATS_NOTE + (HOYOLAB_NOTE if is_hoyolab(raw) else ""),
             "artifacts": artifacts,
             "set_bonuses": [{"set": s["name"], "pieces": s["pieces"]} for s in self.set_bonuses(
                 data.get("artifacts", []), "en")],
             "crit_value": crit_value(data.get("artifacts", [])),
-            "snapshot": {"id": snapshot_id, "fetched_at": fetched_at},
+            "snapshot": {"id": snapshot_id, "fetched_at": fetched_at,
+                         "source": "hoyolab" if is_hoyolab(raw) else "enka"},
             "unresolved": unresolved,
             "is_traveler": data["avatar_id"] in TRAVELER_IDS,
         }

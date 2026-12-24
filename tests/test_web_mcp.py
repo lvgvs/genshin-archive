@@ -130,10 +130,14 @@ def test_mcp_tools_in_process(settings, transport):
             async with Client(mcp) as c:
                 names = {t.name for t in (await c.list_tools()).tools}
                 assert names == {"list_profiles", "list_characters", "get_build", "get_build_history", "list_tags",
-                                 "refresh_profile", "tag_character", "untag_character", "export_good", "list_weapons"}
+                                 "refresh_profile", "tag_character", "untag_character", "export_good", "list_weapons",
+                                 "list_artifacts"}
+                arts = json.loads((await c.call_tool("list_artifacts", {"slot": "flower"})).content[0].text)
+                assert arts["count"] >= 1 and all(a["slot"] == "flower" and a["worn_by"] for a in arts["artifacts"])
+                assert any("upgrades" in s for a in arts["artifacts"] for s in a["subs"])
                 build = json.loads((await c.call_tool("get_build", {"character": "hu tao"})).content[0].text)
                 assert build["character"] == "Hu Tao" and build["weapon"]["name"] == "Staff of Homa"
-                assert build["stats"]["cr"] > 50
+                assert build["stats"]["cr"] > 50 and build["snapshot"]["source"] == "enka"
                 assert {"base_hp", "hp_percent", "em", "shield_strength", "pyro_res", "hydro_dmg"} <= set(build["stats"])
                 res = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "main team"})
                 assert json.loads(res.content[0].text) == {"changed": True}

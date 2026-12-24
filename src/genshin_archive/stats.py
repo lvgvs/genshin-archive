@@ -63,6 +63,11 @@ def full_stats(raw: dict[str, Any] | None) -> dict[str, float]:
 
     Enka leaves out some props when they are zero (e.g. Shield Strength), so a missing known prop is 0.
     """
+    from .hoyolab_convert import full_stats as hoyolab_stats
+    from .hoyolab_convert import is_hoyolab
+
+    if is_hoyolab(raw):
+        return hoyolab_stats(raw)  # type: ignore[arg-type]
     fight = (raw or {}).get("fightPropMap") or {}
     if not fight:
         return {}

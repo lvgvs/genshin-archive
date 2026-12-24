@@ -101,6 +101,11 @@ def _raw_kwarg(method: Any) -> dict[str, bool]:
     return {"return_raw_data": True} if "return_raw_data" in params else {"raw": True}
 
 
+async def nickname(cookies: dict[str, str], uid: str) -> dict[str, Any] | None:
+    """The account row for one UID, or None when it isn't on this login."""
+    return next((a for a in await accounts(cookies) if a["uid"] == str(uid)), None)
+
+
 async def characters(cookies: dict[str, str], uid: str) -> dict[str, Any]:
     """Raw `character/detail` for every character on the account: weapons, equipped artifacts with
     substats and upgrade counts, talents, constellations and stats."""

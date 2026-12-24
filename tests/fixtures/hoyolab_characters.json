@@ -1,0 +1,4141 @@
+{
+ "list": [
+  {
+   "base": {
+    "id": 10000052,
+    "name": "Raiden Shogun",
+    "element": "Electro",
+    "fetter": 10,
+    "level": 90,
+    "rarity": 5,
+    "actived_constellation_num": 3,
+    "is_chosen": false,
+    "weapon_type": 13,
+    "weapon": {
+     "id": 13509,
+     "type": 13,
+     "rarity": 5,
+     "level": 90,
+     "affix_level": 2,
+     "name": "Engulfing Lightning"
+    }
+   },
+   "weapon": {
+    "id": 13509,
+    "name": "Engulfing Lightning",
+    "type": 13,
+    "rarity": 5,
+    "level": 90,
+    "promote_level": 6,
+    "type_name": "Polearm",
+    "affix_level": 2,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "608"
+    },
+    "sub_property": {
+     "property_type": 23,
+     "base": "",
+     "add": "",
+     "final": "55.1%"
+    }
+   },
+   "relics": [
+    {
+     "id": 94544,
+     "name": "Magnificent Tsuba",
+     "pos": 1,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Flower of Life",
+     "main_property": {
+      "property_type": 2,
+      "value": "4780",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 9,
+       "value": "5.1%",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "3.9%",
+       "times": 0
+      },
+      {
+       "property_type": 6,
+       "value": "9.3%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "28.8%",
+       "times": 4
+      }
+     ]
+    },
+    {
+     "id": 94523,
+     "name": "Sundered Feather",
+     "pos": 2,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Plume of Death",
+     "main_property": {
+      "property_type": 5,
+      "value": "311",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 8,
+       "value": "21",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "14.8%",
+       "times": 1
+      },
+      {
+       "property_type": 3,
+       "value": "4.7%",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "14.0%",
+       "times": 3
+      }
+     ]
+    },
+    {
+     "id": 94553,
+     "name": "Storm Cage",
+     "pos": 3,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Sands of Eon",
+     "main_property": {
+      "property_type": 23,
+      "value": "51.8%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 3,
+       "value": "9.9%",
+       "times": 1
+      },
+      {
+       "property_type": 28,
+       "value": "40",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "18.7%",
+       "times": 2
+      },
+      {
+       "property_type": 20,
+       "value": "3.1%",
+       "times": 0
+      }
+     ]
+    },
+    {
+     "id": 96514,
+     "name": "Pearl Cage",
+     "pos": 4,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150221,
+      "name": "Ocean-Hued Clam"
+     },
+     "pos_name": "Goblet of Eonothem",
+     "main_property": {
+      "property_type": 41,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 23,
+       "value": "5.8%",
+       "times": 0
+      },
+      {
+       "property_type": 28,
+       "value": "37",
+       "times": 1
+      },
+      {
+       "property_type": 20,
+       "value": "7.4%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "24.9%",
+       "times": 3
+      }
+     ]
+    },
+    {
+     "id": 94534,
+     "name": "Ornate Kabuto",
+     "pos": 5,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Circlet of Logos",
+     "main_property": {
+      "property_type": 20,
+      "value": "31.1%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 5,
+       "value": "53",
+       "times": 2
+      },
+      {
+       "property_type": 6,
+       "value": "5.8%",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "28.0%",
+       "times": 3
+      },
+      {
+       "property_type": 28,
+       "value": "23",
+       "times": 0
+      }
+     ]
+    }
+   ],
+   "constellations": [
+    {
+     "id": 521,
+     "name": "Ominous Inscription",
+     "effect": "<color=#FFD780FF>Chakra Desiderata</color> will gather Resolve even faster. When <color=#FFACFFFF>Electro</color> characters use their Elemental Bursts, the Resolve gained is increased by 80%. When characters of other Elemental Types use their Elemental Bursts, the Resolve gained is increased by 20%.",
+     "is_actived": true,
+     "pos": 1,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 522,
+     "name": "Steelbreaker",
+     "effect": "While using Musou no Hitotachi and in the Musou Isshin state applied by <color=#FFD780FF>Secret Art: Musou Shinsetsu</color>, the Raiden Shogun's attacks ignore 60% of opponents' DEF.",
+     "is_actived": true,
+     "pos": 2,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 523,
+     "name": "Shinkage Bygones",
+     "effect": "Increases the Level of <color=#FFD780FF>Secret Art: Musou Shinsetsu</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": true,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 524,
+     "name": "Pledge of Propriety",
+     "effect": "When the <color=#FFD780FF>Musou Isshin</color> state applied by <color=#FFD780FF>Secret Art: Musou Shinsetsu</color> expires, all nearby party members (excluding the Raiden Shogun) gain 30% bonus ATK for 10s.",
+     "is_actived": false,
+     "pos": 4,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 525,
+     "name": "Shogun's Descent",
+     "effect": "Increases the Level of <color=#FFD780FF>Transcendence: Baleful Omen</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 526,
+     "name": "Wishbearer",
+     "effect": "While in the <color=#FFD780FF>Musou Isshin</color> state applied by <color=#FFD780FF>Secret Art: Musou Shinsetsu</color>, attacks by the Raiden Shogun that are considered part of her Elemental Burst will decrease all nearby party members' (not including the Raiden Shogun herself) Elemental Burst CD by 1s when they hit opponents.\\nThis effect can trigger once every 1s and can trigger a total of 5 times during Musou Isshin's duration.",
+     "is_actived": false,
+     "pos": 6,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    }
+   ],
+   "costumes": [],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "12907",
+     "add": "6661",
+     "final": "19568"
+    },
+    {
+     "property_type": 20,
+     "base": "64.5%",
+     "add": "",
+     "final": "64.5%"
+    },
+    {
+     "property_type": 2001,
+     "base": "945",
+     "add": "507",
+     "final": "1452"
+    },
+    {
+     "property_type": 22,
+     "base": "165.0%",
+     "add": "",
+     "final": "165.0%"
+    },
+    {
+     "property_type": 2002,
+     "base": "789",
+     "add": "61",
+     "final": "850"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "100",
+     "add": "",
+     "final": "100"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "46.6%",
+     "add": "",
+     "final": "46.6%"
+    },
+    {
+     "property_type": 23,
+     "base": "264.8%",
+     "add": "",
+     "final": "264.8%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "12907",
+     "add": "6661",
+     "final": "19568"
+    },
+    {
+     "property_type": 2001,
+     "base": "945",
+     "add": "507",
+     "final": "1452"
+    },
+    {
+     "property_type": 2002,
+     "base": "789",
+     "add": "61",
+     "final": "850"
+    },
+    {
+     "property_type": 28,
+     "base": "100",
+     "add": "",
+     "final": "100"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "64.5%",
+     "add": "",
+     "final": "64.5%"
+    },
+    {
+     "property_type": 22,
+     "base": "165.0%",
+     "add": "",
+     "final": "165.0%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "264.8%",
+     "add": "",
+     "final": "264.8%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "46.6%",
+     "add": "",
+     "final": "46.6%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 10521,
+     "skill_type": 1,
+     "level": 7,
+     "is_unlock": true,
+     "name": "Origin",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10522,
+     "skill_type": 1,
+     "level": 10,
+     "is_unlock": true,
+     "name": "Transcendence: Baleful Omen",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10525,
+     "skill_type": 1,
+     "level": 13,
+     "is_unlock": true,
+     "name": "Secret Art: Musou Shinsetsu",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 5221,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Wishes Unnumbered",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 5222,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Enlightened One",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 5225,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "All-Preserver",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    }
+   ]
+  },
+  {
+   "base": {
+    "id": 10000046,
+    "name": "Hu Tao",
+    "element": "Pyro",
+    "fetter": 10,
+    "level": 90,
+    "rarity": 5,
+    "actived_constellation_num": 2,
+    "is_chosen": false,
+    "weapon_type": 13,
+    "weapon": {
+     "id": 13501,
+     "type": 13,
+     "rarity": 5,
+     "level": 90,
+     "affix_level": 1,
+     "name": "Staff of Homa"
+    }
+   },
+   "weapon": {
+    "id": 13501,
+    "name": "Staff of Homa",
+    "type": 13,
+    "rarity": 5,
+    "level": 90,
+    "promote_level": 6,
+    "type_name": "Polearm",
+    "affix_level": 1,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "608"
+    },
+    "sub_property": {
+     "property_type": 22,
+     "base": "",
+     "add": "",
+     "final": "66.2%"
+    }
+   },
+   "relics": [
+    {
+     "id": 80543,
+     "name": "Witch's Flower of Blaze",
+     "pos": 1,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150061,
+      "name": "Crimson Witch of Flames"
+     },
+     "pos_name": "Flower of Life",
+     "main_property": {
+      "property_type": 2,
+      "value": "4780",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 5,
+       "value": "31",
+       "times": 1
+      },
+      {
+       "property_type": 20,
+       "value": "9.3%",
+       "times": 2
+      },
+      {
+       "property_type": 6,
+       "value": "5.3%",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "12.4%",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 80523,
+     "name": "Witch's Ever-Burning Plume",
+     "pos": 2,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150061,
+      "name": "Crimson Witch of Flames"
+     },
+     "pos_name": "Plume of Death",
+     "main_property": {
+      "property_type": 5,
+      "value": "311",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 3,
+       "value": "11.1%",
+       "times": 1
+      },
+      {
+       "property_type": 2,
+       "value": "269",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "24.9%",
+       "times": 3
+      },
+      {
+       "property_type": 20,
+       "value": "3.9%",
+       "times": 0
+      }
+     ]
+    },
+    {
+     "id": 80553,
+     "name": "Witch's End Time",
+     "pos": 3,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150061,
+      "name": "Crimson Witch of Flames"
+     },
+     "pos_name": "Sands of Eon",
+     "main_property": {
+      "property_type": 3,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 28,
+       "value": "56",
+       "times": 2
+      },
+      {
+       "property_type": 22,
+       "value": "12.4%",
+       "times": 1
+      },
+      {
+       "property_type": 23,
+       "value": "5.2%",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "6.6%",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 75513,
+     "name": "Gladiator's Intoxication",
+     "pos": 4,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150011,
+      "name": "Gladiator's Finale"
+     },
+     "pos_name": "Goblet of Eonothem",
+     "main_property": {
+      "property_type": 40,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 8,
+       "value": "19",
+       "times": 0
+      },
+      {
+       "property_type": 6,
+       "value": "4.7%",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "34.2%",
+       "times": 4
+      },
+      {
+       "property_type": 20,
+       "value": "3.9%",
+       "times": 0
+      }
+     ]
+    },
+    {
+     "id": 80533,
+     "name": "Witch's Scorching Hat",
+     "pos": 5,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150061,
+      "name": "Crimson Witch of Flames"
+     },
+     "pos_name": "Circlet of Logos",
+     "main_property": {
+      "property_type": 20,
+      "value": "31.1%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "22.5%",
+       "times": 2
+      },
+      {
+       "property_type": 2,
+       "value": "299",
+       "times": 0
+      },
+      {
+       "property_type": 5,
+       "value": "19",
+       "times": 0
+      },
+      {
+       "property_type": 3,
+       "value": "14.0%",
+       "times": 2
+      }
+     ]
+    }
+   ],
+   "constellations": [
+    {
+     "id": 461,
+     "name": "Crimson Bouquet",
+     "effect": "While in a <color=#FFD780FF>Paramita Papilio</color> state activated by <color=#FFD780FF>Guide to Afterlife</color>, Hu Tao's Charged Attacks do not consume Stamina.",
+     "is_actived": true,
+     "pos": 1,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 462,
+     "name": "Ominous Rainfall",
+     "effect": "Increases the <color=#FFD780FF>Blood Blossom</color> DMG by an amount equal to 10% of Hu Tao's Max HP at the time the effect is applied.\\nAdditionally, <color=#FFD780FF>Spirit Soother</color> will also apply the <color=#FFD780FF>Blood Blossom</color> effect.",
+     "is_actived": true,
+     "pos": 2,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 463,
+     "name": "Lingering Carmine",
+     "effect": "Increases the Level of <color=#FFD780FF>Guide to Afterlife</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 464,
+     "name": "Garden of Eternal Rest",
+     "effect": "Upon defeating an enemy affected by a <color=#FFD780FF>Blood Blossom</color> that Hu Tao applied herself, all nearby allies in the party (excluding Hu Tao herself) will have their CRIT Rate increased by 12% for 15s.",
+     "is_actived": false,
+     "pos": 4,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 465,
+     "name": "Floral Incense",
+     "effect": "Increases the Level of <color=#FFD780FF>Spirit Soother</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 466,
+     "name": "Butterfly's Embrace",
+     "effect": "Triggers when Hu Tao's HP drops below 25%, or when she suffers a lethal strike:\\nHu Tao will not fall as a result of the DMG sustained. Additionally, for the next 10s, her All Elemental and Physical RES is increased by 200%, her CRIT Rate is increased by 100%, and her resistance to interruption is greatly increased.\\nThis effect triggers automatically when Hu Tao has 1 HP left.\\nCan only occur once every 60s.",
+     "is_actived": false,
+     "pos": 6,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    }
+   ],
+   "costumes": [],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "15552",
+     "add": "19604",
+     "final": "35157"
+    },
+    {
+     "property_type": 20,
+     "base": "59.8%",
+     "add": "",
+     "final": "59.8%"
+    },
+    {
+     "property_type": 2001,
+     "base": "715",
+     "add": "432",
+     "final": "1147"
+    },
+    {
+     "property_type": 22,
+     "base": "261.0%",
+     "add": "",
+     "final": "261.0%"
+    },
+    {
+     "property_type": 2002,
+     "base": "876",
+     "add": "19",
+     "final": "895"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "56",
+     "add": "",
+     "final": "56"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 40,
+     "base": "61.6%",
+     "add": "",
+     "final": "61.6%"
+    },
+    {
+     "property_type": 23,
+     "base": "105.2%",
+     "add": "",
+     "final": "105.2%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "15552",
+     "add": "19604",
+     "final": "35157"
+    },
+    {
+     "property_type": 2001,
+     "base": "715",
+     "add": "432",
+     "final": "1147"
+    },
+    {
+     "property_type": 2002,
+     "base": "876",
+     "add": "19",
+     "final": "895"
+    },
+    {
+     "property_type": 28,
+     "base": "56",
+     "add": "",
+     "final": "56"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "59.8%",
+     "add": "",
+     "final": "59.8%"
+    },
+    {
+     "property_type": 22,
+     "base": "261.0%",
+     "add": "",
+     "final": "261.0%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "105.2%",
+     "add": "",
+     "final": "105.2%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "61.6%",
+     "add": "",
+     "final": "61.6%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 10461,
+     "skill_type": 1,
+     "level": 10,
+     "is_unlock": true,
+     "name": "Secret Spear of Wangsheng",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10462,
+     "skill_type": 1,
+     "level": 10,
+     "is_unlock": true,
+     "name": "Guide to Afterlife",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10463,
+     "skill_type": 1,
+     "level": 10,
+     "is_unlock": true,
+     "name": "Spirit Soother",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 4621,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Flutter By",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 4622,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Sanguine Rouge",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 4623,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "The More the Merrier",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    }
+   ]
+  },
+  {
+   "base": {
+    "id": 10000041,
+    "name": "Mona",
+    "element": "Hydro",
+    "fetter": 10,
+    "level": 90,
+    "rarity": 5,
+    "actived_constellation_num": 4,
+    "is_chosen": false,
+    "weapon_type": 10,
+    "weapon": {
+     "id": 14501,
+     "type": 10,
+     "rarity": 5,
+     "level": 90,
+     "affix_level": 1,
+     "name": "Skyward Atlas"
+    }
+   },
+   "weapon": {
+    "id": 14501,
+    "name": "Skyward Atlas",
+    "type": 10,
+    "rarity": 5,
+    "level": 90,
+    "promote_level": 6,
+    "type_name": "Catalyst",
+    "affix_level": 1,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "674"
+    },
+    "sub_property": {
+     "property_type": 6,
+     "base": "",
+     "add": "",
+     "final": "33.1%"
+    }
+   },
+   "relics": [
+    {
+     "id": 94543,
+     "name": "Magnificent Tsuba",
+     "pos": 1,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Flower of Life",
+     "main_property": {
+      "property_type": 2,
+      "value": "4780",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 20,
+       "value": "5.8%",
+       "times": 1
+      },
+      {
+       "property_type": 6,
+       "value": "9.3%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "12.4%",
+       "times": 1
+      },
+      {
+       "property_type": 5,
+       "value": "33",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 94523,
+     "name": "Sundered Feather",
+     "pos": 2,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Plume of Death",
+     "main_property": {
+      "property_type": 5,
+      "value": "311",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "10.9%",
+       "times": 1
+      },
+      {
+       "property_type": 6,
+       "value": "14.6%",
+       "times": 2
+      },
+      {
+       "property_type": 23,
+       "value": "6.5%",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "6.6%",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 94553,
+     "name": "Storm Cage",
+     "pos": 3,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Sands of Eon",
+     "main_property": {
+      "property_type": 6,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "19.4%",
+       "times": 2
+      },
+      {
+       "property_type": 28,
+       "value": "68",
+       "times": 2
+      },
+      {
+       "property_type": 9,
+       "value": "6.6%",
+       "times": 0
+      },
+      {
+       "property_type": 5,
+       "value": "16",
+       "times": 0
+      }
+     ]
+    },
+    {
+     "id": 80514,
+     "name": "Witch's Heart Flames",
+     "pos": 4,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150061,
+      "name": "Crimson Witch of Flames"
+     },
+     "pos_name": "Goblet of Eonothem",
+     "main_property": {
+      "property_type": 42,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 5,
+       "value": "51",
+       "times": 2
+      },
+      {
+       "property_type": 28,
+       "value": "19",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "20.2%",
+       "times": 2
+      },
+      {
+       "property_type": 2,
+       "value": "598",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 94534,
+     "name": "Ornate Kabuto",
+     "pos": 5,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Circlet of Logos",
+     "main_property": {
+      "property_type": 20,
+      "value": "31.1%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 5,
+       "value": "39",
+       "times": 1
+      },
+      {
+       "property_type": 8,
+       "value": "44",
+       "times": 1
+      },
+      {
+       "property_type": 6,
+       "value": "14.0%",
+       "times": 2
+      },
+      {
+       "property_type": 22,
+       "value": "11.7%",
+       "times": 1
+      }
+     ]
+    }
+   ],
+   "constellations": [
+    {
+     "id": 411,
+     "name": "Prophecy of Submersion",
+     "effect": "When any of your own party members hits an opponent affected by an Omen, the effects of <color=#80C0FFFF>Hydro-related Elemental Reactions</color> are enhanced for 8s:\\n· Electro-Charged DMG increases by 15%, Lunar-Charged DMG increases by 15%, Vaporize DMG increases by 15%, Hydro Swirl DMG increases by 15%, Lunar-Crystallize DMG increases by 15%.\\n· Frozen duration is extended by 15%.",
+     "is_actived": true,
+     "pos": 1,
+     "is_enhanced": true,
+     "enhanced_effect": "When any of your own party members hits an opponent affected by an Omen, the effects of <color=#80C0FFFF>Hydro-related Elemental Reactions</color> are enhanced for 8s:\\n· Electro-Charged DMG increases by 15%, Lunar-Charged DMG increases by 15%, Vaporize DMG increases by 15%, Hydro Swirl DMG increases by 15%, Lunar-Crystallize DMG increases by 15%.\\n· Frozen duration is extended by 15%.\\n\\nAdditionally, when your off-field party members trigger the above effect, the DMG Bonus to the above Hydro-related Elemental Reactions is enhanced to 160% of its original effect.",
+     "can_enhanced": true
+    },
+    {
+     "id": 412,
+     "name": "Lunar Chain",
+     "effect": "When a Normal Attack hits, there is a 20% chance that it will be automatically followed by a Charged Attack.\\nThis effect can only occur once every 5s.",
+     "is_actived": true,
+     "pos": 2,
+     "is_enhanced": true,
+     "enhanced_effect": "When a Normal Attack hits, there is a 20% chance that it will be automatically followed by a Charged Attack. Additionally, within 5s after Mona unleashes her Elemental Burst <color=#FFD780FF>Stellaris Phantasm</color>, her next Normal Attack that hits an enemy will automatically trigger a Charged Attack.\\nThe aforementioned Charged Attack effect can only occur once every 5s.\\nWhen Mona's Charged Attack hits an opponent, all nearby party members will have their Elemental Mastery increased by 80 for 12s.",
+     "can_enhanced": true
+    },
+    {
+     "id": 413,
+     "name": "Restless Revolution",
+     "effect": "Increases the Level of <color=#FFD780FF>Stellaris Phantasm</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": true,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 414,
+     "name": "Prophecy of Oblivion",
+     "effect": "When any party member attacks an opponent affected by an Omen, their CRIT Rate is increased by 15%.",
+     "is_actived": true,
+     "pos": 4,
+     "is_enhanced": true,
+     "enhanced_effect": "When any party member attacks an opponent affected by an Omen, their CRIT Rate is increased by 15%.\\nWhen any Hexerei party member attacks an opponent affected by an Omen, their CRIT DMG is increased by 15%.",
+     "can_enhanced": true
+    },
+    {
+     "id": 415,
+     "name": "Mockery of Fortuna",
+     "effect": "Increases the Level of <color=#FFD780FF>Mirror Reflection of Doom</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 416,
+     "name": "Rhetorics of Calamitas",
+     "effect": "Upon entering <color=#FFD780FF>Illusory Torrent</color>, Mona gains a 60% increase to the DMG of her next Charged Attack per second of movement.\\nA maximum DMG Bonus of 180% can be achieved in this manner. The effect lasts for no more than 8s.",
+     "is_actived": false,
+     "pos": 6,
+     "is_enhanced": true,
+     "enhanced_effect": "While Mona is the active character, while she is in the <color=#FFD780FF>Illusory Torrent</color> state or there are opponents affected by an Omen nearby, she gains a 60% increase to the DMG of her next Charged Attack per second. A maximum DMG Bonus of 180% can be achieved in this manner. The effect lasts for no more than 8s.\\nAdditionally, the DMG Mona's Charged Attacks deal to opponents affected by an Omen will be increased to 200% of the original DMG.",
+     "can_enhanced": true
+    }
+   ],
+   "costumes": [
+    {
+     "id": 204101,
+     "name": "Pact of Stars and Moon",
+     "icon": "https://act-webstatic.hoyoverse.com/hk4e/e20200928calculate/image_2/b6f9d587a5306a2c6a0bf82850915d3e.png"
+    }
+   ],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "10409",
+     "add": "5378",
+     "final": "15787"
+    },
+    {
+     "property_type": 20,
+     "base": "48.5%",
+     "add": "",
+     "final": "48.5%"
+    },
+    {
+     "property_type": 2001,
+     "base": "961",
+     "add": "1579",
+     "final": "2541"
+    },
+    {
+     "property_type": 22,
+     "base": "124.6%",
+     "add": "",
+     "final": "124.6%"
+    },
+    {
+     "property_type": 2002,
+     "base": "653",
+     "add": "87",
+     "final": "740"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "86",
+     "add": "",
+     "final": "86"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "46.6%",
+     "add": "",
+     "final": "46.6%"
+    },
+    {
+     "property_type": 23,
+     "base": "158.5%",
+     "add": "",
+     "final": "158.5%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "10409",
+     "add": "5378",
+     "final": "15787"
+    },
+    {
+     "property_type": 2001,
+     "base": "961",
+     "add": "1579",
+     "final": "2541"
+    },
+    {
+     "property_type": 2002,
+     "base": "653",
+     "add": "87",
+     "final": "740"
+    },
+    {
+     "property_type": 28,
+     "base": "86",
+     "add": "",
+     "final": "86"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "48.5%",
+     "add": "",
+     "final": "48.5%"
+    },
+    {
+     "property_type": 22,
+     "base": "124.6%",
+     "add": "",
+     "final": "124.6%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "158.5%",
+     "add": "",
+     "final": "158.5%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "46.6%",
+     "add": "",
+     "final": "46.6%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 10411,
+     "skill_type": 1,
+     "level": 9,
+     "is_unlock": true,
+     "name": "Ripple of Fate",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10412,
+     "skill_type": 1,
+     "level": 9,
+     "is_unlock": true,
+     "name": "Mirror Reflection of Doom",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10413,
+     "skill_type": 1,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Illusory Torrent",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10415,
+     "skill_type": 1,
+     "level": 13,
+     "is_unlock": true,
+     "name": "Stellaris Phantasm",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 4121,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "\"Come 'n' Get Me, Hag!\"",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 4122,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Waterborne Destiny",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 4151,
+     "skill_type": 3,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Witch's Eve Rite: Genesis of Starsigns",
+     "is_enhanced": true,
+     "enhanced_desc": "After completing <color=#FFD780FF>Witch's Homework: Of Untested Insight</color>, Mona will become a <color=#FFD780FF>Hexerei</color> character. When the party includes at least 2 Hexerei characters, you will gain the <color=#FFD780FF>Hexerei: Secret Rite</color> effect, which enhances Hexerei characters.\\n\\n<color=#FFD780FF>Hexerei: Secret Rite</color>\\nWhen Mona's Normal Attacks or Charged Attacks hit an opponent, she gains 1 stack of <color=#FFD780FF>Astral Glow of Mercury</color>, for 8s. Max 3 stacks. This effect can grant at most one stack every 0.1s. When other party members trigger a Vaporize reaction on an enemy, all Astral Glow of Mercury stacks are consumed. Each stack consumed increases the damage of that Vaporize reaction by 5%.\\nAdditionally, when Mona's Normal Attacks or Charged Attacks hit an opponent, the enemy's <color=#FFD780FF>Omen</color> duration is extended by 2s. This effect can trigger at most once every 0.5s, and can extend the Omen by up to 8s through this method.",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": true
+    },
+    {
+     "skill_id": 4123,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Principium of Astrology",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    }
+   ]
+  },
+  {
+   "base": {
+    "id": 10000005,
+    "name": "Traveler",
+    "element": "Anemo",
+    "fetter": 0,
+    "level": 90,
+    "rarity": 5,
+    "actived_constellation_num": 6,
+    "is_chosen": false,
+    "weapon_type": 1,
+    "weapon": {
+     "id": 11521,
+     "type": 1,
+     "rarity": 5,
+     "level": 90,
+     "affix_level": 4,
+     "name": "Exaiphanes Blade"
+    }
+   },
+   "weapon": {
+    "id": 11521,
+    "name": "Exaiphanes Blade",
+    "type": 1,
+    "rarity": 5,
+    "level": 90,
+    "promote_level": 6,
+    "type_name": "Sword",
+    "affix_level": 4,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "608"
+    },
+    "sub_property": {
+     "property_type": 20,
+     "base": "",
+     "add": "",
+     "final": "33.1%"
+    }
+   },
+   "relics": [
+    {
+     "id": 76543,
+     "name": "In Remembrance of Viridescent Fields",
+     "pos": 1,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150021,
+      "name": "Viridescent Venerer"
+     },
+     "pos_name": "Flower of Life",
+     "main_property": {
+      "property_type": 2,
+      "value": "4780",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 8,
+       "value": "19",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "9.3%",
+       "times": 2
+      },
+      {
+       "property_type": 22,
+       "value": "13.2%",
+       "times": 1
+      },
+      {
+       "property_type": 28,
+       "value": "42",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 76523,
+     "name": "Viridescent Arrow Feather",
+     "pos": 2,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150021,
+      "name": "Viridescent Venerer"
+     },
+     "pos_name": "Plume of Death",
+     "main_property": {
+      "property_type": 5,
+      "value": "311",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 20,
+       "value": "12.8%",
+       "times": 3
+      },
+      {
+       "property_type": 23,
+       "value": "5.2%",
+       "times": 0
+      },
+      {
+       "property_type": 3,
+       "value": "9.9%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "5.4%",
+       "times": 0
+      }
+     ]
+    },
+    {
+     "id": 76553,
+     "name": "Viridescent Venerer's Determination",
+     "pos": 3,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150021,
+      "name": "Viridescent Venerer"
+     },
+     "pos_name": "Sands of Eon",
+     "main_property": {
+      "property_type": 6,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 9,
+       "value": "5.8%",
+       "times": 0
+      },
+      {
+       "property_type": 5,
+       "value": "49",
+       "times": 2
+      },
+      {
+       "property_type": 20,
+       "value": "7.0%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "12.4%",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 98513,
+     "name": "Chalice of the Font",
+     "pos": 4,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150241,
+      "name": "Echoes of an Offering"
+     },
+     "pos_name": "Goblet of Eonothem",
+     "main_property": {
+      "property_type": 6,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 8,
+       "value": "19",
+       "times": 0
+      },
+      {
+       "property_type": 5,
+       "value": "16",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "24.1%",
+       "times": 3
+      },
+      {
+       "property_type": 20,
+       "value": "7.4%",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 76533,
+     "name": "Viridescent Venerer's Diadem",
+     "pos": 5,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150021,
+      "name": "Viridescent Venerer"
+     },
+     "pos_name": "Circlet of Logos",
+     "main_property": {
+      "property_type": 22,
+      "value": "62.2%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 20,
+       "value": "6.2%",
+       "times": 1
+      },
+      {
+       "property_type": 5,
+       "value": "18",
+       "times": 0
+      },
+      {
+       "property_type": 23,
+       "value": "14.9%",
+       "times": 2
+      },
+      {
+       "property_type": 6,
+       "value": "11.7%",
+       "times": 1
+      }
+     ]
+    }
+   ],
+   "constellations": [
+    {
+     "id": 71,
+     "name": "Raging Vortex",
+     "effect": "<color=#FFD780FF>Palm Vortex</color> pulls in opponents and objects within a 5m radius.",
+     "is_actived": true,
+     "pos": 1,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 72,
+     "name": "Uprising Whirlwind",
+     "effect": "Increases Energy Recharge by 16%.",
+     "is_actived": true,
+     "pos": 2,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 73,
+     "name": "Sweeping Gust",
+     "effect": "Increases the Level of <color=#FFD780FF>Gust Surge</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": true,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 74,
+     "name": "Cherishing Breezes",
+     "effect": "Reduces DMG taken while casting <color=#FFD780FF>Palm Vortex</color> by 10%.",
+     "is_actived": true,
+     "pos": 4,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 75,
+     "name": "Vortex Stellaris",
+     "effect": "Increases the Level of <color=#FFD780FF>Palm Vortex</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": true,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 76,
+     "name": "Intertwined Winds",
+     "effect": "Targets who take DMG from <color=#FFD780FF>Gust Surge</color> have their <color=#80FFD7FF>Anemo RES</color> decreased by 20%.\\nIf an Elemental Absorption occurred, then their RES towards the corresponding Element is also decreased by 20%.",
+     "is_actived": true,
+     "pos": 6,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    }
+   ],
+   "costumes": [
+    {
+     "id": 200501,
+     "name": "As Heaven and Earth Are Made Anew",
+     "icon": "https://act-webstatic.hoyoverse.com/hk4e/e20200928calculate/image_2/38ed7eeb2f2a3537646077c867099853.png"
+    }
+   ],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "10925",
+     "add": "5863",
+     "final": "16788"
+    },
+    {
+     "property_type": 20,
+     "base": "80.8%",
+     "add": "",
+     "final": "80.8%"
+    },
+    {
+     "property_type": 2001,
+     "base": "830",
+     "add": "1463",
+     "final": "2293"
+    },
+    {
+     "property_type": 22,
+     "base": "167.4%",
+     "add": "",
+     "final": "167.4%"
+    },
+    {
+     "property_type": 2002,
+     "base": "683",
+     "add": "77",
+     "final": "759"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "57",
+     "add": "",
+     "final": "57"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "15.0%",
+     "add": "",
+     "final": "15.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "136.1%",
+     "add": "",
+     "final": "136.1%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "10925",
+     "add": "5863",
+     "final": "16788"
+    },
+    {
+     "property_type": 2001,
+     "base": "830",
+     "add": "1463",
+     "final": "2293"
+    },
+    {
+     "property_type": 2002,
+     "base": "683",
+     "add": "77",
+     "final": "759"
+    },
+    {
+     "property_type": 28,
+     "base": "57",
+     "add": "",
+     "final": "57"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "80.8%",
+     "add": "",
+     "final": "80.8%"
+    },
+    {
+     "property_type": 22,
+     "base": "167.4%",
+     "add": "",
+     "final": "167.4%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "136.1%",
+     "add": "",
+     "final": "136.1%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "15.0%",
+     "add": "",
+     "final": "15.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 100543,
+     "skill_type": 1,
+     "level": 4,
+     "is_unlock": true,
+     "name": "Foreign Ironwind",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10067,
+     "skill_type": 1,
+     "level": 11,
+     "is_unlock": true,
+     "name": "Palm Vortex",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10068,
+     "skill_type": 1,
+     "level": 9,
+     "is_unlock": true,
+     "name": "Gust Surge",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 721,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Slitting Wind",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 722,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Second Wind",
+     "is_enhanced": true,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 751,
+     "skill_type": 3,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Foreign Windwrath",
+     "is_enhanced": true,
+     "enhanced_desc": "Draw new strength from journeys past. For every element you have resonated with, you gain additional {LINK#N10050001}<color=#FFD780FF>buffs</color>{/LINK}.\\n\\nAdditionally, when <color=#FF9999FF>Pyro</color>, <color=#80C0FFFF>Hydro</color>, <color=#99FFFFFF>Cryo</color>, or <color=#FFACFFFF>Electro</color> attacks from nearby party members hit opponents, Traveler will receive 1 stack of Blade of the Dawn Breeze. Each Elemental Type can grant 1 Blade of the Dawn Breeze stack. After obtaining at least 2 stacks of Blade of the Dawn Breeze, performing a Charged Attack will consume all stacks of Blade of the Dawn Breeze and transform into the special <color=#FFD780FF>Charged Attack: Whirlwind</color>.\\n\\n<color=#FFD780FF>Charged Attack: Whirlwind</color>\\n· Each Charged Attack hit deals increased <color=#80FFD7FF>Anemo DMG</color>. Increase in DMG is equal to 60% of Traveler's ATK.\\n· Every time a Blade of the Dawn Breeze of a certain elemental type is consumed, a Blade Wind matching this elemental type will also be summoned, dealing elemental DMG equal to 50% of Traveler's ATK. This DMG is considered Charged Attack DMG.\\n· <color=#FFD780FF>Charged Attack: Whirlwind</color> can be triggered up to once every 15s.\\n· For the duration of <color=#FFD780FF>Charged Attack: Whirlwind</color>, no Blade of the Dawn Breeze will be obtained.",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": true
+    }
+   ]
+  },
+  {
+   "base": {
+    "id": 10000070,
+    "name": "Nilou",
+    "element": "Hydro",
+    "fetter": 7,
+    "level": 80,
+    "rarity": 5,
+    "actived_constellation_num": 0,
+    "is_chosen": false,
+    "weapon_type": 1,
+    "weapon": {
+     "id": 11427,
+     "type": 1,
+     "rarity": 4,
+     "level": 90,
+     "affix_level": 3,
+     "name": "The Dockhand's Assistant"
+    }
+   },
+   "weapon": {
+    "id": 11427,
+    "name": "The Dockhand's Assistant",
+    "type": 1,
+    "rarity": 4,
+    "level": 90,
+    "promote_level": 6,
+    "type_name": "Sword",
+    "affix_level": 3,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "510"
+    },
+    "sub_property": {
+     "property_type": 3,
+     "base": "",
+     "add": "",
+     "final": "41.3%"
+    }
+   },
+   "relics": [
+    {
+     "id": 77543,
+     "name": "Troupe's Dawnlight",
+     "pos": 1,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150031,
+      "name": "Wanderer's Troupe"
+     },
+     "pos_name": "Flower of Life",
+     "main_property": {
+      "property_type": 2,
+      "value": "4780",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "6.2%",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "10.5%",
+       "times": 2
+      },
+      {
+       "property_type": 9,
+       "value": "12.4%",
+       "times": 1
+      },
+      {
+       "property_type": 8,
+       "value": "37",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 91523,
+     "name": "Ceremonial War-Plume",
+     "pos": 2,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150171,
+      "name": "Tenacity of the Millelith"
+     },
+     "pos_name": "Plume of Death",
+     "main_property": {
+      "property_type": 5,
+      "value": "311",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 20,
+       "value": "3.1%",
+       "times": 0
+      },
+      {
+       "property_type": 22,
+       "value": "15.5%",
+       "times": 1
+      },
+      {
+       "property_type": 8,
+       "value": "46",
+       "times": 1
+      },
+      {
+       "property_type": 6,
+       "value": "16.3%",
+       "times": 2
+      }
+     ]
+    },
+    {
+     "id": 77553,
+     "name": "Concert's Final Hour",
+     "pos": 3,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150031,
+      "name": "Wanderer's Troupe"
+     },
+     "pos_name": "Sands of Eon",
+     "main_property": {
+      "property_type": 3,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 2,
+       "value": "538",
+       "times": 1
+      },
+      {
+       "property_type": 8,
+       "value": "69",
+       "times": 2
+      },
+      {
+       "property_type": 20,
+       "value": "7.4%",
+       "times": 1
+      },
+      {
+       "property_type": 28,
+       "value": "19",
+       "times": 0
+      }
+     ]
+    },
+    {
+     "id": 91514,
+     "name": "Noble's Pledging Vessel",
+     "pos": 4,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150171,
+      "name": "Tenacity of the Millelith"
+     },
+     "pos_name": "Goblet of Eonothem",
+     "main_property": {
+      "property_type": 3,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "7.8%",
+       "times": 0
+      },
+      {
+       "property_type": 8,
+       "value": "19",
+       "times": 0
+      },
+      {
+       "property_type": 5,
+       "value": "80",
+       "times": 4
+      },
+      {
+       "property_type": 2,
+       "value": "448",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 75534,
+     "name": "Gladiator's Triumphus",
+     "pos": 5,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150011,
+      "name": "Gladiator's Finale"
+     },
+     "pos_name": "Circlet of Logos",
+     "main_property": {
+      "property_type": 3,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 28,
+       "value": "44",
+       "times": 1
+      },
+      {
+       "property_type": 2,
+       "value": "269",
+       "times": 0
+      },
+      {
+       "property_type": 20,
+       "value": "10.1%",
+       "times": 2
+      },
+      {
+       "property_type": 23,
+       "value": "16.8%",
+       "times": 2
+      }
+     ]
+    }
+   ],
+   "constellations": [
+    {
+     "id": 701,
+     "name": "Dance of the Waning Moon",
+     "effect": "<color=#FFD780FF>Dance of Haftkarsvar</color> will be enhanced as follows:\\n·Luminous Illusion DMG is increased by 65%.\\n·The Tranquility Aura's duration is extended by 6s.",
+     "is_actived": false,
+     "pos": 1,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 702,
+     "name": "The Starry Skies Their Flowers Rain",
+     "effect": "After characters affected by the Golden Chalice's Bounty deal <color=#80C0FFFF>Hydro DMG</color> to an opponent, that opponent's <color=#80C0FFFF>Hydro RES</color> will be decreased by 35% for 10s. After dealing Bloom or Lunar-Bloom DMG to opponents, their <color=#99FF88FF>Dendro RES</color> will be decreased by 35% for 10s.\\nYou must first unlock the Ascension Talent \"Court of Dancing Petals.\"",
+     "is_actived": false,
+     "pos": 2,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 703,
+     "name": "Beguiling Shadowstep",
+     "effect": "Increases the Level of <color=#FFD780FF>Dance of Abzendegi: Distant Dreams, Listening Spring</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 704,
+     "name": "Fricative Pulse",
+     "effect": "After the third dance step of <color=#FFD780FF>Dance of Haftkarsvar</color>'s Pirouette hits opponents, Nilou will gain 15 Elemental Energy, and DMG from her <color=#FFD780FF>Dance of Abzendegi: Distant Dreams, Listening Spring</color> will be increased by 50% for 8s.",
+     "is_actived": false,
+     "pos": 4,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 705,
+     "name": "Twirling Light",
+     "effect": "Increases the Level of <color=#FFD780FF>Dance of Haftkarsvar</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 706,
+     "name": "Frostbreaker's Melody",
+     "effect": "For every 1,000 points of Max HP, Nilou's CRIT Rate and CRIT DMG will increase by 0.6% and 1.2% respectively.\\nThe maximum increase in CRIT Rate and CRIT DMG via this method is 30% and 60% respectively.",
+     "is_actived": false,
+     "pos": 6,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    }
+   ],
+   "costumes": [
+    {
+     "id": 207001,
+     "name": "Breeze of Sabaa",
+     "icon": "https://act-webstatic.hoyoverse.com/hk4e/e20200928calculate/image_2/259122fbe9c3e07c67ec4bd3404d6714.png"
+    }
+   ],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "13397",
+     "add": "35877",
+     "final": "49274"
+    },
+    {
+     "property_type": 20,
+     "base": "36.1%",
+     "add": "",
+     "final": "36.1%"
+    },
+    {
+     "property_type": 2001,
+     "base": "712",
+     "add": "507",
+     "final": "1219"
+    },
+    {
+     "property_type": 22,
+     "base": "79.5%",
+     "add": "",
+     "final": "79.5%"
+    },
+    {
+     "property_type": 2002,
+     "base": "643",
+     "add": "251",
+     "final": "894"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "143",
+     "add": "",
+     "final": "143"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "116.8%",
+     "add": "",
+     "final": "116.8%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "13397",
+     "add": "35877",
+     "final": "49274"
+    },
+    {
+     "property_type": 2001,
+     "base": "712",
+     "add": "507",
+     "final": "1219"
+    },
+    {
+     "property_type": 2002,
+     "base": "643",
+     "add": "251",
+     "final": "894"
+    },
+    {
+     "property_type": 28,
+     "base": "143",
+     "add": "",
+     "final": "143"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "36.1%",
+     "add": "",
+     "final": "36.1%"
+    },
+    {
+     "property_type": 22,
+     "base": "79.5%",
+     "add": "",
+     "final": "79.5%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "116.8%",
+     "add": "",
+     "final": "116.8%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 10701,
+     "skill_type": 1,
+     "level": 3,
+     "is_unlock": true,
+     "name": "Dance of Samser",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10702,
+     "skill_type": 1,
+     "level": 8,
+     "is_unlock": true,
+     "name": "Dance of Haftkarsvar",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10705,
+     "skill_type": 1,
+     "level": 7,
+     "is_unlock": true,
+     "name": "Dance of Abzendegi: Distant Dreams, Listening Spring",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 7021,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Court of Dancing Petals",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 7022,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Dreamy Dance of Aeons",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 7023,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "White Jade Lotus",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    }
+   ]
+  },
+  {
+   "base": {
+    "id": 10000034,
+    "name": "Noelle",
+    "element": "Geo",
+    "fetter": 10,
+    "level": 80,
+    "rarity": 4,
+    "actived_constellation_num": 6,
+    "is_chosen": false,
+    "weapon_type": 11,
+    "weapon": {
+     "id": 12303,
+     "type": 11,
+     "rarity": 3,
+     "level": 70,
+     "affix_level": 5,
+     "name": "White Iron Greatsword"
+    }
+   },
+   "weapon": {
+    "id": 12303,
+    "name": "White Iron Greatsword",
+    "type": 11,
+    "rarity": 3,
+    "level": 70,
+    "promote_level": 4,
+    "type_name": "Claymore",
+    "affix_level": 5,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "309"
+    },
+    "sub_property": {
+     "property_type": 9,
+     "base": "",
+     "add": "",
+     "final": "36.2%"
+    }
+   },
+   "relics": [],
+   "constellations": [
+    {
+     "id": 341,
+     "name": "I Got Your Back",
+     "effect": "While <color=#FFD780FF>Sweeping Time</color> and <color=#FFD780FF>Breastplate</color> are both in effect, the chance of Breastplate's healing effects activating is increased to 100%.",
+     "is_actived": true,
+     "pos": 1,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 342,
+     "name": "Combat Maid",
+     "effect": "Decreases the Stamina Consumption of Noelle's Charged Attacks by 20% and increases her Charged Attack DMG by 15%.",
+     "is_actived": true,
+     "pos": 2,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 343,
+     "name": "Invulnerable Maid",
+     "effect": "Increases the Level of <color=#FFD780FF>Breastplate</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": true,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 344,
+     "name": "To Be Cleaned",
+     "effect": "When <color=#FFD780FF>Breastplate</color>'s duration expires or it is destroyed by DMG, it will deal 400% of Noelle's ATK as <color=#FFE699FF>Geo DMG</color> to surrounding opponents.",
+     "is_actived": true,
+     "pos": 4,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 345,
+     "name": "Favonius Sweeper Master",
+     "effect": "Increases the Level of <color=#FFD780FF>Sweeping Time</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": true,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 346,
+     "name": "Must Be Spotless",
+     "effect": "<color=#FFD780FF>Sweeping Time</color> increases Noelle's ATK by an additional 50% of her DEF.\\nAdditionally, every opponent defeated during the skill's duration adds 1s to the duration, up to 10s.",
+     "is_actived": true,
+     "pos": 6,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    }
+   ],
+   "costumes": [],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "10698",
+     "add": "",
+     "final": "10698"
+    },
+    {
+     "property_type": 20,
+     "base": "5.0%",
+     "add": "",
+     "final": "5.0%"
+    },
+    {
+     "property_type": 2001,
+     "base": "478",
+     "add": "",
+     "final": "478"
+    },
+    {
+     "property_type": 22,
+     "base": "50.0%",
+     "add": "",
+     "final": "50.0%"
+    },
+    {
+     "property_type": 2002,
+     "base": "708",
+     "add": "415",
+     "final": "1123"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "0",
+     "add": "",
+     "final": "0"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "100.0%",
+     "add": "",
+     "final": "100.0%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "10698",
+     "add": "",
+     "final": "10698"
+    },
+    {
+     "property_type": 2001,
+     "base": "478",
+     "add": "",
+     "final": "478"
+    },
+    {
+     "property_type": 2002,
+     "base": "708",
+     "add": "415",
+     "final": "1123"
+    },
+    {
+     "property_type": 28,
+     "base": "0",
+     "add": "",
+     "final": "0"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "5.0%",
+     "add": "",
+     "final": "5.0%"
+    },
+    {
+     "property_type": 22,
+     "base": "50.0%",
+     "add": "",
+     "final": "50.0%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "100.0%",
+     "add": "",
+     "final": "100.0%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 10341,
+     "skill_type": 1,
+     "level": 5,
+     "is_unlock": true,
+     "name": "Favonius Bladework - Maid",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10342,
+     "skill_type": 1,
+     "level": 9,
+     "is_unlock": true,
+     "name": "Breastplate",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10343,
+     "skill_type": 1,
+     "level": 9,
+     "is_unlock": true,
+     "name": "Sweeping Time",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 3421,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Devotion",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 3422,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Nice and Clean",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 3423,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Maid's Knighthood",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    }
+   ]
+  },
+  {
+   "base": {
+    "id": 10000079,
+    "name": "Dehya",
+    "element": "Pyro",
+    "fetter": 10,
+    "level": 40,
+    "rarity": 5,
+    "actived_constellation_num": 0,
+    "is_chosen": false,
+    "weapon_type": 11,
+    "weapon": {
+     "id": 12402,
+     "type": 11,
+     "rarity": 4,
+     "level": 60,
+     "affix_level": 5,
+     "name": "The Bell"
+    }
+   },
+   "weapon": {
+    "id": 12402,
+    "name": "The Bell",
+    "type": 11,
+    "rarity": 4,
+    "level": 60,
+    "promote_level": 3,
+    "type_name": "Claymore",
+    "affix_level": 5,
+    "main_property": {
+     "property_type": 4,
+     "base": "",
+     "add": "",
+     "final": "327"
+    },
+    "sub_property": {
+     "property_type": 3,
+     "base": "",
+     "add": "",
+     "final": "30.4%"
+    }
+   },
+   "relics": [
+    {
+     "id": 94544,
+     "name": "Magnificent Tsuba",
+     "pos": 1,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Flower of Life",
+     "main_property": {
+      "property_type": 2,
+      "value": "4780",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "15.5%",
+       "times": 1
+      },
+      {
+       "property_type": 5,
+       "value": "35",
+       "times": 1
+      },
+      {
+       "property_type": 6,
+       "value": "9.9%",
+       "times": 1
+      },
+      {
+       "property_type": 23,
+       "value": "16.8%",
+       "times": 2
+      }
+     ]
+    },
+    {
+     "id": 94523,
+     "name": "Sundered Feather",
+     "pos": 2,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Plume of Death",
+     "main_property": {
+      "property_type": 5,
+      "value": "311",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 20,
+       "value": "10.1%",
+       "times": 2
+      },
+      {
+       "property_type": 23,
+       "value": "9.1%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "5.4%",
+       "times": 0
+      },
+      {
+       "property_type": 28,
+       "value": "35",
+       "times": 1
+      }
+     ]
+    },
+    {
+     "id": 94553,
+     "name": "Storm Cage",
+     "pos": 3,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Sands of Eon",
+     "main_property": {
+      "property_type": 28,
+      "value": "187",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 23,
+       "value": "9.7%",
+       "times": 1
+      },
+      {
+       "property_type": 3,
+       "value": "8.7%",
+       "times": 1
+      },
+      {
+       "property_type": 22,
+       "value": "6.2%",
+       "times": 0
+      },
+      {
+       "property_type": 6,
+       "value": "14.0%",
+       "times": 2
+      }
+     ]
+    },
+    {
+     "id": 20514,
+     "name": "Lamp of the Lost",
+     "pos": 4,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150251,
+      "name": "Deepwood Memories"
+     },
+     "pos_name": "Goblet of Eonothem",
+     "main_property": {
+      "property_type": 40,
+      "value": "46.6%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 8,
+       "value": "46",
+       "times": 1
+      },
+      {
+       "property_type": 2,
+       "value": "239",
+       "times": 0
+      },
+      {
+       "property_type": 5,
+       "value": "49",
+       "times": 2
+      },
+      {
+       "property_type": 22,
+       "value": "19.4%",
+       "times": 2
+      }
+     ]
+    },
+    {
+     "id": 94533,
+     "name": "Ornate Kabuto",
+     "pos": 5,
+     "rarity": 5,
+     "level": 20,
+     "set": {
+      "id": 2150201,
+      "name": "Emblem of Severed Fate"
+     },
+     "pos_name": "Circlet of Logos",
+     "main_property": {
+      "property_type": 20,
+      "value": "31.1%",
+      "times": 0
+     },
+     "sub_property_list": [
+      {
+       "property_type": 22,
+       "value": "14.0%",
+       "times": 1
+      },
+      {
+       "property_type": 3,
+       "value": "14.6%",
+       "times": 2
+      },
+      {
+       "property_type": 8,
+       "value": "21",
+       "times": 0
+      },
+      {
+       "property_type": 2,
+       "value": "508",
+       "times": 1
+      }
+     ]
+    }
+   ],
+   "constellations": [
+    {
+     "id": 791,
+     "name": "The Flame Incandescent",
+     "effect": "Dehya's Max HP is increased by 20%, and she deals bonus DMG based on her Max HP when using the following attacks:\\n·<color=#FFD780FF>Molten Inferno</color>'s DMG will be increased by 3.6% of her Max HP.\\n·<color=#FFD780FF>Leonine Bite</color>'s DMG will be increased by 6% of her Max HP.",
+     "is_actived": false,
+     "pos": 1,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 792,
+     "name": "The Sand-Blades Glittering",
+     "effect": "When Dehya uses <color=#FFD780FF>Molten Inferno: Ranging Flame</color>, the duration of the recreated Fiery Sanctum field will be increased by 6s.\\nAdditionally, when a Fiery Sanctum exists on the field, DMG dealt by its next coordinated attack will be increased by 50% when active character(s) within the Fiery Sanctum field are attacked.",
+     "is_actived": false,
+     "pos": 2,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 793,
+     "name": "A Rage Swift as Fire",
+     "effect": "Increases the Level of <color=#FFD780FF>Leonine Bite</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 3,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 794,
+     "name": "An Oath Abiding",
+     "effect": "When Flame-Mane's Fist and Incineration Drive attacks unleashed during <color=#FFD780FF>Leonine Bite</color> hit opponents, they will restore 1.5 Energy for Dehya and 2.5% of her Max HP. This effect can be triggered once every 0.2s.",
+     "is_actived": false,
+     "pos": 4,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 795,
+     "name": "The Alpha Unleashed",
+     "effect": "Increases the Level of <color=#FFD780FF>Molten Inferno</color> by 3.\\nMaximum upgrade level is 15.",
+     "is_actived": false,
+     "pos": 5,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    },
+    {
+     "id": 796,
+     "name": "The Burning Claws Cleaving",
+     "effect": "The CRIT Rate of <color=#FFD780FF>Leonine Bite</color> is increased by 10%.\\nAdditionally, after a Flame-Mane's Fist attack hits an opponent and deals CRIT Hits during a single Blazing Lioness state, it will cause the CRIT DMG of Leonine Bite to increase by 15% for the rest of Blazing Lioness's duration and extend that duration by 0.5s. This effect can be triggered every 0.2s. The duration can be extended for a maximum of 2s and CRIT DMG can be increased by a maximum of 60% this way.",
+     "is_actived": false,
+     "pos": 6,
+     "is_enhanced": false,
+     "enhanced_effect": "",
+     "can_enhanced": false
+    }
+   ],
+   "costumes": [],
+   "selected_properties": [
+    {
+     "property_type": 2000,
+     "base": "6302",
+     "add": "8915",
+     "final": "15216"
+    },
+    {
+     "property_type": 20,
+     "base": "46.2%",
+     "add": "",
+     "final": "46.2%"
+    },
+    {
+     "property_type": 2001,
+     "base": "434",
+     "add": "498",
+     "final": "932"
+    },
+    {
+     "property_type": 22,
+     "base": "110.6%",
+     "add": "",
+     "final": "110.6%"
+    },
+    {
+     "property_type": 2002,
+     "base": "252",
+     "add": "67",
+     "final": "320"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 28,
+     "base": "221",
+     "add": "",
+     "final": "221"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 40,
+     "base": "46.6%",
+     "add": "",
+     "final": "46.6%"
+    },
+    {
+     "property_type": 23,
+     "base": "155.6%",
+     "add": "",
+     "final": "155.6%"
+    }
+   ],
+   "base_properties": [
+    {
+     "property_type": 2000,
+     "base": "6302",
+     "add": "8915",
+     "final": "15216"
+    },
+    {
+     "property_type": 2001,
+     "base": "434",
+     "add": "498",
+     "final": "932"
+    },
+    {
+     "property_type": 2002,
+     "base": "252",
+     "add": "67",
+     "final": "320"
+    },
+    {
+     "property_type": 28,
+     "base": "221",
+     "add": "",
+     "final": "221"
+    },
+    {
+     "property_type": 999999,
+     "base": "240",
+     "add": "",
+     "final": "240"
+    }
+   ],
+   "extra_properties": [
+    {
+     "property_type": 20,
+     "base": "46.2%",
+     "add": "",
+     "final": "46.2%"
+    },
+    {
+     "property_type": 22,
+     "base": "110.6%",
+     "add": "",
+     "final": "110.6%"
+    },
+    {
+     "property_type": 26,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 27,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 23,
+     "base": "155.6%",
+     "add": "",
+     "final": "155.6%"
+    },
+    {
+     "property_type": 80,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 81,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "element_properties": [
+    {
+     "property_type": 40,
+     "base": "46.6%",
+     "add": "",
+     "final": "46.6%"
+    },
+    {
+     "property_type": 50,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 42,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 52,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 43,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 53,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 41,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 51,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 44,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 54,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 46,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 56,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 45,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 55,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 30,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    },
+    {
+     "property_type": 29,
+     "base": "0.0%",
+     "add": "",
+     "final": "0.0%"
+    }
+   ],
+   "skills": [
+    {
+     "skill_id": 10791,
+     "skill_type": 1,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Sandstorm Assault",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10792,
+     "skill_type": 1,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Molten Inferno",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 10795,
+     "skill_type": 1,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Leonine Bite",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 7921,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "Unstinting Succor",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 7922,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": false,
+     "name": "Stalwart and True",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    },
+    {
+     "skill_id": 7923,
+     "skill_type": 2,
+     "level": 1,
+     "is_unlock": true,
+     "name": "The Sunlit Way",
+     "is_enhanced": false,
+     "enhanced_desc": "",
+     "before_enhanced_skill_attr_index": [],
+     "after_enhanced_skill_attr_index": [],
+     "can_enhanced": false
+    }
+   ]
+  }
+ ]
+}

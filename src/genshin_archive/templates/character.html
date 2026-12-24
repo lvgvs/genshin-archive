@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_artifact.html" import artifact_card with context %}
 {% block title %}{{ view.name }} · Genshin Archive{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
@@ -116,20 +117,7 @@
 <h2>{{ t('char.artifacts') }}</h2>
 <section class="artifacts">
   {% for a in view.artifacts %}
-  <div class="artifact r{{ a.rarity or 0 }}">
-    <div class="art-head">
-      <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-      <div>
-        <div class="muted tiny">{{ t('slot.' ~ a.slot) }} <span class="nowrap">· +{{ a.level }}</span></div>
-        <div class="item-name small">{{ a.set_name }}{% if not a.resolved %} <span class="warn">?</span>{% endif %}</div>
-      </div>
-    </div>
-    <div class="main-stat"><span>{{ t('stat.' ~ a.main_key) }}</span><strong>{{ a.main_text }}</strong></div>
-    <ul class="subs">
-      {% for s in a.subs_view %}<li><span>{{ t('stat.' ~ s.key) }}{% if s.upgrades %} <span class="ups" title="{{ t('char.upgrades', n=s.upgrades) }}" aria-label="{{ t('char.upgrades', n=s.upgrades) }}">{{ '•' * s.upgrades }}</span>{% endif %}</span><span>{{ s.text }}</span></li>{% endfor %}
-    </ul>
-    <div class="muted tiny">CV {{ a.cv }}</div>
-  </div>
+  {{ artifact_card(a) }}
   {% else %}
   <p class="muted">-</p>
   {% endfor %}

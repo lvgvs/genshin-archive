@@ -28,6 +28,7 @@
     {% endfor %}
     <a class="chip ghost" href="/p/{{ profile.uid }}/tags">{{ t('profile.manage_tags') }}</a>
     <a class="chip ghost" href="/p/{{ profile.uid }}/weapons">{{ t('profile.weapons') }}</a>
+    <a class="chip ghost" href="/p/{{ profile.uid }}/artifacts">{{ t('profile.artifacts') }}</a>
   </div>
   <form method="get" class="filters">
     {% if active_tag %}<input type="hidden" name="tag" value="{{ active_tag }}">{% endif %}

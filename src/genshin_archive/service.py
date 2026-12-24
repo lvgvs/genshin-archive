@@ -13,6 +13,8 @@ import httpx
 from .config import MIN_AUTO_REFRESH, Settings
 from .db import Database, now_iso
 from .enka import TRAVELER_AVATARS, EnkaError, build_hash, char_key, fetch_profile, parse_avatar, player_info, valid_uid
+from .hoyolab_convert import convert as convert_hoyolab
+from .hoyolab_convert import is_hoyolab, same_build
 from .meta import MetaStore
 
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -135,10 +137,17 @@ class Archive:
                     key = char_key(data)
                     digest = build_hash(data)
                     row = conn.execute(
-                        """SELECT s.hash FROM characters c JOIN snapshots s ON s.id = c.latest_snapshot_id
+                        """SELECT s.id, s.hash, s.data, s.raw FROM characters c
+                           JOIN snapshots s ON s.id = c.latest_snapshot_id
                            WHERE c.profile_id = ? AND c.char_key = ?""",
                         (profile["id"], key),
                     ).fetchone()
+                    if row and row["hash"] != digest and is_hoyolab(json.loads(row["raw"])) \
+                            and same_build(data, json.loads(row["data"])):
+                        # Same build as the HoYoLAB import: keep the entry, store Enka's exact values in it.
+                        conn.execute("UPDATE snapshots SET hash = ?, data = ?, raw = ? WHERE id = ?",
+                                     (digest, json.dumps(data), json.dumps(avatar), row["id"]))
+                        row = {"hash": digest}
                     if row and row["hash"] == digest:
                         conn.execute(
                             "UPDATE characters SET last_seen = ?, in_showcase = 1 WHERE profile_id = ? AND char_key = ?",
@@ -167,6 +176,69 @@ class Archive:
                 "details_hidden": details_hidden,
                 "next_refresh_in": ttl,
             }
+
+    async def import_hoyolab(self, uid: str, entries: list[dict[str, Any]], account: dict[str, Any] | None = None
+                             ) -> dict[str, Any]:
+        """Store every character HoYoLAB returned for this UID. A character whose build matches its
+        latest snapshot gets no new entry. Later updates come from Enka as usual."""
+        profile = self.get_profile(uid) or self.add_profile(uid)
+        if self.meta.is_stale():
+            try:
+                await self.meta.refresh(self.client)
+            except Exception:
+                pass
+        stamp = datetime.now(UTC).replace(microsecond=0).isoformat()
+        added: list[str] = []
+        unchanged: list[str] = []
+        skipped: list[str] = []
+        converted = []
+        for entry in entries:
+            base = entry.get("base") or {}
+            aid = str(base.get("id") or "")
+            depot = None
+            if aid in TRAVELER_AVATARS:
+                depot = self.meta.traveler_depot(aid, [s.get("skill_id") for s in entry.get("skills") or []])
+                if depot is None:
+                    skipped.append(aid)
+                    continue
+            info = self.meta.characters.get(f"{aid}-{depot}" if depot is not None else aid) or {}
+            promote, curve = None, {}
+            if int(base.get("level") or 0) in (20, 40, 50, 60, 70, 80):
+                promote, curve = await self.meta.promote_info(self.client, aid)
+            weapon = self.meta.weapon_info((entry.get("weapon") or {}).get("id")) or {}
+            converted.append((entry, convert_hoyolab(
+                entry, depot=depot, proud_map={str(k): v for k, v in (info.get("ProudMap") or {}).items()},
+                weapon_icon=weapon.get("icon"), promote=promote, curve=curve)))
+        with self.db.connect() as conn:
+            if account:
+                conn.execute("UPDATE profiles SET nickname = COALESCE(nickname, ?), level = COALESCE(level, ?)"
+                             " WHERE id = ?", (account.get("nickname"), account.get("level"), profile["id"]))
+            for entry, data in converted:
+                key = char_key(data)
+                row = conn.execute(
+                    """SELECT s.data FROM characters c JOIN snapshots s ON s.id = c.latest_snapshot_id
+                       WHERE c.profile_id = ? AND c.char_key = ?""",
+                    (profile["id"], key),
+                ).fetchone()
+                if row and same_build(data, json.loads(row["data"])):
+                    conn.execute("UPDATE characters SET last_seen = ? WHERE profile_id = ? AND char_key = ?",
+                                 (stamp, profile["id"], key))
+                    unchanged.append(key)
+                    continue
+                cur = conn.execute(
+                    "INSERT INTO snapshots (profile_id, char_key, fetched_at, hash, data, raw) VALUES (?,?,?,?,?,?)",
+                    (profile["id"], key, stamp, build_hash(data), json.dumps(data), json.dumps(entry)),
+                )
+                conn.execute(
+                    """INSERT INTO characters (profile_id, char_key, first_seen, last_seen, in_showcase,
+                                               latest_snapshot_id)
+                       VALUES (?, ?, ?, ?, 0, ?)
+                       ON CONFLICT (profile_id, char_key) DO UPDATE SET
+                         last_seen = excluded.last_seen, latest_snapshot_id = excluded.latest_snapshot_id""",
+                    (profile["id"], key, stamp, stamp, cur.lastrowid),
+                )
+                added.append(key)
+        return {"status": "ok", "new_snapshots": added, "unchanged": unchanged, "skipped": skipped}
 
     # ---------------------------------------------------------- characters
 

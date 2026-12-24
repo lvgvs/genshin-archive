@@ -1,0 +1,17 @@
+{% macro artifact_card(a, uid=None) %}
+<div class="artifact r{{ a.rarity or 0 }}">
+  <div class="art-head">
+    <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <div>
+      <div class="muted tiny">{{ t('slot.' ~ a.slot) }} <span class="nowrap">· +{{ a.level }}</span></div>
+      <div class="item-name small">{{ a.set_name }}{% if not a.resolved %} <span class="warn">?</span>{% endif %}</div>
+    </div>
+  </div>
+  <div class="main-stat"><span>{{ t('stat.' ~ a.main_key) }}</span><strong>{{ a.main_text }}</strong></div>
+  <ul class="subs">
+    {% for s in a.subs_view %}<li><span>{{ t('stat.' ~ s.key) }}{% if s.upgrades %} <span class="ups" title="{{ t('char.upgrades', n=s.upgrades) }}" aria-label="{{ t('char.upgrades', n=s.upgrades) }}">{{ '•' * s.upgrades }}</span>{% endif %}</span><span>{{ s.text }}</span></li>{% endfor %}
+  </ul>
+  <div class="muted tiny">CV {{ a.cv }}</div>
+  {% if a.holder and uid %}<div class="tiny holder"><a href="/p/{{ uid }}/c/{{ a.holder.key }}">{{ a.holder.character }}</a>{% if not a.holder.in_showcase %} <span class="muted">· {{ a.holder.fetched_at|localdate }}</span>{% endif %}</div>{% endif %}
+</div>
+{% endmacro %}

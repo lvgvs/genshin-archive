@@ -208,6 +208,37 @@ async def weapons_page(request: Request, uid: str) -> HTMLResponse:
                   no_candidates=sum(1 for p in pending if not p["candidates"]))
 
 
+ARTIFACT_SORTS = ("cv", "level", "set", "character")
+SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
+
+
+@router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
+async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
+                         sort: str = "cv") -> HTMLResponse:
+    profile = profile_or_404(request, uid)
+    lang = lang_of(request)
+    every = presenter_of(request).artifacts(archive_of(request).list_characters(profile["id"]), lang)
+    sets: dict[str, dict[str, Any]] = {}
+    for a in every:
+        s = sets.setdefault(str(a.get("set_id")), {"id": a.get("set_id"), "name": a["set_name"], "count": 0})
+        s["count"] += 1
+    mains = sorted({a["main_key"] for a in every if a["main_key"]})
+    shown = [a for a in every if (not slot or a["slot"] == slot) and (not set or str(a.get("set_id")) == set)
+             and (not main or a["main_key"] == main)]
+    sort = sort if sort in ARTIFACT_SORTS else "cv"
+    order = {
+        "cv": lambda a: (-a["cv"], a["set_name"].casefold()),
+        "level": lambda a: (-(a.get("rarity") or 0), -(a.get("level") or 0), -a["cv"]),
+        "set": lambda a: (a["set_name"].casefold(), SLOT_KEYS.index(a["slot"]) if a["slot"] in SLOT_KEYS else 9),
+        "character": lambda a: (a["holder"]["character"].casefold(),
+                                SLOT_KEYS.index(a["slot"]) if a["slot"] in SLOT_KEYS else 9),
+    }[sort]
+    shown.sort(key=order)
+    return render(request, "artifacts.html", profile=profile, artifacts=shown, slots=SLOT_KEYS, slot=slot,
+                  sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
+                  sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS})
+
+
 @router.get("/p/{uid}/weapons/start", response_class=HTMLResponse)
 async def weapons_start_page(request: Request, uid: str) -> Response:
     profile = profile_or_404(request, uid)
@@ -682,6 +713,29 @@ async def hoyolab_check(request: Request) -> Response:
     except HoyolabError as exc:
         return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc,
                                        error_text=translate(lang_of(request), f"err.hoyolab_{exc.code}")))
+
+
+@router.post("/hoyolab/import", response_class=HTMLResponse)
+async def hoyolab_import(request: Request) -> Response:
+    """Read every character of one account from HoYoLAB and store them as snapshots."""
+    from . import hoyolab
+    from .hoyolab import HoyolabError, parse_cookie
+
+    form = await request.form()
+    text, uid = str(form.get("cookie", "")), str(form.get("uid", ""))
+    try:
+        if not uid.isdigit():
+            raise HoyolabError("no_account")
+        cookies = parse_cookie(text)
+        account = await hoyolab.nickname(cookies, uid)
+        if account is None:
+            raise HoyolabError("no_account")
+        body = await hoyolab.characters(cookies, uid)
+    except HoyolabError as exc:
+        return no_store(render(request, "hoyolab.html", cookie=text, accounts=None, error=exc,
+                               error_text=translate(lang_of(request), f"err.hoyolab_{exc.code}")))
+    result = await archive_of(request).import_hoyolab(uid, body.get("list") or [], account)
+    return no_store(render(request, "hoyolab.html", cookie="", accounts=None, error=None, imported=result, uid=uid))
 
 
 @router.post("/hoyolab/diagnostic")

@@ -269,6 +269,39 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=read_only)
     @_friendly
+    def list_artifacts(profile: str | None = None, slot: str | None = None, set: str | None = None,
+                       main_stat: str | None = None) -> dict[str, Any]:
+        """Artifacts the archived characters wear in their latest snapshot, each with who wears it.
+        Artifacts in the bag are unknown: Enka and HoYoLAB only show equipped pieces.
+
+        Filters (all optional): slot = flower|plume|sands|goblet|circlet; set = set name (English, any part,
+        case-insensitive); main_stat = stat key as in get_build (e.g. "cr", "atk_", "pyro_dmg").
+        `upgrades` on a substat is how many times it was raised after its first roll.
+        """
+        profile = profile_for(profile)
+        chars = archive.list_characters(profile["id"])
+        out = []
+        for a in presenter.artifacts(chars, "en"):
+            if slot and a["slot"] != slot.strip().lower():
+                continue
+            if set and set.strip().casefold() not in a["set_name"].casefold():
+                continue
+            if main_stat and a["main_key"] != main_stat.strip():
+                continue
+            out.append({
+                "slot": a["slot"], "set": a["set_name"], "rarity": a.get("rarity"), "level": a.get("level"),
+                "main": {"stat": a["main_key"], "value": a["main"]["value"]},
+                "subs": [{"stat": s["key"], "value": sub["value"],
+                          **({"upgrades": s["upgrades"]} if s["upgrades"] is not None else {})}
+                         for s, sub in zip(a["subs_view"], a.get("subs", []), strict=False)],
+                "crit_value": a["cv"],
+                "worn_by": a["holder"]["character"], "character_key": a["holder"]["key"],
+                "snapshot_at": a["holder"]["fetched_at"],
+            })
+        return {"count": len(out), "artifacts": out}
+
+    @mcp.tool(annotations=read_only)
+    @_friendly
     def list_tags(profile: str | None = None) -> dict[str, Any]:
         """List the user's tags (groups) and which characters are in each."""
         profile = profile_for(profile)

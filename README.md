@@ -14,7 +14,7 @@ Genshin Archive saves the character builds from your Genshin Impact profile show
 
 ## What you get
 
-Add your UID and the app reads the characters in your in-game showcase (up to 12) through [Enka.Network](https://enka.network). You don't log in to HoYoLAB or give the app any password.
+Add your UID and the app reads the characters in your in-game showcase (up to 12) through [Enka.Network](https://enka.network). You don't give the app any password. Logging in to HoYoLAB is only needed for the optional import described below.
 
 Every time a character's weapon, artifacts, stats, talents or constellation change, the app saves a dated snapshot. Characters you take off the showcase keep their last snapshot, so you can rotate characters through the showcase and build up your whole roster over time. Each character page lists the snapshots and what changed between them: level, talents, weapon, and which artifact you swapped or levelled.
 
@@ -27,6 +27,8 @@ You can tag characters with your own labels, such as "main team" or "to build", 
 The weapons page lists the weapons your characters hold and who holds each one. If you want the weapons in your bag there too, keep your weapon inventory by hand: pick weapons from the full in-game list (icons included), set refinement and level, and the app matches the weapons your characters hold to your copies using their latest snapshots. When it can't tell which copy a character holds, it asks you instead of guessing. A copy matched to the wrong character can be unlinked. If a character's latest snapshot is older than a weapon swap, you can mark that the character no longer holds the weapon; this lasts until the character shows up in the showcase again.
 
 ![Weapon inventory](docs/screenshots/weapons.webp)
+
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Artifacts in your bag aren't there, because neither Enka nor HoYoLAB shows them.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
@@ -88,6 +90,25 @@ Change the version in the image name, then run `docker compose pull && docker co
 4. To archive more characters, put them in the showcase and press "Refresh from showcase". Enka keeps each profile for about a minute, so the button waits until that time has passed.
 5. If you want the app to check on its own, tick "Auto refresh" on the profile page and set the interval, 10 minutes or longer.
 
+## Importing all characters from HoYoLAB (experimental)
+
+The showcase holds 12 characters. To archive the rest without rotating them through it, you can read every character on your account once from HoYoLAB: level, constellation, talents, weapon, artifacts and stats. After that, characters update from Enka as usual whenever you put them in the showcase.
+
+> [!WARNING]
+> HoYoLAB has no public API. The import calls the addresses the HoYoLAB website itself uses, through the [genshin.py](https://github.com/thesadru/genshin.py) library, and stops working when HoYoLAB changes them. HoYoLAB's [terms of service](https://www.hoyolab.com/agreement) (section 6 c) say its services may not be "downloaded, scraped [...] without COGNOSPHERE express prior written permission". Using the import is your decision and your risk.
+
+1. Open Settings → Import from HoYoLAB. The page explains how to copy your HoYoLAB cookie from the browser.
+2. Paste the cookie and press "Test connection". The page lists the Genshin accounts on that login.
+3. Press "Import" next to the account. A character whose build is already in the archive gets no new snapshot.
+
+The cookie is used for that one request and isn't saved anywhere. Anyone who has it can use your HoYoLAB account until you log out, so only paste it into the app.
+
+What differs from Enka:
+
+- HoYoLAB doesn't say whether a character standing at a level cap (20, 40, 50, 60, 70 or 80) has been ascended. The app works it out by comparing the character's base HP with [Project Amber](https://gi.yatta.moe)'s growth tables. If it can't, ascension stays unknown until Enka sends the character.
+- Stats are rounded the way HoYoLAB shows them, and HP, ATK and DEF aren't split into flat and percent bonuses. When Enka later sends the same build, the app replaces the snapshot's values with Enka's exact ones without adding a new snapshot.
+- HoYoLAB only shows the Traveler's current element.
+
 ## Container settings
 
 You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is set in the app.
@@ -137,6 +158,7 @@ The assistant gets these tools:
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
+| `list_artifacts` | read | Artifacts your characters wear, each with who wears it and how many times each substat was upgraded. Can filter by slot, set and main stat. |
 | `list_weapons` | read | Your weapons. With a hand-kept inventory: every copy with refinement, level and who holds it, plus weapons not matched yet and characters marked as no longer holding theirs. Without one: weapons your characters hold and who holds them. |
 | `export_good` | read | The latest builds in GOOD format, plus anything left out. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
@@ -153,7 +175,7 @@ To start over, use "Reset the app" at the bottom of the settings page. It shows 
 
 ## Your data and the network
 
-Everything stays in the data folder on your machine. Each snapshot also keeps the raw Enka data for that character.
+Everything stays in the data folder on your machine. Each snapshot also keeps the raw Enka or HoYoLAB data for that character.
 
 The app only connects to these sites:
 
@@ -161,12 +183,13 @@ The app only connects to these sites:
 - `raw.githubusercontent.com/EnkaNetwork/API-docs` for character data and names
 - `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images Enka doesn't have yet, such as new characters and most artifact set names
 - `raw.githubusercontent.com/frzyc/genshin-optimizer` for Genshin Optimizer's lists, used to check the export
+- HoYoLAB (`*.hoyolab.com`), only when you test a cookie or run the HoYoLAB import
 
 If no source knows a name yet, the app shows the raw ID and lists it on the settings page. The name fills in by itself once the sources update.
 
 ## Limits
 
-- Only showcased characters can be read, 12 at a time. Enka and the game work this way.
+- Enka reads only showcased characters, 12 at a time. The HoYoLAB import reads all of them once, but it can break without notice.
 - For a character newer than Enka's data, the talent order and constellation talent bonus stay unknown until Enka updates. The character page says so.
 - Stats are the values from the game's character details screen. Effects that only apply in combat aren't included, and the app doesn't recalculate anything. A stat the game reports as zero is shown as 0.
 - Keep the data folder on a local disk. The database can lock up on a network share.

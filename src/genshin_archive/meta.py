@@ -172,6 +172,47 @@ class MetaStore:
         self.load()
         return self.status()
 
+    async def promote_info(self, client: httpx.AsyncClient, avatar_id: str) -> tuple[dict[str, Any] | None,
+                                                                                     dict[str, Any]]:
+        """Base HP growth of one character and the level curves, from Project Amber, cached on disk.
+        Only needed to tell the ascension phase of a HoYoLAB character standing at a level cap."""
+        headers = {"User-Agent": self.settings.user_agent}
+        curve = self._read("yatta_avatar_curve.json") or {}
+        if not curve:
+            try:
+                r = await client.get(f"{self.settings.yatta_base}/api/v2/static/avatarCurve", headers=headers,
+                                     timeout=60)
+                r.raise_for_status()
+                curve = r.json().get("data") or {}
+                if curve:
+                    self._write("yatta_avatar_curve.json", curve)
+            except (httpx.HTTPError, ValueError, AttributeError):
+                curve = {}
+        cache = self._read("yatta_promote.json") or {}
+        if avatar_id not in cache:
+            try:
+                r = await client.get(f"{self.settings.yatta_base}/api/v2/en/avatar/{avatar_id}", headers=headers,
+                                     timeout=60)
+                r.raise_for_status()
+                up = (r.json().get("data") or {}).get("upgrade") or {}
+                hp = next(p for p in up["prop"] if p["propType"] == "FIGHT_PROP_BASE_HP")
+                cache[avatar_id] = {
+                    "init": hp["initValue"], "curve": hp["type"],
+                    "adds": {str(p["promoteLevel"]): (p.get("addProps") or {}).get("FIGHT_PROP_BASE_HP", 0)
+                             for p in up["promote"]},
+                }
+                self._write("yatta_promote.json", cache)
+            except (httpx.HTTPError, ValueError, AttributeError, KeyError, TypeError, StopIteration):
+                return None, curve
+        return cache.get(avatar_id), curve
+
+    def traveler_depot(self, avatar_id: str, skill_ids: list[Any]) -> int | None:
+        """The Traveler element whose talents are all in `skill_ids`; None unless exactly one fits."""
+        ids = {int(s) for s in skill_ids if s is not None}
+        hits = [int(k.split("-")[1]) for k, v in self.characters.items()
+                if k.startswith(f"{avatar_id}-") and v.get("SkillOrder") and set(v["SkillOrder"]) <= ids]
+        return hits[0] if len(hits) == 1 else None
+
     # -------------------------------------------------------------- lookups
 
     def _loc(self, lang: str, text_hash: Any) -> str | None:

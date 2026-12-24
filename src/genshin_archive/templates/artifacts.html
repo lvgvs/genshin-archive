@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_artifact.html" import artifact_card with context %}
+{% block title %}{{ t('art.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% block content %}
+<p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+<div class="page-head"><h1>{{ t('art.title') }}</h1></div>
+<div class="flash info small">{{ t('art.note') }}</div>
+
+<section class="toolbar">
+  <div class="chips">
+    <a class="chip {% if not slot %}active{% endif %}" href="?set={{ set_id }}&main={{ main }}&sort={{ sort }}">{{ t('art.all_slots') }}</a>
+    {% for s in slots %}<a class="chip {% if s == slot %}active{% endif %}" href="?slot={{ s }}&set={{ set_id }}&main={{ main }}&sort={{ sort }}">{{ t('slot.' ~ s) }}</a>{% endfor %}
+  </div>
+  <form method="get" class="filters">
+    {% if slot %}<input type="hidden" name="slot" value="{{ slot }}">{% endif %}
+    <select name="set" onchange="this.form.submit()" aria-label="{{ t('art.set') }}">
+      <option value="">{{ t('art.all_sets') }}</option>
+      {% for s in sets %}<option value="{{ s.id }}" {% if s.id|string == set_id %}selected{% endif %}>{{ s.name }} ({{ s.count }})</option>{% endfor %}
+    </select>
+    <select name="main" onchange="this.form.submit()" aria-label="{{ t('art.main') }}">
+      <option value="">{{ t('art.all_mains') }}</option>
+      {% for m in mains %}<option value="{{ m }}" {% if m == main %}selected{% endif %}>{{ t('stat.' ~ m) }}</option>{% endfor %}
+    </select>
+    <select name="sort" onchange="this.form.submit()" aria-label="{{ t('profile.sort') }}">
+      {% for s in sorts %}<option value="{{ s }}" {% if s == sort %}selected{% endif %}>{{ sort_labels[s] }}</option>{% endfor %}
+    </select>
+  </form>
+</section>
+
+<p class="muted small">{{ t('art.count', n=artifacts|length) }}</p>
+<section class="artifacts">
+  {% for a in artifacts %}
+  {{ artifact_card(a, profile.uid) }}
+  {% else %}
+  <p class="empty">{{ t('art.empty') }}</p>
+  {% endfor %}
+</section>
+{% endblock %}

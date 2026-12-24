@@ -14,7 +14,7 @@ Genshin Archive, Genshin Impact profil vitrinindeki karakterlerin build'lerini k
 
 ## Neler sunar
 
-UID'ni eklediğinde uygulama oyundaki vitrininde duran karakterleri (en fazla 12) [Enka.Network](https://enka.network) üzerinden okur. HoYoLAB'e giriş yapmazsın, uygulamaya hiçbir şifre vermezsin.
+UID'ni eklediğinde uygulama oyundaki vitrininde duran karakterleri (en fazla 12) [Enka.Network](https://enka.network) üzerinden okur. Uygulamaya hiçbir şifre vermezsin. HoYoLAB'e giriş yalnızca aşağıda anlatılan isteğe bağlı içe aktarma için gerekir.
 
 Bir karakterin silahı, artifact'ları, statları, yetenekleri ya da constellation'ı her değiştiğinde uygulama tarihli bir snapshot kaydeder. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece karakterleri sırayla vitrine koyarak zamanla bütün kadronu arşivleyebilirsin. Her karakter sayfası snapshot'ları ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah, hangi artifact'ı değiştirdiğin ya da geliştirdiğin.
 
@@ -27,6 +27,8 @@ Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kend
 Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Çantandaki silahların da orada görünmesini istersen silah envanterini elle tutabilirsin: oyundaki bütün silahların listesinden (ikonlarıyla) seçer, arıtma ve seviyeyi girersin. Uygulama karakterlerinin taktığı silahları son kayıtlarına göre kopyalarınla eşleştirir. Hangi kopyanın hangi karakterde olduğunu ayırt edemezse tahmin etmez, sana sorar. Yanlış karaktere eşleşen bir kopyanın bağını kaldırabilirsin. Bir karakterin son kaydı silah değişikliğinden eskiyse karakterin o silahı artık taşımadığını işaretleyebilirsin; bu işaret karakter vitrinde yeniden görünene kadar geçerli.
 
 ![Silah envanteri](docs/screenshots/weapons.webp)
+
+Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Çantandaki artifact'lar orada yok, çünkü ne Enka ne de HoYoLAB onları gösteriyor.
 
 Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
 
@@ -88,6 +90,25 @@ DATA_DIR=./data genshin-archive
 4. Başka karakterleri de arşivlemek için onları vitrine koy ve "Vitrinden yenile"ye bas. Enka her profili yaklaşık bir dakika tutar, düğme bu süre dolana kadar bekler.
 5. Uygulamanın kendi kendine bakmasını istersen profil sayfasında "Otomatik yenileme"yi işaretle ve aralığı ayarla, en az 10 dakika.
 
+## HoYoLAB'den bütün karakterleri içe aktarma (deneysel)
+
+Vitrine 12 karakter sığar. Geri kalanları vitrinde sırayla dolaştırmadan arşivlemek istersen hesabındaki bütün karakterleri HoYoLAB'den bir kez okuyabilirsin: seviye, constellation, yetenekler, silah, artifact'lar ve statlar. Bundan sonra karakterler her zamanki gibi, vitrine koyduğunda Enka'dan güncellenir.
+
+> [!WARNING]
+> HoYoLAB'in herkese açık bir API'si yok. İçe aktarma, HoYoLAB sitesinin kendi kullandığı adresleri [genshin.py](https://github.com/thesadru/genshin.py) kütüphanesiyle çağırır ve HoYoLAB bunları değiştirdiğinde çalışmayı bırakır. HoYoLAB'in [kullanım koşulları](https://www.hoyolab.com/agreement) (madde 6 c), hizmetlerinin COGNOSPHERE'in önceden verilmiş yazılı izni olmadan indirilemeyeceğini ve kazınamayacağını ("downloaded, scraped") söylüyor. İçe aktarmayı kullanmak senin kararın, risk de sende.
+
+1. Ayarlar → HoYoLAB'den içe aktar sayfasını aç. Sayfa HoYoLAB çerezini tarayıcıdan nasıl kopyalayacağını anlatıyor.
+2. Çerezi yapıştır ve "Bağlantıyı dene"ye bas. Sayfa o girişteki Genshin hesaplarını listeler.
+3. Hesabın yanındaki "İçe aktar"a bas. Build'i zaten arşivde olan karaktere yeni snapshot açılmaz.
+
+Çerez yalnızca o istekte kullanılır, hiçbir yere kaydedilmez. Çerezi ele geçiren biri HoYoLAB'den çıkış yapana kadar hesabını kullanabilir, bu yüzden onu yalnızca uygulamaya yapıştır.
+
+Enka'dan farkları:
+
+- HoYoLAB, seviye sınırında (20, 40, 50, 60, 70 ya da 80) duran bir karakterin yükseltilip yükseltilmediğini söylemiyor. Uygulama bunu karakterin temel Can değerini [Project Amber](https://gi.yatta.moe)'ın büyüme tablolarıyla karşılaştırarak bulur. Bulamazsa yükseliş, Enka karakteri gönderene kadar bilinmiyor olarak kalır.
+- Statlar HoYoLAB'in gösterdiği gibi yuvarlanmış gelir; Can, Saldırı ve Savunma düz ve yüzde bonus olarak ayrılmaz. Enka daha sonra aynı build'i gönderdiğinde uygulama yeni snapshot açmadan değerleri Enka'nın tam değerleriyle değiştirir.
+- HoYoLAB, Gezgin'in yalnızca şu anki elementini gösterir.
+
 ## Konteyner ayarları
 
 Bunları `compose.yaml` içinde ya da `docker run` komutunda `-e` ile verirsin. Geri kalan her şey uygulamanın içinden ayarlanır.
@@ -137,6 +158,7 @@ Asistan şu araçları kullanır:
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
 | `list_tags` | okuma | Etiketlerin: açıklama, renk ve üyeler. |
+| `list_artifacts` | okuma | Karakterlerinin taktığı artifact'lar; her biri kimde olduğu ve her substatın kaç kez yükseldiğiyle. Yuvaya, sete ve ana stata göre süzebilir. |
 | `list_weapons` | okuma | Silahların. Elle tutulan envanter varsa her kopya arıtması, seviyesi ve kimde olduğuyla, ayrıca henüz eşleşmemiş silahlar ve silahını artık taşımıyor olarak işaretlenen karakterler. Yoksa karakterlerinin taktığı silahlar ve kimde oldukları. |
 | `export_good` | okuma | En son build'ler GOOD formatında, dışarıda kalanların listesiyle. |
 | `refresh_profile` | yenileme başlatır | Uygulamadan vitrini yeniden okumasını ister. Veriyi uygulama kaydeder, asistan build yazamaz. |
@@ -153,7 +175,7 @@ Baştan başlamak istersen ayarlar sayfasının en altındaki "Uygulamayı sıf�
 
 ## Veriler ve ağ
 
-Her şey makinendeki veri klasöründe kalır. Her snapshot o karakterin ham Enka verisini de saklar.
+Her şey makinendeki veri klasöründe kalır. Her snapshot o karakterin ham Enka ya da HoYoLAB verisini de saklar.
 
 Uygulama yalnızca şu sitelere bağlanır:
 
@@ -161,12 +183,13 @@ Uygulama yalnızca şu sitelere bağlanır:
 - Karakter verisi ve isimler için `raw.githubusercontent.com/EnkaNetwork/API-docs`
 - Enka'da henüz olmayan isimler ve görseller için `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)). Yeni karakterler ve çoğu artifact set ismi buradan gelir.
 - Dışa aktarmayı kontrol etmek için Genshin Optimizer'ın listeleri: `raw.githubusercontent.com/frzyc/genshin-optimizer`
+- HoYoLAB (`*.hoyolab.com`), yalnızca bir çerezi denediğinde ya da HoYoLAB içe aktarmasını çalıştırdığında
 
 Bir ismi henüz hiçbir kaynak bilmiyorsa uygulama ham ID'yi gösterir ve ayarlar sayfasında listeler. Kaynaklar güncellenince isim kendiliğinden gelir.
 
 ## Sınırlar
 
-- Yalnızca vitrindeki karakterler okunabilir, bir seferde 12 tane. Enka ve oyun böyle çalışıyor.
+- Enka yalnızca vitrindeki karakterleri okur, bir seferde 12 tane. HoYoLAB içe aktarması hepsini bir kez okur ama haber vermeden bozulabilir.
 - Enka'nın verisinden yeni bir karakterde yetenek sırası ve constellation'dan gelen yetenek bonusu Enka güncellenene kadar bilinmez. Karakter sayfası bunu belirtir.
 - İstatistikler oyundaki karakter ayrıntıları ekranının değerleri. Yalnızca savaşta geçerli olan etkiler dahil değil, uygulama da hiçbir şeyi yeniden hesaplamaz. Oyunun sıfır bildirdiği bir istatistik 0 görünür.
 - Veri klasörünü yerel bir diskte tut. Veritabanı ağ paylaşımında kilitlenebilir.

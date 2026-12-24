@@ -20,6 +20,16 @@
   {% if error %}<div class="flash error small">{{ error_text }}{% if error.detail %} <span class="muted">({{ error.detail }})</span>{% endif %}</div>{% endif %}
 </section>
 
+{% if imported %}
+<section class="panel">
+  <h2>{{ t('hoyolab.done') }}</h2>
+  <p>{{ t('hoyolab.done_counts', new=imported.new_snapshots|length, same=imported.unchanged|length) }}</p>
+  {% if imported.skipped %}<p class="muted small">{{ t('hoyolab.done_skipped', n=imported.skipped|length) }}</p>{% endif %}
+  <p class="muted small">{{ t('hoyolab.done_next') }}</p>
+  <p><a href="/p/{{ uid }}">{{ t('hoyolab.done_open') }} →</a></p>
+</section>
+{% endif %}
+
 {% if accounts %}
 <section class="panel">
   <h2>{{ t('hoyolab.accounts') }}</h2>
@@ -27,11 +37,12 @@
     {% for a in accounts %}
     <li>
       <span><strong>{{ a.nickname }}</strong> · UID {{ a.uid }} · {{ t('profile.ar') }} {{ a.level }} · {{ a.server }} · {{ t('hoyolab.char_count', n=a.characters) }}</span>
+      <form method="post" action="/hoyolab/import"><input type="hidden" name="uid" value="{{ a.uid }}"><textarea name="cookie" hidden>{{ cookie }}</textarea><button type="submit" class="small-btn">{{ t('hoyolab.import') }}</button></form>
       <form method="post" action="/hoyolab/diagnostic"><input type="hidden" name="uid" value="{{ a.uid }}"><textarea name="cookie" hidden>{{ cookie }}</textarea><button type="submit" class="small-btn ghost">{{ t('hoyolab.diagnostic') }}</button></form>
     </li>
     {% endfor %}
   </ul>
-  <p class="muted small">{{ t('hoyolab.diagnostic_hint') }}</p>
+  <p class="muted small">{{ t('hoyolab.import_hint') }}</p>
 </section>
 {% endif %}
 {% endblock %}

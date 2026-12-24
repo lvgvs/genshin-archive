@@ -1,0 +1,156 @@
+"""HoYoLAB character/detail -> archive snapshots. The fixture is a handful of real characters from a
+diagnostic file with account details removed."""
+
+from __future__ import annotations
+
+import asyncio
+import copy
+import json
+
+from fastapi.testclient import TestClient
+
+from genshin_archive import hoyolab
+from genshin_archive.app import create_app
+from genshin_archive.enka import parse_avatar
+from genshin_archive.hoyolab_convert import ascension, convert, same_build
+from genshin_archive.presenter import Presenter
+
+from .conftest import FIXTURES, UID
+from .test_core import expire_cooldown, make_archive
+
+ENTRIES = json.loads((FIXTURES / "hoyolab_characters.json").read_text(encoding="utf-8"))["list"]
+PROMOTE = json.loads((FIXTURES / "yatta_en_avatar_10000070.json").read_text(encoding="utf-8"))["data"]["upgrade"]
+CURVE = json.loads((FIXTURES / "yatta_static_avatarCurve.json").read_text(encoding="utf-8"))["data"]
+
+
+def entry(avatar_id: int) -> dict:
+    return copy.deepcopy(next(e for e in ENTRIES if e["base"]["id"] == avatar_id))
+
+
+def promote() -> dict:
+    hp = next(p for p in PROMOTE["prop"] if p["propType"] == "FIGHT_PROP_BASE_HP")
+    return {"init": hp["initValue"], "curve": hp["type"],
+            "adds": {str(p["promoteLevel"]): (p.get("addProps") or {}).get("FIGHT_PROP_BASE_HP", 0)
+                     for p in PROMOTE["promote"]}}
+
+
+def plain(e: dict, **kw) -> dict:
+    return convert(e, depot=kw.get("depot"), proud_map=kw.get("proud_map", {}), weapon_icon=None,
+                   promote=kw.get("promote"), curve=kw.get("curve", {}))
+
+
+def test_matches_enka_for_the_same_build(upstream):
+    """Hu Tao and Raiden are in both fixtures with the same gear."""
+    for aid in ("10000046", "10000052"):
+        enka = parse_avatar(upstream.avatar(aid))
+        ours = plain(entry(int(aid)))
+        assert same_build(ours, enka) and same_build(enka, ours)
+        assert [a["subs"] for a in ours["artifacts"]] == [a["subs"] for a in enka["artifacts"]]
+        assert [a["set_id"] for a in ours["artifacts"]] == [a["set_id"] for a in enka["artifacts"]]
+        assert ours["weapon"]["id"] == enka["weapon"]["id"] and ours["weapon"]["refinement"] == enka["weapon"]["refinement"]
+    changed = parse_avatar(upstream.avatar("10000046"))
+    changed["artifacts"][0]["subs"][0]["value"] += 5.8
+    assert not same_build(plain(entry(10000046)), changed)
+
+
+def test_constellation_talent_bonus_is_taken_off():
+    raiden = plain(entry(10000052))  # C3: burst +3, HoYoLAB sends 13
+    assert raiden["skill_levels"]["10525"] == 10 and raiden["skill_extra"] == {"s10525": 3}
+    assert plain(entry(10000052), proud_map={"10525": 5239})["skill_extra"] == {"5239": 3}
+    mona = plain(entry(10000041))  # an extra talent (alternate sprint) is kept, not special-cased
+    assert len(mona["skill_levels"]) == 4
+
+
+def test_ascension_at_a_level_cap():
+    nilou = entry(10000070)
+    assert plain(nilou, promote=promote(), curve=CURVE)["ascension"] == 5
+    p = promote()
+    base_hp = p["init"] * CURVE["80"]["curveInfos"][p["curve"]]
+    assert ascension(80, base_hp + float(p["adds"]["6"]), p, CURVE) == 6
+    assert ascension(80, base_hp + 1234, p, CURVE) is None  # matches neither phase: unknown
+    assert ascension(80, 1.0, None, CURVE) is None
+    assert ascension(85, None, None, {}) == 6 and ascension(55, None, None, {}) == 3
+
+
+def test_empty_slots_and_values():
+    noelle = plain(entry(10000034))
+    assert noelle["artifacts"] == []
+    hutao = plain(entry(10000046))
+    flower = hutao["artifacts"][0]
+    assert flower["slot"] == "flower" and flower["icon"].startswith("UI_RelicIcon_") and flower["icon"].endswith("_4")
+    assert all(isinstance(s["value"], float) for s in flower["subs"])
+    assert 0.3 < hutao["panel"]["crit_rate"] < 1
+
+
+def test_import_then_enka_refresh(settings, transport, upstream):
+    archive, presenter, client = make_archive(settings, transport)
+
+    async def run():
+        first = await archive.import_hoyolab(UID, ENTRIES, {"nickname": "Lumine", "level": 58})
+        again = await archive.import_hoyolab(UID, ENTRIES)
+        expire_cooldown(archive)
+        enka = await archive.refresh(UID)
+        await client.aclose()
+        return first, again, enka
+
+    first, again, enka = asyncio.run(run())
+    assert set(first["new_snapshots"]) == {"10000052", "10000046", "10000041", "10000005-504", "10000070",
+                                           "10000034", "10000079"} and first["skipped"] == []
+    assert again["new_snapshots"] == [] and len(again["unchanged"]) == 7
+    profile = archive.get_profile(UID)
+    hutao = archive.snapshots(profile["id"], "10000046")
+    # Enka saw the same build: no second entry, the entry now holds Enka's exact values.
+    assert len(hutao) == 1 and "avatarId" in hutao[0]["raw"]
+    assert "10000046" in enka["unchanged"]
+    nilou = archive.snapshots(profile["id"], "10000070")[0]
+    assert nilou["data"]["ascension"] == 5
+    view = Presenter(archive.meta).detail(nilou["data"], "en", nilou["raw"])
+    assert view["all_stats"]["base"] and any(s["upgrades"] for a in view["artifacts"] for s in a["subs_view"])
+    chars = {c["char_key"]: c for c in archive.list_characters(profile["id"])}
+    assert chars["10000070"]["in_showcase"] == 0 and chars["10000046"]["in_showcase"] == 1
+
+
+def test_import_route(settings, transport, monkeypatch):
+    async def accounts(cookies):
+        return [{"uid": UID, "nickname": "Lumine", "level": 58, "server": "Europe"}]
+
+    async def characters(cookies, uid):
+        return {"list": ENTRIES}
+
+    monkeypatch.setattr(hoyolab, "accounts", accounts)
+    monkeypatch.setattr(hoyolab, "characters", characters)
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        cookie = "ltuid_v2=1234567; ltoken_v2=v2_bogus"
+        assert "Import" in tc.post("/hoyolab", data={"cookie": cookie}).text
+        r = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": UID})
+        assert r.headers["cache-control"] == "no-store" and "New entry for 7 characters" in r.text
+        assert "v2_bogus" not in r.text
+        assert "Unknown account" not in r.text
+        bad = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": "700000002"})
+        assert "New entry" not in bad.text
+        assert len(app.state.archive.list_characters(app.state.archive.get_profile(UID)["id"])) == 7
+
+
+def test_artifacts_page(settings, transport, monkeypatch):
+    async def accounts(cookies):
+        return [{"uid": UID, "nickname": "Lumine", "level": 58, "server": "Europe"}]
+
+    async def characters(cookies, uid):
+        return {"list": ENTRIES}
+
+    monkeypatch.setattr(hoyolab, "accounts", accounts)
+    monkeypatch.setattr(hoyolab, "characters", characters)
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        tc.post("/hoyolab/import", data={"cookie": "ltuid_v2=1234567; ltoken_v2=v2_bogus", "uid": UID})
+        page = tc.get(f"/p/{UID}/artifacts")
+        assert page.status_code == 200 and "Pieces in the bag" in page.text
+        total = sum(len(e["relics"]) for e in ENTRIES)
+        assert f"{total} pieces" in page.text and f"/p/{UID}/c/10000046" in page.text
+        flowers = tc.get(f"/p/{UID}/artifacts?slot=flower&sort=set").text
+        assert f"{sum(1 for e in ENTRIES for r in e['relics'] if r['pos'] == 1)} pieces" in flowers
+        assert "0 pieces" in tc.get(f"/p/{UID}/artifacts?set=999999").text
+        assert f"/p/{UID}/artifacts" in tc.get(f"/p/{UID}").text
+        tc.cookies.set("lang", "tr")
+        assert "Çantadaki parçalar" in tc.get(f"/p/{UID}/artifacts").text
