@@ -105,6 +105,8 @@ class MetaStore:
         fetched = self.state.get("fetched_at")
         if not fetched or not self.characters:
             return True
+        if self.yatta.get(("en", "weapon")) and not all(self.weapon_types.values()):
+            return True  # files from before weapon types were saved: fetch once more
         return time.time() - fetched > self.settings.meta_max_age_hours * 3600
 
     def status(self) -> dict[str, Any]:
@@ -279,7 +281,14 @@ class MetaStore:
         return {"id": str(weapon_id), "rarity": w.get("rank"), "type": w.get("type"), "icon": w.get("icon")}
 
     def weapon_type_name(self, weapon_type: str | None, lang: str) -> str | None:
-        return self.weapon_types.get(lang, {}).get(weapon_type or "") or None
+        """Official name from Project Amber; the interface's own label until that list is downloaded."""
+        if not weapon_type:
+            return None
+        name = self.weapon_types.get(lang, {}).get(weapon_type)
+        if name:
+            return name
+        from .i18n import catalog
+        return catalog(lang).get(f"wtype.{weapon_type}") or None
 
     def set_name(self, set_id: Any, set_hash: Any, lang: str) -> Name:
         text = self._loc(lang, set_hash)

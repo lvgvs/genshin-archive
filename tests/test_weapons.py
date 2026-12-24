@@ -121,7 +121,10 @@ def test_weapons_pages(settings, transport):
 
     catalog = tc.get(f"/p/{UID}/weapons/catalog").text
     assert "Staff of Homa" in catalog and "Silver Sword" not in catalog and "Serpent Devourer" not in catalog
-    assert "Silver Sword" in tc.get(f"/p/{UID}/weapons/catalog?low=1").text
+    assert "Silver Sword" in tc.get(f"/p/{UID}/weapons/catalog?stars=all").text
+    two = tc.get(f"/p/{UID}/weapons/catalog?stars=2").text
+    assert "Silver Sword" in two and "Staff of Homa" not in two
+    assert "Staff of Homa" in tc.get(f"/p/{UID}/weapons/catalog?stars=bogus").text  # falls back to 3+
     bows = tc.get(f"/p/{UID}/weapons/catalog?type=WEAPON_BOW").text
     assert "Aqua Simulacra" in bows and "Staff of Homa" not in bows
     tc.cookies.set("lang", "tr")
@@ -386,4 +389,18 @@ def test_not_held_anymore_until_seen_again(settings, transport, upstream):
     assert [p["char_key"] for p in inv.sync(pid, holders(archive, pid))] == ["10000046"]
     chars = {c["key"]: c for c in asyncio.run(tool("list_characters"))["characters"]}
     assert chars["10000046"]["weapon_inventory"] == {"status": "unmatched"}
+    tc.__exit__(None, None, None)
+
+
+def test_weapon_type_names_without_downloaded_types(settings, transport):
+    """Data files from before 0.3.0 lack weapon type names: show the interface's own labels, refetch once."""
+    app, tc, archive, pid = client(settings, transport)
+    WeaponInventory(archive.db).start_manual(pid, holders(archive, pid), seed=False)
+    meta = app.state.presenter.meta
+    meta.weapon_types = {"en": {}, "tr": {}}
+    assert meta.is_stale()
+    page = tc.get(f"/p/{UID}/weapons/catalog").text
+    assert ">Bow<" in page and "WEAPON_BOW<" not in page
+    tc.cookies.set("lang", "tr")
+    assert ">Yay<" in tc.get(f"/p/{UID}/weapons/catalog").text
     tc.__exit__(None, None, None)

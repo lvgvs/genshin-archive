@@ -176,6 +176,9 @@ async def auto_refresh(request: Request, uid: str, on: str = Form("0"), minutes:
     return redirect(f"/p/{uid}", ok="auto_on" if on == "1" else "auto_off")
 
 
+STAR_FILTERS = ("3+", "all", "5", "4", "3", "2", "1")
+
+
 def inventory_of(request: Request) -> WeaponInventory:
     return WeaponInventory(archive_of(request).db)
 
@@ -235,7 +238,7 @@ async def weapons_stop(request: Request, uid: str, confirm: str = Form("")) -> R
 
 
 @router.get("/p/{uid}/weapons/catalog", response_class=HTMLResponse)
-async def weapons_catalog(request: Request, uid: str, type: str = "", q: str = "", low: str = "") -> Response:
+async def weapons_catalog(request: Request, uid: str, type: str = "", q: str = "", stars: str = "3+") -> Response:
     profile = profile_or_404(request, uid)
     inventory = inventory_of(request)
     if inventory.mode(profile["id"]) != "manual":
@@ -244,10 +247,13 @@ async def weapons_catalog(request: Request, uid: str, type: str = "", q: str = "
     for c in inventory.copies(profile["id"]):
         owned[c["weapon_id"]] = owned.get(c["weapon_id"], 0) + 1
     presenter, lang = presenter_of(request), lang_of(request)
-    weapons = presenter.catalog(lang, owned, type or None, q, low == "1")
+    if stars not in STAR_FILTERS:
+        stars = "3+"
+    weapons = presenter.catalog(lang, owned, type or None, q, stars)
     return render(request, "weapons_catalog.html", profile=profile, weapons=weapons, types=presenter.weapon_types(lang),
-                  f_type=type, f_q=q, f_low=low == "1",
-                  query=urlencode({k: v for k, v in (("type", type), ("q", q), ("low", low)) if v}))
+                  f_type=type, f_q=q, f_stars=stars,
+                  star_filters=[(s, translate(lang, f"inv.stars_{'plus' if s == '3+' else s}")) for s in STAR_FILTERS],
+                  query=urlencode({k: v for k, v in (("type", type), ("q", q), ("stars", stars)) if v and v != "3+"}))
 
 
 @router.post("/p/{uid}/weapons/add")

@@ -366,12 +366,15 @@ class Presenter:
         }
 
     def catalog(self, lang: str, owned: dict[str, int], weapon_type: str | None = None, query: str = "",
-                low: bool = False) -> list[dict[str, Any]]:
-        """All weapons, 3 stars and up unless `low`, filtered by type and a name search."""
+                stars: str = "3+") -> list[dict[str, Any]]:
+        """All weapons filtered by type, stars and a name search. `stars` is "3+" (default), "all" or "1"-"5"."""
         q = query.strip().casefold()
         result = []
         for w in self.meta.weapon_catalog(lang):
-            if not low and (w["rarity"] or 0) < 3:
+            rarity = w["rarity"] or 0
+            if stars == "3+" and rarity < 3:
+                continue
+            if stars.isdigit() and rarity != int(stars):
                 continue
             if weapon_type and w["type"] != weapon_type:
                 continue
@@ -383,7 +386,9 @@ class Presenter:
         return result
 
     def weapon_types(self, lang: str) -> list[tuple[str, str]]:
-        types = sorted({w["type"] for w in self.meta.weapon_catalog("en") if w["type"]})
+        order = ("WEAPON_SWORD_ONE_HAND", "WEAPON_CLAYMORE", "WEAPON_POLE", "WEAPON_CATALYST", "WEAPON_BOW")
+        types = sorted({w["type"] for w in self.meta.weapon_catalog("en") if w["type"]},
+                       key=lambda t: (order.index(t) if t in order else len(order), t))
         return [(t, self.meta.weapon_type_name(t, lang) or t) for t in types]
 
     def inventory(self, copies: list[dict[str, Any]], holders: dict[str, dict[str, Any]],

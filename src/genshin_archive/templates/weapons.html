@@ -64,7 +64,7 @@
       <label class="choice"><input type="radio" name="choice" value="new" {% if not p.candidates %}checked{% endif %} required>
         {{ t('inv.as_new_copy') }}</label>
       <label class="choice"><input type="radio" name="choice" value="dismiss" required>
-        <span>{{ t('inv.dismiss') }} <span class="muted tiny">{{ t('inv.dismiss_hint') }}</span></span></label>
+        {{ t('inv.dismiss') }}</label>
     </fieldset>
     <button type="submit" class="small-btn">{{ t('inv.match') }}</button>
   </form>

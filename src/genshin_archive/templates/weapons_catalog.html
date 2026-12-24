@@ -9,7 +9,9 @@
     <option value="">{{ t('inv.all_types') }}</option>
     {% for key, label in types %}<option value="{{ key }}" {% if key == f_type %}selected{% endif %}>{{ label }}</option>{% endfor %}
   </select>
-  <label class="small"><input type="checkbox" name="low" value="1" {% if f_low %}checked{% endif %} onchange="this.form.submit()"> {{ t('inv.show_low') }}</label>
+  <select name="stars" aria-label="{{ t('inv.stars') }}" onchange="this.form.submit()">
+    {% for s, label in star_filters %}<option value="{{ s }}" {% if s == f_stars %}selected{% endif %}>{{ label }}</option>{% endfor %}
+  </select>
   <button type="submit" class="small-btn">{{ t('inv.filter') }}</button>
 </form>
 <p class="muted small">{{ t('inv.catalog_hint', n=weapons|length) }}</p>
