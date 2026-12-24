@@ -64,7 +64,7 @@ On ZimaOS or CasaOS you can paste the same file into Custom Install â†’ Import â
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.1.1
+  ghcr.io/lvgvs/genshin-archive:0.2.0
 ```
 
 ### Without Docker
@@ -72,7 +72,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.1.1
+pip install git+https://github.com/lvgvs/genshin-archive@v0.2.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -100,6 +100,8 @@ DATA_DIR=./data genshin-archive
 ## Connecting an AI assistant
 
 MCP is closed until you create a token. On the settings page, under MCP access, give the token a name and tick the profiles it may see. The token is shown once; copy it then. Later you can tick or untick profiles, renew the token (the old one stops working at once) or delete it. Profiles you add afterwards aren't given to existing tokens.
+
+![MCP tokens in the settings page](docs/screenshots/settings-mcp.webp)
 
 Then point an MCP client that supports Streamable HTTP at `http://<host>:8780/mcp` with the header `Authorization: Bearer <token>`. Most clients take a config like this:
 

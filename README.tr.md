@@ -64,7 +64,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.1.1
+  ghcr.io/lvgvs/genshin-archive:0.2.0
 ```
 
 ### Docker olmadan
@@ -72,7 +72,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.1.1
+pip install git+https://github.com/lvgvs/genshin-archive@v0.2.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -100,6 +100,8 @@ DATA_DIR=./data genshin-archive
 ## Yapay zeka asistanı bağlama
 
 Bir token oluşturana kadar MCP kapalıdır. Ayarlar sayfasındaki MCP erişimi bölümünde token'a bir ad ver ve görebileceği profilleri işaretle. Token yalnızca bir kez gösterilir, o anda kopyala. Sonradan profilleri işaretleyip kaldırabilir, token'ı yenileyebilir (eskisi hemen çalışmaz hale gelir) ya da silebilirsin. Sonradan eklediğin profiller mevcut token'lara verilmez.
+
+![Ayarlar sayfasındaki MCP token'ları](docs/screenshots/settings-mcp.webp)
 
 Sonra Streamable HTTP destekleyen bir MCP istemcisini `Authorization: Bearer <token>` başlığıyla `http://<host>:8780/mcp` adresine yönlendir. Çoğu istemci şuna benzer bir ayar alır:
 

@@ -277,3 +277,9 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .token-actions { display: flex; gap: .5rem; }
 .new-token code.secret { word-break: break-all; user-select: all; }
 .token form button, .token.new button { justify-self: start; }
+.token { grid-template-columns: 1fr auto; align-items: end; }
+.token > form { grid-column: 1; }
+.token-actions { grid-column: 2; }
+@media (max-width: 640px) { .token { grid-template-columns: 1fr; } .token-actions { grid-column: 1; } }
+.token.new { grid-template-columns: 1fr; }
+.token.new input[type=text] { max-width: 360px; }

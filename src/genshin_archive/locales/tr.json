@@ -214,7 +214,7 @@
   "profile.auto_save": "Kaydet",
   "err.auto_minutes_invalid": "Aralık 10 ile 10080 dakika arasında olmalı.",
   "settings.mcp_intro": "Yapay zeka asistanları bu adrese bir token ile bağlanır. Her token yalnızca kendisi için işaretlenen profilleri görür.",
-  "settings.mcp_legacy_env": "Konteyner ayarlarında MCP_TOKEN hâlâ tanımlı. Artık kullanılmıyor; aşağıdan bir token oluştur ve değişkeni kaldır.",
+  "settings.mcp_legacy_env": "Konteyner ayarlarında MCP_TOKEN hala tanımlı ama artık kullanılmıyor. Aşağıdan bir token oluştur ve değişkeni kaldır.",
   "settings.token_shown_once": "\"{name}\" için token. Şimdi kopyala, bir daha gösterilmeyecek.",
   "settings.token_name": "Token adı",
   "settings.token_name_example": "ör. Dizüstündeki Claude",
