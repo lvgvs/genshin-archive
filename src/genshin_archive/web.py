@@ -24,7 +24,7 @@ from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import TokenError
-from .weapons import spare_weapons
+from .weapons import match_weapons
 
 templates = Jinja2Templates(directory=str(resources.files("genshin_archive").joinpath("templates")))
 log = logging.getLogger(__name__)
@@ -183,13 +183,20 @@ async def profile_page(request: Request, uid: str) -> HTMLResponse:
     )
 
 
+def int_param(value: str | None) -> int | None:
+    """A whole number from a query string; anything else counts as not given (a typo in a link shouldn't
+    end in a raw validation error)."""
+    return int(value) if value and value.lstrip("-").isdigit() else None
+
+
 @router.get("/p/{uid}/characters", response_class=HTMLResponse)
-async def characters_page(request: Request, uid: str, tag: int | None = None, element: str | None = None,
+async def characters_page(request: Request, uid: str, tag: str | None = None, element: str | None = None,
                           stars: str = "", sort: str = "name") -> HTMLResponse:
     archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
     profile = profile_or_404(request, uid)
+    tag_id = int_param(tag)
     tags = archive.list_tags(profile["id"])
-    cards = [presenter.card(item, lang) for item in archive.list_characters(profile["id"], tag)]
+    cards = [presenter.card(item, lang) for item in archive.list_characters(profile["id"], tag_id)]
     elements = sorted({c["element"] for c in cards}, key=lambda e: ELEMENT_ORDER.index(e)
                       if e in ELEMENT_ORDER else 99)
     if element:
@@ -215,7 +222,7 @@ async def characters_page(request: Request, uid: str, tag: int | None = None, el
 
     return render(
         request, "characters.html", profile=profile, cards=cards, tags=tags, elements=elements,
-        active_tag=tag, active_element=element, stars=stars, star_choices=STAR_CHOICES, sort=sort, sorts=SORTS,
+        active_tag=tag_id, active_element=element, stars=stars, star_choices=STAR_CHOICES, sort=sort, sorts=SORTS,
         tag_url=tag_url, section="characters",
     )
 
@@ -258,7 +265,7 @@ ARTIFACTS_PER_PAGE = 50
 
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
 async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
-                         sort: str = "cv", where: str = "", page: int = 1) -> HTMLResponse:
+                         sort: str = "cv", where: str = "", page: str = "1") -> HTMLResponse:
     profile = profile_or_404(request, uid)
     lang = lang_of(request)
     archive = archive_of(request)
@@ -291,7 +298,7 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
     }[sort]
     shown.sort(key=order)
     pages = max(1, -(-len(shown) // ARTIFACTS_PER_PAGE))
-    page = min(max(page, 1), pages)
+    page = min(max(int_param(page) or 1, 1), pages)
     keep = {k: v for k, v in (("slot", slot), ("set", set), ("main", main), ("sort", sort), ("where", where)) if v}
 
     def page_url(n: int) -> str:
@@ -329,7 +336,10 @@ async def good_upload(request: Request, uid: str, file: UploadFile, back: str = 
         weapons, skipped_weapons = parse_good_weapons(meta, doc)
     except (GoodImportError, ValueError, UnicodeDecodeError):
         return redirect(target, err="good_invalid")
-    archive_of(request).replace_good(profile["id"], arts, weapons)
+    has_arts, has_weapons = isinstance(doc.get("artifacts"), list), isinstance(doc.get("weapons"), list)
+    if not (has_arts or has_weapons):
+        return redirect(target, err="good_invalid")
+    archive_of(request).replace_good(profile["id"], arts if has_arts else None, weapons if has_weapons else None)
     icons = [a["icon"] for a in arts] + [i for i in ((meta.weapon_info(w["weapon_id"]) or {}).get("icon")
                                                      for w in weapons) if i]
     task = asyncio.create_task(request.app.state.images.prefetch(icons))
@@ -359,14 +369,15 @@ async def delete_profile(request: Request, uid: str) -> RedirectResponse:
 
 
 @router.get("/p/{uid}/c/{key}", response_class=HTMLResponse)
-async def character_page(request: Request, uid: str, key: str, snapshot: int | None = None) -> HTMLResponse:
+async def character_page(request: Request, uid: str, key: str, snapshot: str | None = None) -> HTMLResponse:
     archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
     profile = profile_or_404(request, uid)
     char = archive.get_character(profile["id"], key)
     if not char:
         raise HTTPException(404)
     snaps = archive.snapshots(profile["id"], key)
-    current = next((s for s in snaps if s["id"] == snapshot), snaps[0]) if snapshot else snaps[0]
+    wanted = int_param(snapshot)
+    current = next((s for s in snaps if s["id"] == wanted), snaps[0]) if wanted else snaps[0]
     history = []
     for i, snap in enumerate(snaps):
         prev = snaps[i + 1] if i + 1 < len(snaps) else None
@@ -388,8 +399,8 @@ async def character_page(request: Request, uid: str, key: str, snapshot: int | N
     } if this else None
     view = presenter.detail(current["data"], lang, current["raw"])
     if view["element_unknown"]:
-        # An older entry from before the element was known: use the element any other entry reports.
-        known = next((e for e in (element_key(None, s["raw"]) for s in snaps) if e), None)
+        # An older entry from before the element was carried over: use the element another entry reports.
+        known = element_key(None, {"picked_element": archive.known_element(profile["id"], key)})
         if known:
             view.update(element=known, element_unknown=False)
     return render(
@@ -473,11 +484,12 @@ async def undo(request: Request, uid: str, audit_id: int) -> RedirectResponse:
 @router.get("/p/{uid}/export/good.json")
 async def good_json(request: Request, uid: str) -> Response:
     profile = profile_or_404(request, uid)
-    items = archive_of(request).list_characters(profile["id"])
     archive = archive_of(request)
-    free = spare_weapons(archive.good_weapons(profile["id"]), items)
+    items = archive.list_characters(profile["id"])
+    free, matched = match_weapons(archive.good_weapons(profile["id"]), items)
     bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(items))
-    good, _ = export_good(presenter_of(request).meta, items, free, bag)
+    good, _ = export_good(presenter_of(request).meta, items, free, bag,
+                          {k: bool(w.get("lock")) for k, w in matched.items()})
     return Response(
         json.dumps(good, ensure_ascii=False, indent=1),
         media_type="application/json",

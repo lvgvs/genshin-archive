@@ -39,18 +39,26 @@ def holders_from(items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
     return holders
 
 
-def spare_weapons(good: list[dict[str, Any]], items: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """GOOD weapons that are not one of the weapons the characters hold in their latest snapshot.
+def match_weapons(good: list[dict[str, Any]], items: list[dict[str, Any]]
+                  ) -> tuple[list[dict[str, Any]], dict[str, dict[str, Any]]]:
+    """Pair the weapons characters hold in their latest snapshot with GOOD copies.
 
     Each held weapon absorbs one GOOD copy of the same weapon: one with the same refinement and level if
-    there is one, else any. What is left is in the bag, or on a character whose snapshot is older than the
-    GOOD file. It goes into the GOOD export unequipped, so Genshin Optimizer doesn't see one copy twice.
+    there is one, else any. Returns the copies left over and the absorbed copy per character. What is left
+    is in the bag, or on a character whose snapshot is older than the GOOD file. It goes into the GOOD
+    export unequipped, so Genshin Optimizer doesn't see one copy twice.
     """
     left = list(good)
-    for h in holders_from(items).values():
+    matched: dict[str, dict[str, Any]] = {}
+    for key, h in holders_from(items).items():
         same = [i for i, w in enumerate(left) if str(w["weapon_id"]) == h["weapon_id"]]
         exact = [i for i in same if (left[i]["refinement"], left[i]["level"]) == (h["refinement"], h["level"])]
         pick = (exact or same or [None])[0]
         if pick is not None:
-            left.pop(pick)
-    return left
+            matched[key] = left.pop(pick)
+    return left, matched
+
+
+def spare_weapons(good: list[dict[str, Any]], items: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """GOOD weapons that are not one of the weapons the characters hold (see match_weapons)."""
+    return match_weapons(good, items)[0]

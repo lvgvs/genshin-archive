@@ -32,11 +32,11 @@ The weapons page lists the weapons your characters hold and who holds each one. 
 
 The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Each page shows 50 pieces.
 
-Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from either page to update both inventories. Each upload replaces the previous one, and the same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character and material sections.
+Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from either page to update both inventories. Each upload replaces the previous one; a file with only artifacts or only weapons replaces only that list. The same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character and material sections.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
-You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons and artifacts from your GOOD upload that no snapshot shows go into the GOOD file unequipped, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
+You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons and artifacts from your GOOD upload that no snapshot shows go into the GOOD file unequipped, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. A character left out keeps its weapon and artifacts in the file, unequipped. Once Genshin Optimizer adds it, it's included in your next export.
 
 The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
@@ -70,7 +70,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.2.2
+  ghcr.io/lvgvs/genshin-archive:1.2.3
 ```
 
 ### Without Docker
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.2.2
+pip install git+https://github.com/lvgvs/genshin-archive@v1.2.3
 DATA_DIR=./data genshin-archive
 ```
 
@@ -131,7 +131,7 @@ You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is
 
 ## Connecting an AI assistant
 
-An AI assistant that supports MCP can read your builds, history and tags, refresh a profile, and add or remove tags you created. It can't create or delete tags, edit notes or change build data. Every tag change it makes appears in a log on the tags page with an undo button.
+An AI assistant that supports MCP can read your builds, their history, your notes, tags, weapons and artifacts, refresh a profile, and add or remove tags you created. It can't create or delete tags, edit notes or change build data. Every tag change it makes appears in a log on the tags page with an undo button.
 
 1. Open the settings page and go to MCP access.
 2. Give the new token a name, tick the profiles the assistant may see and create it.
@@ -197,6 +197,7 @@ If no source knows a name yet, the app shows the raw ID and lists it on the sett
 
 - Enka reads only showcased characters, 12 at a time. The HoYoLAB import reads all of them once, but it can break without notice.
 - For a character newer than Enka's data, the talent order and constellation talent bonus stay unknown until Enka updates. The character page says so.
+- Enka doesn't report the element you picked for Manekin or Manekina. The app learns it from a HoYoLAB import and keeps it through later showcase refreshes; until then the character page shows "? Element".
 - Stats are the values from the game's character details screen. Effects that only apply in combat aren't included, and the app doesn't recalculate anything. A stat the game reports as zero is shown as 0.
 - Keep the data folder on a local disk. The database can lock up on a network share.
 

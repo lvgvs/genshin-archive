@@ -108,7 +108,7 @@ class MetaStore:
             return True
         if self.yatta.get(("en", "weapon")) and not all(self.weapon_types.values()):
             return True  # files from before weapon types were saved: fetch once more
-        if not self.pfps:
+        if not self.pfps and not self.state.get("pfps_tried"):
             return True  # files from before profile pictures were read (1.2.0): fetch once more
         return time.time() - fetched > self.settings.meta_max_age_hours * 3600
 
@@ -181,7 +181,9 @@ class MetaStore:
                 errors.append("genshin optimizer keys: unexpected file layout")
         except httpx.HTTPError as exc:
             errors.append(f"genshin optimizer keys: {exc}")
-        self._write("state.json", {"fetched_at": time.time(), "errors": errors})
+        # pfps_tried: this refresh asked for pfps.json, so a missing file (404, offline) doesn't keep the lists
+        # stale forever; only installs upgraded from before 1.2.0 refetch once.
+        self._write("state.json", {"fetched_at": time.time(), "errors": errors, "pfps_tried": True})
         self.load()
         return self.status()
 

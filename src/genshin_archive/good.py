@@ -83,8 +83,12 @@ def _add_artifact(meta: MetaStore, keys: GoodKeys, art: dict[str, Any], location
 
 def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 free_weapons: list[dict[str, Any]] | None = None,
-                bag: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
+                bag: list[dict[str, Any]] | None = None,
+                held_locks: dict[str, bool] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
+
+    `held_locks` is the lock flag of the GOOD copy each character's weapon was matched to
+    (weapons.match_weapons), so a round trip through Genshin Optimizer keeps weapons locked.
 
     When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
     character is left out (its gear is exported unequipped), an unknown weapon or artifact set is left out.
@@ -99,27 +103,30 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
         data = item["data"]
         aid = data["avatar_id"]
         gear = True
+        export_char = True
         if aid in TRAVELER_IDS:
             # GOOD has one character per Traveler element ("TravelerAnemo") but the gear sits on
             # location "Traveler". Only the element of the latest snapshot carries the current gear.
             element = ELEMENT_KEYS.get(meta.character(aid, data.get("depot")).element or "")
-            if not element:
-                skipped.append(f"character {aid} (Traveler without element)")
-                continue
-            key = f"Traveler{element}"
-            location = "Traveler"
             gear = item.get("traveler_active") is not False
+            if element:
+                key, location = f"Traveler{element}", "Traveler"
+            else:
+                skipped.append(f"character {aid} (Traveler without element; its gear is exported unequipped)")
+                key, location, export_char = f"#{aid}", "", False
         else:
             name = meta.char_name(aid, data.get("depot"), "en")
-            if not name.resolved:
-                skipped.append(f"character {aid} (no English name)")
-                continue
-            key = good_key(name.text)  # type: ignore[arg-type]
-            location = key
-        if keys.known and key not in keys.characters:
+            if name.resolved:
+                key = good_key(name.text)  # type: ignore[arg-type]
+                location = key
+            else:
+                # Its weapon and artifacts still go out, unequipped: they are real items in the inventory.
+                skipped.append(f"character {aid} (no English name; its gear is exported unequipped)")
+                key, location, export_char = f"#{aid}", "", False
+        if export_char and keys.known and key not in keys.characters:
             skipped.append(f"character {key} (not in Genshin Optimizer yet; its gear is exported unequipped)")
             location = ""
-        else:
+        elif export_char:
             info = meta.character(aid, data.get("depot"))
             levels = data.get("skill_levels") or {}
             order = info.skill_order or sorted(int(k) for k in levels)[:3]
@@ -149,7 +156,7 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                     "ascension": weapon.get("ascension") or 0,
                     "refinement": weapon.get("refinement") or 1,
                     "location": location,
-                    "lock": False,
+                    "lock": bool((held_locks or {}).get(item["char_key"])),
                 })
         for art in data.get("artifacts", []):
             _add_artifact(meta, keys, art, location, f"on {key}", out_arts, skipped)
@@ -168,7 +175,7 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 "ascension": copy["ascension"],
                 "refinement": copy["refinement"],
                 "location": "",
-                "lock": False,
+                "lock": bool(copy.get("lock")),
             })
     for art in bag or []:
         # Pieces from the last GOOD import that no snapshot shows (bag, or gear on a character whose snapshot
@@ -217,9 +224,12 @@ def main_value(curve: dict[str, Any], rarity: int, level: int, prop: str) -> flo
 
 def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]], list[str]]:
     """Artifacts of a GOOD file in the archive's artifact shape, each with its GOOD `location`
-    (character key, or "" for the bag). Returns them with a list of what was left out and why."""
-    if not isinstance(doc, dict) or doc.get("format") != "GOOD" or not isinstance(doc.get("artifacts"), list):
+    (character key, or "" for the bag). A file without an artifacts list gives none. Returns them with a list
+    of what was left out and why."""
+    if not isinstance(doc, dict) or doc.get("format") != "GOOD":
         raise GoodImportError("good_invalid")
+    if not isinstance(doc.get("artifacts"), list):
+        return [], []
     sets = meta.set_ids_by_good_key()
     curve = meta.reliquary_curve()
     out: list[dict[str, Any]] = []

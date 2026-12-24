@@ -15,10 +15,10 @@ from . import __version__
 from .artifacts import unmatched, worn_pieces
 from .enka import server_of
 from .good import export_good as good_export
-from .presenter import Presenter
+from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import current_grants
-from .weapons import spare_weapons
+from .weapons import match_weapons
 
 INSTRUCTIONS = """\
 Genshin Archive stores Genshin Impact character builds read from the player's in-game showcase
@@ -204,6 +204,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         build = presenter.build_dict(snap["data"], snap["id"], snap["fetched_at"], snap["raw"], item["traveler_active"],
                                      item["last_seen"])
         build["tags"] = [t["name"] for t in item["tags"]]
+        if build.get("element") is None:
+            # Picked element (Manekin, Manekina) from another entry, same as the web page shows.
+            build["element"] = element_key(None, {"picked_element": archive.known_element(profile["id"], key)})
         build["note"] = archive.get_note(profile["id"], key) or None
         build["profile"] = {"uid": profile["uid"], "nickname": profile["nickname"]}
         return build
@@ -344,9 +347,10 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         from the user's last GOOD import that no snapshot shows are included unequipped."""
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
-        free = spare_weapons(archive.good_weapons(profile["id"]), chars)
+        free, matched = match_weapons(archive.good_weapons(profile["id"]), chars)
         bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(chars))
-        good, skipped = good_export(presenter.meta, chars, free, bag)
+        good, skipped = good_export(presenter.meta, chars, free, bag,
+                                    {k: bool(w.get("lock")) for k, w in matched.items()})
         return {"good": good, "skipped": skipped}
 
     return mcp

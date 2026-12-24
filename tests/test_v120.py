@@ -184,5 +184,106 @@ def test_names_from_before_profile_pictures_are_fetched_again(settings, transpor
     meta = app.state.presenter.meta
     assert meta.pfps and not meta.is_stale()
     meta.pfps = {}
-    assert meta.is_stale()
+    assert not meta.is_stale()  # this install already asked for pfps.json; a missing file stays missing
+    meta.state = {k: v for k, v in meta.state.items() if k != "pfps_tried"}
+    assert meta.is_stale()  # lists written before 1.2.0
+    tc.__exit__(None, None, None)
+
+
+def test_profile_page_keeps_export_and_delete(settings, transport):
+    app, tc = started(settings, transport)
+    page = tc.get(f"/p/{UID}").text
+    assert f'href="/p/{UID}/export/good.json"' in page and f'href="/p/{UID}/export/builds.json"' in page
+    assert f'action="/p/{UID}/delete"' in page
+    tc.__exit__(None, None, None)
+
+
+def test_good_file_with_one_section_keeps_the_other(settings, transport):
+    app, tc = started(settings, transport)
+    archive = app.state.archive
+    pid = archive.get_profile(UID)["id"]
+
+    def upload(doc):
+        return tc.post(f"/p/{UID}/good", data={"back": "weapons"},
+                       files={"file": ("g.json", json.dumps({"format": "GOOD", "version": 2, **doc}), "application/json")})
+    weapon = {"key": "SilverSword", "level": 1, "ascension": 0, "refinement": 1, "location": "", "lock": True}
+    r = upload({"weapons": [weapon]})
+    assert "ok=good_imported" in str(r.url) and len(archive.good_weapons(pid)) == 1
+    upload({"artifacts": []})
+    assert len(archive.good_weapons(pid)) == 1  # an artifacts-only file doesn't wipe the weapons
+    assert "err=good_invalid" in str(upload({}).url)
+    good = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
+    assert [w["lock"] for w in good["weapons"] if w["key"] == "SilverSword"] == [True]
+    tc.__exit__(None, None, None)
+
+
+def test_unknown_character_gear_still_exported(settings, transport):
+    """A character without an English name is left out of the GOOD file, but its weapon and artifacts go
+    out unequipped instead of disappearing."""
+    from genshin_archive.good import export_good
+
+    app, tc = started(settings, transport)
+    archive, meta = app.state.archive, app.state.presenter.meta
+    items = archive.list_characters(archive.get_profile(UID)["id"])
+    hutao = next(i for i in items if i["char_key"] == "10000046")
+    before, _ = export_good(meta, items)
+    meta.loc = {lang: {k: v for k, v in table.items() if k != str(meta.character("10000046").name_hash)}
+                for lang, table in meta.loc.items()}
+    meta.yatta = {k: {i: v for i, v in t.items() if i != "10000046"} for k, t in meta.yatta.items()}
+    after, skipped = export_good(meta, items)
+    assert any("10000046" in s and "unequipped" in s for s in skipped)
+    assert len(after["characters"]) == len(before["characters"]) - 1
+    assert len(after["weapons"]) == len(before["weapons"])
+    assert len(after["artifacts"]) == len(before["artifacts"])
+    assert len(hutao["data"]["artifacts"]) == sum(1 for a in after["artifacts"] if a["location"] == "") - \
+        sum(1 for a in before["artifacts"] if a["location"] == "")
+    tc.__exit__(None, None, None)
+
+
+def test_old_entry_without_picked_element_heals(settings, transport, upstream):
+    """1.2.0 stored Enka entries without the picked element. Cards, MCP and the next refresh find it in an
+    older entry."""
+    from .test_core import expire_cooldown
+
+    app, tc = started(settings, transport)
+    with_manekina(app)
+    archive = app.state.archive
+    pid = archive.get_profile(UID)["id"]
+    entry = copy.deepcopy(next(e for e in ENTRIES if e["base"]["id"] == 10000046))
+    entry["base"].update(id=10000118, name="Manekina", element="Anemo", level=80)
+    asyncio.run(archive.import_hoyolab(UID, [entry]))
+    # A newer entry like 1.2.0 wrote it: Enka data, no picked element.
+    hutao = copy.deepcopy(upstream.avatar("10000046"))
+    hutao["avatarId"] = 10000118
+    with archive.db.connect() as conn:
+        cur = conn.execute("INSERT INTO snapshots (profile_id, char_key, fetched_at, hash, data, raw) "
+                           "SELECT profile_id, char_key, fetched_at, 'x', data, ? FROM snapshots "
+                           "WHERE profile_id = ? AND char_key = '10000118'", (json.dumps(hutao), pid))
+        conn.execute("UPDATE characters SET latest_snapshot_id = ? WHERE profile_id = ? AND char_key = '10000118'",
+                     (cur.lastrowid, pid))
+    card = re.search(r'<a class="card[^"]*" href="/p/\d+/c/10000118">', tc.get(f"/p/{UID}/characters").text)
+    assert "el-anemo" in card.group(0)
+    assert "10000118" in tc.get(f"/p/{UID}/characters?element=anemo").text
+    upstream.profile["avatarInfoList"].append(hutao)
+    hutao["propMap"]["4001"]["val"] = "88"
+    expire_cooldown(archive)
+    asyncio.run(archive.refresh(UID))
+    assert archive.snapshots(pid, "10000118")[0]["raw"]["picked_element"] == "Anemo"
+    tc.__exit__(None, None, None)
+
+
+def test_bad_numbers_in_links_dont_end_in_an_error(settings, transport):
+    app, tc = started(settings, transport)
+    for url in (f"/p/{UID}/characters?tag=abc", f"/p/{UID}/artifacts?page=abc", f"/p/{UID}/artifacts?page=-3",
+                f"/p/{UID}/c/10000046?snapshot=abc"):
+        assert tc.get(url).status_code == 200, url
+    tc.__exit__(None, None, None)
+
+
+def test_hoyolab_import_keeps_name_when_account_has_none(settings, transport):
+    app, tc = started(settings, transport)
+    archive = app.state.archive
+    asyncio.run(archive.import_hoyolab(UID, ENTRIES[:1], {"nickname": "", "level": 0}))
+    profile = archive.get_profile(UID)
+    assert profile["nickname"] and profile["level"]
     tc.__exit__(None, None, None)

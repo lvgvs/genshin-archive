@@ -46,6 +46,7 @@
   "char.tags": "Etiketler",
   "char.save_tags": "Etiketleri kaydet",
   "char.no_tags": "Henüz etiket yok.",
+  "char.tags_link": "Etiketler sayfasından oluşturabilirsin",
   "char.note": "Not",
   "char.note_placeholder": "Farm planı, sırada denenecek set, aklına gelen ne varsa…",
   "char.save_note": "Notu kaydet",

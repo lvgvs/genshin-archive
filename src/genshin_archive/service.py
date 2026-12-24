@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import re
+import sqlite3
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
@@ -144,8 +145,9 @@ class Archive:
                            WHERE c.profile_id = ? AND c.char_key = ?""",
                         (profile["id"], key),
                     ).fetchone()
-                    # Enka doesn't report a picked element; keep the one the previous entry knew, never blank it.
-                    element = picked_element(json.loads(row["raw"])) if row else None
+                    # Enka doesn't report a picked element; keep the one an earlier entry knew, never blank it.
+                    picks = row and not self.meta.character(str(data["avatar_id"]), data.get("depot")).element
+                    element = self.known_element(profile["id"], key, conn) if picks else None
                     stored = {**avatar, "picked_element": element} if element else avatar
                     if row and row["hash"] != digest and is_hoyolab(json.loads(row["raw"])) \
                             and same_build(data, json.loads(row["data"])):
@@ -217,8 +219,9 @@ class Archive:
         with self.db.connect() as conn:
             if account:
                 # HoYoLAB reads the account live, so its name and Adventure Rank replace older ones.
-                conn.execute("UPDATE profiles SET nickname = COALESCE(?, nickname), level = COALESCE(?, level)"
-                             " WHERE id = ?", (account.get("nickname"), account.get("level"), profile["id"]))
+                conn.execute("UPDATE profiles SET nickname = COALESCE(NULLIF(?, ''), nickname),"
+                             " level = COALESCE(NULLIF(?, 0), level) WHERE id = ?",
+                             (account.get("nickname"), account.get("level"), profile["id"]))
             for entry, data in converted:
                 key = char_key(data)
                 row = conn.execute(
@@ -248,12 +251,16 @@ class Archive:
 
     # ---------------------------------------------------------- GOOD import
 
-    def replace_good(self, profile_id: int, artifacts: list[dict[str, Any]],
-                     weapons: list[dict[str, Any]]) -> str:
-        """Store a GOOD import: its artifacts and weapons replace the previous import of this profile."""
+    def replace_good(self, profile_id: int, artifacts: list[dict[str, Any]] | None,
+                     weapons: list[dict[str, Any]] | None) -> str:
+        """Store a GOOD import: its artifacts and weapons replace the previous import of this profile.
+        None means the file has no such section; the stored one is kept, so a scan of artifacts only
+        doesn't wipe the weapons."""
         stamp = now_iso()
         with self.db.connect() as conn:
             for table, rows in (("good_artifacts", artifacts), ("good_weapons", weapons)):
+                if rows is None:
+                    continue
                 conn.execute(f"DELETE FROM {table} WHERE profile_id = ?", (profile_id,))  # noqa: S608
                 conn.executemany(
                     f"INSERT INTO {table} (profile_id, imported_at, location, data) VALUES (?, ?, ?, ?)",  # noqa: S608
@@ -309,7 +316,22 @@ class Archive:
         for item in result:
             aid = str(item["data"]["avatar_id"])
             item["traveler_active"] = (active.get(aid) == item["char_key"]) if aid in TRAVELER_AVATARS else None
+            if not self.meta.character(aid, item["data"].get("depot")).element and not picked_element(item["raw"]):
+                known = self.known_element(profile_id, item["char_key"])
+                if known:
+                    item["raw"] = {**item["raw"], "picked_element": known}
         return result
+
+    def known_element(self, profile_id: int, char_key: str, conn: sqlite3.Connection | None = None) -> str | None:
+        """Newest picked element any entry of this character reports (Manekin, Manekina): entries saved
+        before the element was carried over (1.2.0) don't have it themselves."""
+        sql = "SELECT raw FROM snapshots WHERE profile_id = ? AND char_key = ? ORDER BY id DESC"
+        if conn is None:
+            with self.db.connect() as own:
+                rows = own.execute(sql, (profile_id, char_key)).fetchall()
+        else:
+            rows = conn.execute(sql, (profile_id, char_key)).fetchall()
+        return next((e for e in (picked_element(json.loads(r["raw"])) for r in rows) if e), None)
 
     def _active_travelers(self, profile_id: int) -> dict[str, str]:
         """The Traveler element seen most recently, per Traveler avatar. Only that element's weapon and

@@ -46,6 +46,7 @@
   "char.tags": "Tags",
   "char.save_tags": "Save tags",
   "char.no_tags": "No tags yet.",
+  "char.tags_link": "Create one on the Tags page",
   "char.note": "Note",
   "char.note_placeholder": "Farming plans, the next set to try, anything you want to remember…",
   "char.save_note": "Save note",
