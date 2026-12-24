@@ -155,7 +155,7 @@ def test_weapons_pages(settings, transport):
     tc.post(f"/p/{UID}/weapons/match-new")
     assert inv.sync(pid, holders(archive, pid)) == []
     page = tc.get(f"/p/{UID}/weapons").text
-    assert "Weapons to match" not in page and "Not held by any character" in page
+    assert 'id="unlinked"' not in page and "Not held by any character" in page
 
     # Linked copies can't be edited or deleted; free ones can.
     assert "err=weapon_copy_linked" in tc.post(f"/p/{UID}/weapons/copy/{pick}/delete",
@@ -257,4 +257,35 @@ def test_linked_copy_never_goes_below_an_older_snapshot(settings, transport):
             return json.loads((await c.call_tool("list_weapons", {})).content[0].text)
     homa = next(c for c in asyncio.run(call())["copies"] if c["weapon"] == "Staff of Homa")
     assert homa["refinement"] == 3 and homa["held_by"]["snapshot_refinement"] == 1
+    tc.__exit__(None, None, None)
+
+
+def test_unlink_frees_the_copy_and_never_relinks_it_by_itself(settings, transport):
+    app, tc, archive, pid = client(settings, transport)
+    inv = WeaponInventory(archive.db)
+    inv.start_manual(pid, holders(archive, pid), seed=True)
+    homa = next(c for c in inv.copies(pid) if c["char_key"] == "10000046")
+    (other,) = inv.add(pid, HOMA, 1, 90)  # identical spare: the right one, say
+    assert "Unlink" in tc.get(f"/p/{UID}/weapons").text
+    r = tc.post(f"/p/{UID}/weapons/copy/{homa['id']}/unlink", follow_redirects=False)
+    assert r.headers["location"] == f"/p/{UID}/weapons?ok=weapon_unlinked#unlinked"
+    # The identical spare links by itself; the unlinked copy stays free.
+    assert inv.sync(pid, holders(archive, pid)) == []
+    copies = {c["id"]: c for c in inv.copies(pid)}
+    assert copies[homa["id"]]["char_key"] is None and copies[other]["char_key"] == "10000046"
+    # Unlink the spare too: now nothing may link by itself and Hu Tao waits, both copies offered.
+    tc.post(f"/p/{UID}/weapons/copy/{other}/unlink")
+    pending = inv.sync(pid, holders(archive, pid))
+    assert [p["char_key"] for p in pending] == ["10000046"]
+    assert {c["id"] for c in pending[0]["candidates"]} == {homa["id"], other}
+    assert "Weapons to match (1)" in tc.get(f"/p/{UID}/weapons").text
+    # Picking a copy by hand works, even one unlinked before, and clears the blocks.
+    tc.post(f"/p/{UID}/weapons/match", data={"char_key": "10000046", "choice": str(homa["id"])})
+    assert next(c for c in inv.copies(pid) if c["id"] == homa["id"])["char_key"] == "10000046"
+    with archive.db.connect() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM weapon_link_blocks").fetchone()[0] == 0
+    assert "err=weapon_copy_not_linked" in tc.post(f"/p/{UID}/weapons/copy/{other}/unlink",
+                                                   follow_redirects=False).headers["location"]
+    tc.cookies.set("lang", "tr")
+    assert "Bağı kaldır" in tc.get(f"/p/{UID}/weapons").text
     tc.__exit__(None, None, None)

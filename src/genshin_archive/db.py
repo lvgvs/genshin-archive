@@ -172,7 +172,17 @@ CREATE INDEX weapon_copies_profile ON weapon_copies(profile_id);
 CREATE UNIQUE INDEX weapon_copies_holder ON weapon_copies(profile_id, char_key) WHERE char_key IS NOT NULL;
 """
 
-MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3]
+SCHEMA_V4 = """
+-- A copy the user unlinked from a character: never link it back to that character by itself.
+CREATE TABLE weapon_link_blocks (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    char_key TEXT NOT NULL,
+    copy_id INTEGER NOT NULL REFERENCES weapon_copies(id) ON DELETE CASCADE,
+    PRIMARY KEY (profile_id, char_key, copy_id)
+);
+"""
+
+MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4]
 
 
 def now_iso() -> str:

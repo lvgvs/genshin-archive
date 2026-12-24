@@ -87,6 +87,7 @@
       <li class="copy{% if not c.holder %} free{% endif %}">
         <span class="copy-vals">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>
         {% if c.holder %}
+        <form method="post" action="/p/{{ profile.uid }}/weapons/copy/{{ c.id }}/unlink" class="unlink"><button type="submit" class="link-btn tiny" title="{{ t('inv.unlink_hint') }}">{{ t('inv.unlink') }}</button></form>
         <span class="copy-holder"><a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a> {% if c.holder.differs %}<span class="muted tiny">{{ t('inv.snapshot_differs', date=c.holder.fetched_at|localdate, r=c.holder.refinement, level=c.holder.level) }}</span>{% else %}<span class="muted tiny nowrap">{{ t('inv.seen_on', date=c.holder.fetched_at|localdate) }}</span>{% endif %}</span>
         {% else %}
         <span class="copy-holder muted">{{ t('inv.free') }}</span>

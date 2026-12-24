@@ -278,6 +278,11 @@ async def weapons_copy_action(request: Request, uid: str, copy_id: int, action: 
             inventory.duplicate(profile["id"], copy_id)
         elif action == "delete":
             inventory.delete(profile["id"], copy_id)
+        elif action == "unlink":
+            inventory.unlink(profile["id"], copy_id)
+            response = redirect(f"/p/{uid}/weapons", ok="weapon_unlinked")
+            response.headers["location"] += "#unlinked"
+            return response
         else:
             raise HTTPException(404)
     except InventoryError as exc:

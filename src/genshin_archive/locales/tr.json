@@ -274,7 +274,7 @@
   "inv.duplicate": "Kopyala",
   "inv.delete": "Sil",
   "inv.delete_confirm": "Bu kopya envanterden silinsin mi?",
-  "inv.linked_note": "Bir karakterdeki kopya, karakterin son kaydında daha yüksek arıtma ya da seviye görünürse yükselir, hiçbir zaman düşmez. Son kayıt farklı bir değer gösteriyorsa kopyanın yanında yazar. Karakterdeki kopyalar burada düzenlenemez.",
+  "inv.linked_note": "Bir karakterdeki kopya, karakterin son kaydında daha yüksek arıtma ya da seviye görünürse yükselir, hiçbir zaman düşmez. Son kayıt farklı bir değer gösteriyorsa kopyanın yanında yazar. Karakterdeki kopyalar burada düzenlenemez; yanlış karaktere eşleştiyse bağını kaldır.",
   "inv.empty": "Envanterin boş.",
   "inv.stop_title": "Elle envanteri bırak",
   "inv.stop_hint": "Eklediğin bütün kopyaları siler ve vitrin kayıtlarından oluşan otomatik listeye döner.",
@@ -322,5 +322,9 @@
   "inv.no_free_copy": "Envanterinde bu silahın boşta kopyası yok.",
   "reset.count_weapons": "Envanterdeki silah: {n}",
   "inv.becomes": "→ R{r} · Sv. {level} olur",
-  "inv.snapshot_differs": "{date} tarihli son kayıtta R{r} · Sv. {level}"
+  "inv.snapshot_differs": "{date} tarihli son kayıtta R{r} · Sv. {level}",
+  "inv.unlink": "Bağı kaldır",
+  "inv.unlink_hint": "Bu kopya karakterdeki silah değil. Kopya boşa çıkar, karakterin silahı eşleşmeyenler listesinde bekler.",
+  "ok.weapon_unlinked": "Bağ kaldırıldı. Karakter için doğru kopyayı aşağıdan seç.",
+  "err.weapon_copy_not_linked": "Bu kopya hiçbir karakterde değil."
 }

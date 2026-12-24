@@ -108,6 +108,7 @@ class WeaponInventory:
 
     def stop_manual(self, profile_id: int) -> None:
         with self.db.connect() as conn:
+            conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ?", (profile_id,))
             conn.execute("DELETE FROM weapon_copies WHERE profile_id = ?", (profile_id,))
             conn.execute("UPDATE profiles SET weapon_mode = 'auto' WHERE id = ?", (profile_id,))
 
@@ -216,12 +217,23 @@ class WeaponInventory:
                     conn.execute("UPDATE weapon_copies SET char_key = NULL WHERE id = ?", (c["id"],))
                     c["char_key"] = None
             free = [c for c in rows if not c["char_key"]]
+            by_id = {c["id"]: c for c in rows}
+            blocked: set[tuple[str, int]] = set()
+            for b in conn.execute("SELECT char_key, copy_id FROM weapon_link_blocks WHERE profile_id = ?",
+                                  (profile_id,)).fetchall():
+                h, c = holders.get(b["char_key"]), by_id.get(b["copy_id"])
+                if h and c and h["weapon_id"] == c["weapon_id"]:
+                    blocked.add((b["char_key"], b["copy_id"]))
+                else:  # the character moved on to another weapon: the block has done its job
+                    conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ? AND char_key = ? AND copy_id = ?",
+                                 (profile_id, b["char_key"], b["copy_id"]))
             pending = []
             for key in sorted(holders):
                 if key in linked:
                     continue
                 h = holders[key]
-                exact = next((c for c in free if c["weapon_id"] == h["weapon_id"] and _same_values(c, h)), None)
+                exact = next((c for c in free if c["weapon_id"] == h["weapon_id"] and _same_values(c, h)
+                              and (key, c["id"]) not in blocked), None)
                 if exact:
                     conn.execute("UPDATE weapon_copies SET char_key = ?, ascension = ? WHERE id = ?",
                                  (key, max(exact["ascension"], h["ascension"]), exact["id"]))
@@ -236,6 +248,8 @@ class WeaponInventory:
         A chosen copy keeps its values where they are higher than the snapshot's (see `_merged`)."""
         self._require_manual(profile_id)
         with self.db.connect() as conn:
+            conn.execute("DELETE FROM weapon_link_blocks WHERE profile_id = ? AND char_key = ?",
+                         (profile_id, holder["char_key"]))
             if conn.execute("SELECT 1 FROM weapon_copies WHERE profile_id = ? AND char_key = ?",
                             (profile_id, holder["char_key"])).fetchone():
                 raise InventoryError("weapon_already_linked")
@@ -250,3 +264,19 @@ class WeaponInventory:
                 (holder["char_key"], *_merged(copy, holder), copy_id),
             )
             return copy_id
+
+    def unlink(self, profile_id: int, copy_id: int) -> str:
+        """Free a copy from its character. It won't be linked back to that character by itself; the
+        character's weapon waits in the matching list until the user picks a copy. Returns the character."""
+        self._require_manual(profile_id)
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT * FROM weapon_copies WHERE id = ? AND profile_id = ?",
+                               (copy_id, profile_id)).fetchone()
+            if not row:
+                raise InventoryError("weapon_copy_not_found")
+            if not row["char_key"]:
+                raise InventoryError("weapon_copy_not_linked")
+            conn.execute("UPDATE weapon_copies SET char_key = NULL WHERE id = ?", (copy_id,))
+            conn.execute("INSERT OR IGNORE INTO weapon_link_blocks (profile_id, char_key, copy_id) VALUES (?, ?, ?)",
+                         (profile_id, row["char_key"], copy_id))
+            return str(row["char_key"])

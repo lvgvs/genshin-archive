@@ -334,3 +334,7 @@ a.button.danger { background: var(--danger); color: #fff; border-color: var(--da
 .cat-add .field { display: grid; gap: .15rem; font-size: .72rem; color: var(--muted); }
 .cat-add button { margin-left: auto; }
 .pending + .inv-list { margin-top: 1rem; }
+.copy .unlink { grid-column: 2; grid-row: 1; justify-self: end; margin: 0; }
+.copy .copy-holder { grid-column: 1 / -1; }
+.link-btn { background: none; border: 0; padding: 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: inherit; }
+.link-btn:hover { color: var(--text); }

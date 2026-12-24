@@ -274,7 +274,7 @@
   "inv.duplicate": "Duplicate",
   "inv.delete": "Delete",
   "inv.delete_confirm": "Delete this copy from your inventory?",
-  "inv.linked_note": "A copy held by a character goes up when the character's latest snapshot shows a higher refinement or level, and never down. If the snapshot shows something else, it's written next to the copy. Copies held by a character can't be edited here.",
+  "inv.linked_note": "A copy held by a character goes up when the character's latest snapshot shows a higher refinement or level, and never down. If the snapshot shows something else, it's written next to the copy. Copies held by a character can't be edited here; if one is matched to the wrong character, unlink it.",
   "inv.empty": "Your inventory is empty.",
   "inv.stop_title": "Stop keeping inventory by hand",
   "inv.stop_hint": "Deletes every copy you added and goes back to the automatic list from your snapshots.",
@@ -322,5 +322,9 @@
   "inv.no_free_copy": "No free copy of this weapon in your inventory.",
   "reset.count_weapons": "Weapons in inventory: {n}",
   "inv.becomes": "→ becomes R{r} · Lv. {level}",
-  "inv.snapshot_differs": "latest snapshot {date} shows R{r} · Lv. {level}"
+  "inv.snapshot_differs": "latest snapshot {date} shows R{r} · Lv. {level}",
+  "inv.unlink": "Unlink",
+  "inv.unlink_hint": "This copy isn't the one the character holds. The copy becomes free and the character's weapon waits under Weapons to match.",
+  "ok.weapon_unlinked": "Unlinked. Pick the right copy for the character below.",
+  "err.weapon_copy_not_linked": "That copy isn't held by any character."
 }
