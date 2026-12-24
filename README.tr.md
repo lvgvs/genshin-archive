@@ -2,35 +2,31 @@
 
 [English](README.md)
 
-Genshin Archive, Genshin Impact profil vitrinindeki karakter build'lerini kaydeder, tarihli geçmişini tutar ve yapay zeka asistanlarının bunları MCP üzerinden okumasını sağlar. Kendi makinende tek bir Docker konteyneri olarak çalışır.
+Genshin Archive, Genshin Impact profil vitrinindeki karakterlerin build'lerini kaydeder ve tarihli bir geçmişini tutar. Bu kayıtlara tarayıcından bakabilir ya da bir yapay zeka asistanının okumasına izin verebilirsin. Kendi makinende tek bir Docker konteyneri olarak çalışır.
 
 > [!WARNING]
-> `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok ve arayüzü açabilen herkes MCP token'ı da oluşturabilir. Uygulamayı ev ağında tut ya da dışarı açmadan önce şifre koy.
+> `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok. Arayüzü açabilen herkes build'lerini görebilir ve yapay zeka asistanları için token oluşturabilir. Uygulamayı ev ağında tut ya da internete açmadan önce şifre koy.
 
 > [!NOTE]
-> Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği inceliyor.
+> Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği gözden geçiriyor.
 
 ![Karakter ızgarası](docs/screenshots/profile.webp)
 
-## Ne yapar
+## Neler sunar
 
-Bir UID girdiğinde uygulama, o oyuncunun oyundaki vitrininde duran karakterleri (en fazla 12) [Enka.Network](https://enka.network) üzerinden okur. HoYoLAB girişi gerekmez.
+UID'ni eklediğinde uygulama oyundaki vitrininde duran karakterleri (en fazla 12) [Enka.Network](https://enka.network) üzerinden okur. HoYoLAB'e giriş yapmazsın, uygulamaya hiçbir şifre vermezsin.
 
-Her yenilemede karakterin silahı, artifact'ları, statları, yetenekleri ve constellation'ı değiştiyse tarihli bir snapshot kaydedilir. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece vitrine sırayla başka karakterler koyup zamanla bütün kadronu arşivleyebilirsin. Karakter sayfası her snapshot'ı ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah ve hangi artifact'ın değişip hangisinin geliştirildiği.
+Bir karakterin silahı, artifact'ları, statları, yetenekleri ya da constellation'ı her değiştiğinde uygulama tarihli bir snapshot kaydeder. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece karakterleri sırayla vitrine koyarak zamanla bütün kadronu arşivleyebilirsin. Her karakter sayfası snapshot'ları ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah, hangi artifact'ı değiştirdiğin ya da geliştirdiğin.
 
-Gezgin her element için ayrı kayıt olarak tutulur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden ekipman yalnızca Gezgin'in en son kaydındaki elementte güncel. Diğer elementlerin sayfası en son kayıttaki elementi yazar ve kendi ekipmanının hangi tarihten kaldığını gösterir.
+Bir build'de splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifact'ın kritik değeri görünür. "Tüm istatistikler"i açınca oyundaki karakter ayrıntıları ekranında gördüğün listenin tamamı gelir: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler.
 
-Yenileme elle yapılır. İstersen profil sayfasından o profil için otomatik yenilemeyi açıp aralığını ayarlayabilirsin (en az 10 dakika). Yeni profiller `AUTO_REFRESH_MINUTES` değeriyle başlar, varsayılanı 60.
+Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden güncel ekipmanını yalnızca son yenilemedeki element gösterir. Diğer elementlerin sayfası son yenilemede hangi elementin olduğunu yazar ve kendi ekipmanının hangi tarihten kaldığını gösterir.
 
-Build'ler splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifact'ın kritik değeriyle görünür. Altındaki "Tüm istatistikler" bölümü Enka'nın bildirdiği her istatistiği listeler: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, ayrıca iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler. Görseller bir kez indirilip diskte tutulur.
+Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengiyle verebilir, istediğin karaktere not yazabilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler.
 
-Etiketleri sen tanımlarsın: "ana takım", "build'lenecek" gibi, her biri kendi rengiyle. Bir karaktere istediğin kadar etiket verebilirsin. Izgara etikete ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. Her karakterin bir de serbest not alanı var.
+Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
 
-Silahlar sayfası arşivdeki karakterlerin taktığı bütün silahları, kaç tane olduklarını ve kimde durduklarını listeler.
-
-MCP sunucusu sayesinde bir yapay zeka asistanı build'leri, geçmişi ve etiketleri okuyabilir, yenilemeyi başlatabilir, var olan etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
-
-Build'leri GOOD formatında dışa aktarıp [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a yükleyebilir ya da her karakterin tüm istatistikleriyle JSON olarak indirebilirsin. GOOD dosyası Genshin Optimizer'ın kendi anahtar listeleriyle karşılaştırılır. Optimizer'ın henüz tanımadığı karakter, silah ya da artifact seti dosyaya konmaz ve listelenir, çünkü Optimizer onu reddeder ya da artifact'ı başka bir set olarak alır.
+Build'lerini [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a aktarabilir (GOOD formatı) ya da bütün istatistikleriyle JSON olarak indirebilirsin. Genshin Optimizer yeni bir karakteri, silahı ya da artifact setini henüz tanımıyorsa dosya onu dışarıda bırakır ve sana söyler, çünkü Optimizer onu reddeder ya da artifact'ı başka bir set olarak alır. Optimizer eklediğinde bir sonraki dışa aktarmada dosyaya girer.
 
 Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve istatistik isimleri de seçtiğin dilde gelir.
 
@@ -40,11 +36,11 @@ Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünde
 
 ## Ne yapmaz
 
-Genshin Archive envanteri değil, karakterleri takip eder. Enka yalnızca vitrindeki karakterlerin üzerindekini görür. Bu yüzden uygulama çantandaki bir artifact'ın daha iyi olup olmadığını söyleyemez. Hasar hesaplayıcı ya da artifact optimizasyonu da yok. Bunlar için GOOD olarak dışa aktarıp Genshin Optimizer'ı kullan.
+Genshin Archive envanteri değil karakterleri izler. Enka yalnızca vitrindeki karakterlerin üstündekini görür. Bu yüzden uygulama çantandaki bir artifact'ın daha iyi olup olmadığını söyleyemez. Hasar hesaplayıcısı ya da artifact optimizasyonu da yok. Bunlar için Genshin Optimizer'a aktar.
 
 ## Kurulum
 
-İmaj linux/amd64 ve linux/arm64 için `ghcr.io/lvgvs/genshin-archive`. Uygulama konteyner içinde 8080 portunu dinler ve her şeyi `/data` altında tutar.
+Docker gerekir. İmaj `ghcr.io/lvgvs/genshin-archive`, linux/amd64 ve linux/arm64 üzerinde çalışır.
 
 ### Docker Compose
 
@@ -54,9 +50,9 @@ Genshin Archive envanteri değil, karakterleri takip eder. Enka yalnızca vitrin
 docker compose up -d
 ```
 
-`http://localhost:8780` adresini aç. Veriler dosyanın yanındaki `./data` klasörüne yazılır.
+`http://localhost:8780` adresini aç. Verilerin dosyanın yanındaki `data` klasörüne yazılır.
 
-ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → Docker Compose ekranına yapıştırabilirsin. Veriler diğer uygulamalarınla aynı yerde dursun diye volume'u `/DATA/AppData/genshin-archive:/data` yap.
+ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → Docker Compose ekranına yapıştır. Veriler diğer uygulamalarınla aynı yerde dursun diye volume'u `/DATA/AppData/genshin-archive:/data` yap.
 
 ### docker run
 
@@ -76,34 +72,42 @@ pip install git+https://github.com/lvgvs/genshin-archive@v0.2.0
 DATA_DIR=./data genshin-archive
 ```
 
+### Güncelleme
+
+İmaj adındaki sürümü değiştir, sonra `docker compose pull && docker compose up -d` çalıştır. Arşivin ilk açılışta yeni sürüme dönüştürülür. Geri dönebilmek istersen önce ayarlar sayfasından yedek indir.
+
 ## İlk kullanım
 
 1. Oyunda Paimon menüsünü aç, profiline git, Düzenle'yi seç ve Karakter Vitrini'ne en fazla 12 karakter koy.
-2. "Karakter Detaylarını Göster"i aç. Kapalıysa Enka vitrini görür ama build'leri göremez.
-3. Uygulamada UID'ni ekle. Vitrin hemen çekilir.
-4. Başka karakterleri de arşivlemek için onları vitrine koyup "Vitrinden yenile"ye bas. Enka her profili yaklaşık bir dakika önbellekte tutar. Bu süre dolana kadar düğme pasif kalır.
+2. "Karakter Detaylarını Göster"i aç. Kapalıysa uygulama vitrinde hangi karakterlerin durduğunu görür ama build'lerini göremez.
+3. Uygulamada UID'ni ekle. Vitrinin hemen okunur.
+4. Başka karakterleri de arşivlemek için onları vitrine koy ve "Vitrinden yenile"ye bas. Enka her profili yaklaşık bir dakika tutar, düğme bu süre dolana kadar bekler.
+5. Uygulamanın kendi kendine bakmasını istersen profil sayfasında "Otomatik yenileme"yi işaretle ve aralığı ayarla, en az 10 dakika.
 
-## Ayarlar
+## Konteyner ayarları
 
-| Değişken | Varsayılan | Ne yapar |
+Bunları `compose.yaml` içinde ya da `docker run` komutunda `-e` ile verirsin. Geri kalan her şey uygulamanın içinden ayarlanır.
+
+| Ayar | Varsayılan | Ne yapar |
 |---|---|---|
-| `WEB_PASSWORD` | yok | Web arayüzü için HTTP Basic girişini açar. |
+| `WEB_PASSWORD` | boş | Web arayüzünü göstermeden önce kullanıcı adı ve şifre sorar. |
 | `WEB_USER` | `admin` | Bu girişin kullanıcı adı. |
-| `DATA_DIR` | imajda `/data` | Veritabanının, oyun verisinin ve görsellerin durduğu yer. |
-| `PORT` | `8080` | Konteyner içindeki port. |
-| `PUID` / `PGID` | `1000` | Konteyner root olarak başlar, `/data`'yı bu kullanıcıya ve gruba verir, sonra onlarla çalışır. |
-| `TZ` | UTC | Arayüzdeki tarihlerin saat dilimi. |
-| `META_MAX_AGE_HOURS` | `24` | İsim ve ikon listelerinin kaç saatte bir yeniden indirileceği. |
-| `ENKA_USER_AGENT` | `genshin-archive/<sürüm>` | Enka'ya ve diğer kaynaklara gönderilen User-Agent. |
-| `AUTO_REFRESH_MINUTES` | `60` | Kendi aralığı ayarlanmamış profillerin otomatik yenileme aralığı. En az 10. |
+| `TZ` | UTC | Arayüzdeki tarihlerin saat dilimi, örneğin `Europe/Istanbul`. |
+| `PUID` / `PGID` | `1000` | Veri klasöründeki dosyaların sahibi olan kullanıcı ve grup. |
+| `DATA_DIR` | imajda `/data` | Uygulamanın verilerini tuttuğu yer. |
+| `PORT` | `8080` | Konteyner içindeki port. 8780 doluysa bunun yerine port eşlemesinin sol tarafını değiştir. |
+| `AUTO_REFRESH_MINUTES` | `60` | Otomatik yenilemeyi ilk açtığında profilin başlangıç aralığı. Her profil için uygulamadan değiştirebilirsin. |
+| `META_MAX_AGE_HOURS` | `24` | Uygulamanın yeni karakter, silah ve set isimlerini kaç saatte bir indirdiği. |
+| `ENKA_USER_AGENT` | `genshin-archive/<sürüm>` | Uygulamanın Enka'ya ve okuduğu diğer sitelere kendini tanıttığı ad. |
 
 ## Yapay zeka asistanı bağlama
 
-Bir token oluşturana kadar MCP kapalıdır. Ayarlar sayfasındaki MCP erişimi bölümünde token'a bir ad ver ve görebileceği profilleri işaretle. Token yalnızca bir kez gösterilir, o anda kopyala. Sonradan profilleri işaretleyip kaldırabilir, token'ı yenileyebilir (eskisi hemen çalışmaz hale gelir) ya da silebilirsin. Sonradan eklediğin profiller mevcut token'lara verilmez.
+MCP destekleyen bir yapay zeka asistanı build'lerini, geçmişini ve etiketlerini okuyabilir, bir profili yenileyebilir, oluşturduğun etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
 
-![Ayarlar sayfasındaki MCP token'ları](docs/screenshots/settings-mcp.webp)
-
-Sonra Streamable HTTP destekleyen bir MCP istemcisini `Authorization: Bearer <token>` başlığıyla `http://<host>:8780/mcp` adresine yönlendir. Çoğu istemci şuna benzer bir ayar alır:
+1. Ayarlar sayfasını aç ve MCP erişimi bölümüne git.
+2. Yeni token'a bir ad ver, asistanın görebileceği profilleri işaretle ve oluştur.
+3. Token'ı kopyala. Yalnızca bir kez gösterilir.
+4. Sunucuyu asistanına `http://<host>:8780/mcp` adresi ve `Authorization: Bearer <token>` başlığıyla ekle. Çoğu asistan şuna benzer bir ayar alır:
 
 ```json
 {
@@ -116,44 +120,52 @@ Sonra Streamable HTTP destekleyen bir MCP istemcisini `Authorization: Bearer <to
 }
 ```
 
-Her araç isteğe bağlı bir `profile` alır: UID ya da oyundaki ad. Token tek profil görüyorsa verilmesi gerekmez. Birden fazla profil varsa asistan her profilin UID'sini, adını, Macera Seviyesi'ni ve karakter sayısını alır ve hangisini kastettiğini sana sorabilir. İki profil aynı adı taşıyorsa UID'yi kullanır, onları bu bilgilerle ayırt eder. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kayıttaki element seçilir.
+![Ayarlar sayfasındaki MCP token'ları](docs/screenshots/settings-mcp.webp)
 
-| Araç | Erişim | Ne döndürür ya da yapar |
+Sonradan bu bölüme dönüp token'ın hangi profilleri göreceğini değiştirebilir, sızdıysa yenileyebilir (eskisi hemen çalışmaz hale gelir) ya da silebilirsin. Sonradan eklediğin bir profil, sen işaretleyene kadar mevcut token'lara verilmez.
+
+Token tek profil görüyorsa asistan sormadan onu kullanır. Birden fazla profil görüyorsa profili oyundaki adıyla ya da UID'siyle söyleyebilirsin. Hangisini kastettiğin belli değilse, örneğin aynı adı taşıyan iki hesap varsa, asistan her profilin UID'sini, adını, Macera Seviyesi'ni ve karakter sayısını alır ve sana sorabilir. Karakterleri İngilizce ("Hu Tao") ya da Türkçe adıyla anabilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" dersen son yenilemedeki element anlaşılır.
+
+Asistan şu araçları kullanır:
+
+| Araç | Erişim | Ne yapar |
 |---|---|---|
-| `list_profiles` | okuma | Bu token'ın görebildiği profiller: UID, oyundaki ad, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
-| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. İsteğe bağlı etiket süzgeci. |
-| `get_build` | okuma | Bir karakterin tamamı: yetenekler (taban ve constellation bonusu), silah, Enka'nın bildirdiği bütün istatistikler, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. İsteğe bağlı `snapshot_id`. |
-| `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarındaki değişiklikler. |
-| `list_tags` | okuma | Etiketler: açıklama, renk ve üyeler. |
-| `list_weapons` | okuma | Arşivdeki karakterlerin silahları: kaç tane oldukları, kimde durdukları, seviye ve arıtma. |
-| `export_good` | okuma | En son build'ler GOOD JSON olarak, atlananların listesiyle. |
-| `refresh_profile` | çekmeyi başlatır | Uygulamadan vitrini Enka'dan çekmesini ister. Veriyi uygulama yazar, asistan yalnızca çekmeyi başlatır. |
-| `tag_character` | etiket yazma | Bir karaktere var olan bir etiketi ekler. Kayda geçer, geri alınabilir. |
-| `untag_character` | etiket yazma | Bir karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |
+| `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
+| `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Etikete göre süzebilir. |
+| `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
+| `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
+| `list_tags` | okuma | Etiketlerin: açıklama, renk ve üyeler. |
+| `list_weapons` | okuma | Karakterlerinin taktığı silahlar, kaç tane oldukları ve kimde durdukları. |
+| `export_good` | okuma | En son build'ler GOOD formatında, dışarıda kalanların listesiyle. |
+| `refresh_profile` | yenileme başlatır | Uygulamadan vitrini yeniden okumasını ister. Veriyi uygulama kaydeder, asistan build yazamaz. |
+| `tag_character` | etiket değişikliği | Etiketlerinden birini bir karaktere ekler. Kayda geçer, geri alınabilir. |
+| `untag_character` | etiket değişikliği | Bir karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |
 
-İki veri kaynağının da henüz tanımadığı bir isim `#<id>` olarak görünür ve araç çıktısında `unresolved` altında listelenir. Böylece asistan o öğeyi bilmediğini söyleyebilir.
+Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) asistan `#<id>` görür ve öğenin çözülemediği söylenir. Böylece tahmin yürütmek yerine bilmediğini söyleyebilir.
 
-## Veri ve ağ
+## Yedek ve taşıma
 
-Her şey `/data` altında durur: `archive.db` (SQLite), `meta/` (isim ve ikon listeleri) ve `images/`. Her snapshot o karakterin ham Enka verisini de saklar.
+Ayarlar sayfası arşivinin tamamını tek bir yedek dosyası olarak indirir: profiller, snapshot'lar, etiketler ve notlar. Başka bir makineye geçmek için uygulamayı orada kur, ayarlar sayfasını aç ve dosyayı geri yükle. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
 
-Ayarlar sayfasından veritabanını tek bir yedek dosyası olarak indirip sonra geri yükleyebilirsin, örneğin başka bir makineye taşınırken. Görseller ve isim listeleri yedekte yok, uygulama onları yeniden indirir.
+## Veriler ve ağ
 
-Uygulama yalnızca şu adreslere istek gönderir:
+Her şey makinendeki veri klasöründe kalır. Her snapshot o karakterin ham Enka verisini de saklar.
 
-- Vitrin verisi ve görseller için `enka.network`
-- Karakter meta verisi ve isimler için `raw.githubusercontent.com/EnkaNetwork/API-docs`
-- Enka listelerinde olmayan isimler ve görseller için `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)). Yeni karakterler ve çoğu artifact set ismi buradan gelir.
-- GOOD dosyasını kontrol etmek için Genshin Optimizer'ın anahtar listeleri: `raw.githubusercontent.com/frzyc/genshin-optimizer`
+Uygulama yalnızca şu sitelere bağlanır:
 
-İki kaynakta da isim yoksa uygulama ham ID'yi saklar ve "çözülemedi" diye işaretler. Ayarlar sayfası bunları listeler. Kaynaklar güncellenince isimler kendiliğinden dolar.
+- Vitrinin ve görseller için `enka.network`
+- Karakter verisi ve isimler için `raw.githubusercontent.com/EnkaNetwork/API-docs`
+- Enka'da henüz olmayan isimler ve görseller için `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)). Yeni karakterler ve çoğu artifact set ismi buradan gelir.
+- Dışa aktarmayı kontrol etmek için Genshin Optimizer'ın listeleri: `raw.githubusercontent.com/frzyc/genshin-optimizer`
+
+Bir ismi henüz hiçbir kaynak bilmiyorsa uygulama ham ID'yi gösterir ve ayarlar sayfasında listeler. Kaynaklar güncellenince isim kendiliğinden gelir.
 
 ## Sınırlar
 
-- Yalnızca vitrindeki karakterler okunabilir, aynı anda 12 tane. Enka ve oyun böyle çalışıyor.
-- Enka'nın meta verisinden yeni bir karakterde yetenek sırası ve constellation yetenek bonusu Enka güncellenene kadar bilinmez. Karakter sayfası bunu belirtir.
-- İstatistikler Enka'nın bildirdiği oyun içi değerler. Uygulama bunları yeniden hesaplamaz. Enka'nın göndermediği bir istatistik 0 olarak görünür.
-- `/data`'yı yerel diskte tut. Ağ paylaşımındaki SQLite kilitlenebilir.
+- Yalnızca vitrindeki karakterler okunabilir, bir seferde 12 tane. Enka ve oyun böyle çalışıyor.
+- Enka'nın verisinden yeni bir karakterde yetenek sırası ve constellation'dan gelen yetenek bonusu Enka güncellenene kadar bilinmez. Karakter sayfası bunu belirtir.
+- İstatistikler oyundaki karakter ayrıntıları ekranının değerleri. Yalnızca savaşta geçerli olan etkiler dahil değil, uygulama da hiçbir şeyi yeniden hesaplamaz. Oyunun sıfır bildirdiği bir istatistik 0 görünür.
+- Veri klasörünü yerel bir diskte tut. Veritabanı ağ paylaşımında kilitlenebilir.
 
 ## Geliştirme
 
@@ -165,9 +177,9 @@ ruff check src tests
 DATA_DIR=./data python -m genshin_archive
 ```
 
-Testler `tests/fixtures` altındaki kaydedilmiş, anonimleştirilmiş yanıtlarla çevrimdışı çalışır. Ayrıca İngilizce ve Türkçe arayüz dosyalarında anahtarların ve yer tutucuların, iki README'de de başlıkların, tabloların ve kod bloklarının aynı olduğunu kontrol eder. `tests/test_good.py` GOOD dosyasını Genshin Optimizer'ın içe aktarma kurallarına göre denetler. Haftalık bir iş akışı `scripts/check_good_keys.py` betiğini çalıştırır: bilinen her karakter, silah ve set için üretilen anahtarı Optimizer'ın listeleriyle karşılaştırır, yazım farkı varsa hata verir.
+Testler `tests/fixtures` altındaki kaydedilmiş, anonimleştirilmiş yanıtlarla çevrimdışı çalışır. İngilizce ve Türkçe arayüz dosyalarının ve README'lerin birbirini izlediğini, GOOD dosyasının da Genshin Optimizer'ın içe aktarma kurallarına uyduğunu kontrol ederler. Haftalık bir iş akışı bilinen her karakter, silah ve set için üretilen anahtarları Optimizer'ın güncel listeleriyle karşılaştırır.
 
-Genshin Archive bir hayran projesi. HoYoverse ile bağlantısı yok. Genshin Impact ve varlıkları HoYoverse'in ticari markası.
+Genshin Archive bir hayran projesidir, HoYoverse ile bağlantısı yoktur. Genshin Impact ve ona ait içerikler HoYoverse'in ticari markalarıdır.
 
 ## Lisans
 

@@ -2,37 +2,33 @@
 
 [Türkçe](README.tr.md)
 
-Genshin Archive saves the character builds from a Genshin Impact profile showcase, keeps a dated history of them and lets AI assistants read them over MCP. It runs as a single Docker container on your own machine.
+Genshin Archive saves the character builds from your Genshin Impact profile showcase and keeps a dated history of them. You can browse them in your browser or let an AI assistant read them. It runs as a single Docker container on your own machine.
 
 > [!WARNING]
-> The web interface has no login unless you set `WEB_PASSWORD`, and anyone who can open it can also create MCP tokens. Keep it on your home network, or set a password before you expose it.
+> The web interface has no login unless you set `WEB_PASSWORD`. Anyone who can open it can see your builds and create AI assistant tokens. Keep it on your home network, or set a password before you open it to the internet.
 
 > [!NOTE]
 > This project is developed with AI coding assistants. The author directs the work and reviews every change.
 
 ![Character grid](docs/screenshots/profile.webp)
 
-## What it does
+## What you get
 
-You enter a UID and the app reads the characters in that player's in-game showcase (up to 12) from [Enka.Network](https://enka.network). There is no HoYoLAB login.
+Add your UID and the app reads the characters in your in-game showcase (up to 12) through [Enka.Network](https://enka.network). You don't log in to HoYoLAB or give the app any password.
 
-Each refresh saves a dated snapshot of a character's weapon, artifacts, stats, talents and constellation when any of them changed. Characters you take off the showcase keep their last snapshot, so you can swap characters in and out and archive your whole roster over time. The character page lists every snapshot and what changed between them: level, talents, weapon, and which artifact was replaced or upgraded.
+Every time a character's weapon, artifacts, stats, talents or constellation change, the app saves a dated snapshot. Characters you take off the showcase keep their last snapshot, so you can rotate characters through the showcase and build up your whole roster over time. Each character page lists the snapshots and what changed between them: level, talents, weapon, and which artifact you swapped or levelled.
 
-The Traveler gets one record per element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so they are only up to date on the element of the Traveler's latest snapshot. The page of any other Traveler element names that element and shows the date its own gear is from.
+A build shows splash art, weapon and artifact icons, the main stats, set bonuses and the crit value of each artifact. Open "All stats" for the full list you see on the game's character details screen: HP, ATK and DEF split into base and bonus, healing, shield strength, cooldown reduction, every DMG bonus and every resistance.
 
-Refreshing is manual unless you turn on auto refresh for a profile on its page, where you also set the interval (10 minutes or more). New profiles start with `AUTO_REFRESH_MINUTES`, 60 by default.
+The Traveler gets a separate page for each element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so only the element from your latest refresh shows your current gear. The other elements say which element was in the latest refresh and show the date their own gear is from.
 
-Builds are shown with splash art, weapon and artifact icons, the main stats, set bonuses and the crit value of each artifact. An "All stats" section below lists every stat Enka reports: HP, ATK and DEF split into base and bonus, plus healing, shield strength, cooldown reduction, all DMG bonuses and all resistances. Images are downloaded once and kept on disk.
+You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The grid filters by tag or element and sorts by level, constellation, crit value or last update. The weapons page lists the weapons your characters hold and who holds each one.
 
-You define your own tags, such as "main team" or "to build", each with a colour. A character can have any number of them. The grid filters by tag or element and sorts by level, constellation, crit value or last update. Every character also has a free-text note.
+You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
-The weapons page lists every weapon your archived characters hold, with the number of copies and who has them.
+You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
 
-The MCP server lets an AI assistant read builds, history and tags, start a refresh, and add or remove existing tags. It can't create or delete tags, edit notes or change build data. Each tag change it makes shows up in a log on the tags page, with an undo button.
-
-Builds can be exported in the GOOD format and imported into [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/), or downloaded as JSON with the full stats of every character. The GOOD export is checked against Genshin Optimizer's own key lists: a character, weapon or artifact set it doesn't know yet is left out and listed, because Genshin Optimizer would reject it or import the artifact as a different set.
-
-The interface comes in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the chosen language.
+The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
 | Character page | Turkish interface |
 |---|---|
@@ -40,11 +36,11 @@ The interface comes in English and Turkish. It follows your browser language, an
 
 ## What it doesn't do
 
-Genshin Archive tracks characters, not your inventory. Enka only sees what showcased characters are wearing, so the app can't tell you whether an artifact in your bag would be better. There is no damage calculator or artifact optimizer. For those, export to GOOD and use Genshin Optimizer.
+Genshin Archive tracks characters, not your inventory. Enka only sees what your showcased characters are wearing, so the app can't tell you whether an artifact in your bag would be better. It has no damage calculator or artifact optimizer. For that, export to Genshin Optimizer.
 
 ## Install
 
-The image is `ghcr.io/lvgvs/genshin-archive` for linux/amd64 and linux/arm64. Inside the container the app listens on port 8080 and keeps everything in `/data`.
+You need Docker. The image is `ghcr.io/lvgvs/genshin-archive` and runs on linux/amd64 and linux/arm64.
 
 ### Docker Compose
 
@@ -54,9 +50,9 @@ Download [compose.yaml](compose.yaml) and run:
 docker compose up -d
 ```
 
-Open `http://localhost:8780`. Data is written to `./data` next to the file.
+Open `http://localhost:8780`. Your data goes to the `data` folder next to the file.
 
-On ZimaOS or CasaOS you can paste the same file into Custom Install → Import → Docker Compose. Change the volume to `/DATA/AppData/genshin-archive:/data` so the data sits with your other apps.
+On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Docker Compose, and change the volume to `/DATA/AppData/genshin-archive:/data` so the data sits with your other apps.
 
 ### docker run
 
@@ -76,34 +72,42 @@ pip install git+https://github.com/lvgvs/genshin-archive@v0.2.0
 DATA_DIR=./data genshin-archive
 ```
 
+### Updating
+
+Change the version in the image name, then run `docker compose pull && docker compose up -d`. Your archive is converted to the new version on first start. Download a backup from the settings page first if you want a way back.
+
 ## First use
 
 1. In game, open the Paimon menu, go to your profile, choose Edit and put up to 12 characters in the Character Showcase.
-2. Turn on "Show Character Details". Without it Enka sees the showcase but not the builds.
-3. Add your UID in the app. It fetches the showcase right away.
-4. To archive more characters, swap them into the showcase and press "Refresh from showcase". Enka caches each profile for about a minute, and the button stays disabled until that time has passed.
+2. Turn on "Show Character Details". Without it the app sees which characters you showcase but not their builds.
+3. Add your UID in the app. It reads your showcase right away.
+4. To archive more characters, put them in the showcase and press "Refresh from showcase". Enka keeps each profile for about a minute, so the button waits until that time has passed.
+5. If you want the app to check on its own, tick "Auto refresh" on the profile page and set the interval, 10 minutes or longer.
 
-## Configuration
+## Container settings
 
-| Variable | Default | What it does |
+You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is set in the app.
+
+| Setting | Default | What it does |
 |---|---|---|
-| `WEB_PASSWORD` | not set | Turns on HTTP Basic login for the web interface. |
+| `WEB_PASSWORD` | empty | Asks for a username and password before showing the web interface. |
 | `WEB_USER` | `admin` | Username for that login. |
-| `DATA_DIR` | `/data` in the image | Where the database, game data and images are stored. |
-| `PORT` | `8080` | Port inside the container. |
-| `PUID` / `PGID` | `1000` | The container starts as root, gives `/data` to this user and group, then runs as them. |
-| `TZ` | UTC | Time zone for dates in the interface. |
-| `META_MAX_AGE_HOURS` | `24` | How often names and icon lists are downloaded again. |
-| `ENKA_USER_AGENT` | `genshin-archive/<version>` | User-Agent sent to Enka and the other sources. |
-| `AUTO_REFRESH_MINUTES` | `60` | Starting auto refresh interval for profiles that haven't set their own. At least 10. |
+| `TZ` | UTC | Time zone for dates in the interface, for example `Europe/Istanbul`. |
+| `PUID` / `PGID` | `1000` | User and group that own the files in the data folder. |
+| `DATA_DIR` | `/data` in the image | Where the app keeps its data. |
+| `PORT` | `8080` | Port inside the container. Change the left side of the port mapping instead if 8780 is taken. |
+| `AUTO_REFRESH_MINUTES` | `60` | Interval a profile starts with when you first turn on auto refresh. You can change it per profile in the app. |
+| `META_MAX_AGE_HOURS` | `24` | How often the app downloads new character, weapon and set names. |
+| `ENKA_USER_AGENT` | `genshin-archive/<version>` | Name the app sends to Enka and the other sites it reads. |
 
 ## Connecting an AI assistant
 
-MCP is closed until you create a token. On the settings page, under MCP access, give the token a name and tick the profiles it may see. The token is shown once; copy it then. Later you can tick or untick profiles, renew the token (the old one stops working at once) or delete it. Profiles you add afterwards aren't given to existing tokens.
+An AI assistant that supports MCP can read your builds, history and tags, refresh a profile, and add or remove tags you created. It can't create or delete tags, edit notes or change build data. Every tag change it makes appears in a log on the tags page with an undo button.
 
-![MCP tokens in the settings page](docs/screenshots/settings-mcp.webp)
-
-Then point an MCP client that supports Streamable HTTP at `http://<host>:8780/mcp` with the header `Authorization: Bearer <token>`. Most clients take a config like this:
+1. Open the settings page and go to MCP access.
+2. Give the new token a name, tick the profiles the assistant may see and create it.
+3. Copy the token. It's shown only once.
+4. Add the server to your assistant with the address `http://<host>:8780/mcp` and the header `Authorization: Bearer <token>`. Most assistants take a config like this:
 
 ```json
 {
@@ -116,44 +120,52 @@ Then point an MCP client that supports Streamable HTTP at `http://<host>:8780/mc
 }
 ```
 
-Every tool takes an optional `profile`: a UID or the in-game name. When the token sees one profile it can be left out. With several, the assistant gets each profile's UID, name, Adventure Rank and character count and can ask you which one you mean. If two profiles share a name, it uses the UID and tells them apart by those details. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element of the latest snapshot.
+![MCP tokens in the settings page](docs/screenshots/settings-mcp.webp)
 
-| Tool | Access | What it returns or does |
+You can come back to change which profiles a token sees, renew it if it leaked (the old one stops working at once) or delete it. A profile you add later isn't given to existing tokens until you tick it.
+
+If a token sees one profile, the assistant uses it without asking. If it sees several, you can name the profile by its in-game name or UID. When it isn't clear which one you mean, for example two accounts with the same name, the assistant gets each profile's UID, name, Adventure Rank and character count and can ask you. Characters can be named in English ("Hu Tao") or Turkish. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element from your latest refresh.
+
+The assistant gets these tools:
+
+| Tool | Access | What it does |
 |---|---|---|
-| `list_profiles` | read | Profiles this token can see: UID, in-game name, Adventure Rank, character count, last refresh and auto refresh. |
-| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Optional tag filter. |
-| `get_build` | read | One character in full: talents (base and constellation bonus), weapon, every stat Enka reports, artifacts with substats, set bonuses, tags and note. Optional `snapshot_id`. |
-| `get_build_history` | read | All snapshots of a character with the changes between them. |
-| `list_tags` | read | Tags with description, colour and members. |
-| `list_weapons` | read | Weapons on archived characters with the number of copies, owners, level and refinement. |
-| `export_good` | read | The latest builds as GOOD JSON, plus anything that was skipped. |
-| `refresh_profile` | starts a fetch | Asks the app to fetch the showcase from Enka. The app writes the data; the assistant only starts the fetch. |
-| `tag_character` | tag write | Adds an existing tag to a character. Logged and undoable. |
-| `untag_character` | tag write | Removes a tag from a character. Logged and undoable. |
+| `list_profiles` | read | Profiles the token can see: UID, in-game name, Adventure Rank, character count, last refresh and auto refresh. |
+| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by tag. |
+| `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats, set bonuses, tags and note. Can read an older snapshot. |
+| `get_build_history` | read | All snapshots of a character and what changed between them. |
+| `list_tags` | read | Your tags with description, colour and members. |
+| `list_weapons` | read | Weapons your characters hold, how many copies and who holds them. |
+| `export_good` | read | The latest builds in GOOD format, plus anything left out. |
+| `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
+| `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |
+| `untag_character` | tag change | Removes a tag from a character. Logged and undoable. |
 
-A name that neither data source knows yet appears as `#<id>` and is listed under `unresolved` in the tool output, so the assistant can say it doesn't know the item.
+If a name isn't known yet (a character from a new update, for example), the assistant sees `#<id>` and is told the item is unresolved, so it can say it doesn't know it instead of guessing.
 
-## Data and network
+## Backup and moving
 
-Everything lives in `/data`: `archive.db` (SQLite), `meta/` (name and icon lists) and `images/`. Each snapshot also keeps the raw Enka data for that character.
+The settings page downloads your whole archive as one backup file: profiles, snapshots, tags and notes. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
 
-The settings page can download the database as one backup file and restore it later, for example after moving to another machine. Images and name lists aren't in the backup; the app downloads them again.
+## Your data and the network
 
-The app only sends requests to these hosts:
+Everything stays in the data folder on your machine. Each snapshot also keeps the raw Enka data for that character.
 
-- `enka.network` for showcase data and images
-- `raw.githubusercontent.com/EnkaNetwork/API-docs` for character metadata and names
-- `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images missing from Enka's lists. New characters and most artifact set names come from here.
-- `raw.githubusercontent.com/frzyc/genshin-optimizer` for Genshin Optimizer's key lists, used to check the GOOD export
+The app only connects to these sites:
 
-If neither source has a name, the app stores the raw ID and marks it unresolved. The settings page lists these, and the names fill in once the sources update.
+- `enka.network` for your showcase and images
+- `raw.githubusercontent.com/EnkaNetwork/API-docs` for character data and names
+- `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images Enka doesn't have yet, such as new characters and most artifact set names
+- `raw.githubusercontent.com/frzyc/genshin-optimizer` for Genshin Optimizer's lists, used to check the export
+
+If no source knows a name yet, the app shows the raw ID and lists it on the settings page. The name fills in by itself once the sources update.
 
 ## Limits
 
 - Only showcased characters can be read, 12 at a time. Enka and the game work this way.
-- For a character newer than Enka's metadata, talent order and constellation talent bonus stay unknown until Enka updates. The character page says so.
-- Stats are the in-game values reported by Enka. The app doesn't recalculate them. A stat Enka leaves out is shown as 0.
-- Keep `/data` on a local disk. SQLite on a network share can lock up.
+- For a character newer than Enka's data, the talent order and constellation talent bonus stay unknown until Enka updates. The character page says so.
+- Stats are the values from the game's character details screen. Effects that only apply in combat aren't included, and the app doesn't recalculate anything. A stat the game reports as zero is shown as 0.
+- Keep the data folder on a local disk. The database can lock up on a network share.
 
 ## Development
 
@@ -165,7 +177,7 @@ ruff check src tests
 DATA_DIR=./data python -m genshin_archive
 ```
 
-Tests run offline against recorded, anonymised responses in `tests/fixtures`. They also check that the English and Turkish interface files have the same keys and placeholders, and that both READMEs have the same headings, tables and code blocks. `tests/test_good.py` checks the GOOD export against Genshin Optimizer's import rules. A weekly workflow runs `scripts/check_good_keys.py`, which compares export keys for every known character, weapon and set with Genshin Optimizer's lists and fails when a spelling differs.
+Tests run offline against recorded, anonymised responses in `tests/fixtures`. They also check that the English and Turkish interface files and READMEs stay in step, and that the GOOD export follows Genshin Optimizer's import rules. A weekly workflow compares export keys for every known character, weapon and set with Genshin Optimizer's current lists.
 
 Genshin Archive is a fan project and is not affiliated with HoYoverse. Genshin Impact and its assets are trademarks of HoYoverse.
 
