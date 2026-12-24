@@ -108,6 +108,8 @@ class MetaStore:
             return True
         if self.yatta.get(("en", "weapon")) and not all(self.weapon_types.values()):
             return True  # files from before weapon types were saved: fetch once more
+        if not self.pfps:
+            return True  # files from before profile pictures were read (1.2.0): fetch once more
         return time.time() - fetched > self.settings.meta_max_age_hours * 3600
 
     def status(self) -> dict[str, Any]:

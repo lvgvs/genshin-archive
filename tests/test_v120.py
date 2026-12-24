@@ -175,3 +175,14 @@ def test_picked_element_survives_enka_refresh(settings, transport, upstream):
     old_page = tc.get(f"/p/{UID}/c/10000118?snapshot={oldest['id']}").text
     assert "char-hero el-anemo" in old_page and "? Element" not in old_page
     tc.__exit__(None, None, None)
+
+
+def test_names_from_before_profile_pictures_are_fetched_again(settings, transport):
+    """An upgrade from 1.1.x has fresh name lists but no pfps.json: they count as stale, so the profile
+    picture appears without waiting for the next scheduled update."""
+    app, tc = started(settings, transport)
+    meta = app.state.presenter.meta
+    assert meta.pfps and not meta.is_stale()
+    meta.pfps = {}
+    assert meta.is_stale()
+    tc.__exit__(None, None, None)
