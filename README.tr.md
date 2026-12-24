@@ -28,7 +28,7 @@ Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde dur
 
 ![Silahlar](docs/screenshots/weapons.webp)
 
-Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifact'lar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Uygulama dosyadaki artifact ve silahları okur, karakterleri okumaz; karakterler yine Enka ve HoYoLAB'den gelir. Tek bir yükleme iki sayfayı, GOOD dışa aktarmayı ve MCP'yi besler, her yükleme öncekinin yerine geçer. Takılı bir parçayla eşleşen GOOD parçası bir kez gösterilir. Elle artifact ekleme formu yok.
+Artifact'lar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin; her sayfada 48 parça gösterilir. Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifact'lar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Uygulama dosyadaki artifact ve silahları okur, karakterleri okumaz; karakterler yine Enka ve HoYoLAB'den gelir. Tek bir yükleme iki sayfayı, GOOD dışa aktarmayı ve MCP'yi besler, her yükleme öncekinin yerine geçer. Takılı bir parçayla eşleşen GOOD parçası bir kez gösterilir. Elle artifact ekleme formu yok.
 
 Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
 
@@ -66,7 +66,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.1.0
+  ghcr.io/lvgvs/genshin-archive:1.1.1
 ```
 
 ### Docker olmadan
@@ -74,7 +74,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.1.0
+pip install git+https://github.com/lvgvs/genshin-archive@v1.1.1
 DATA_DIR=./data genshin-archive
 ```
 

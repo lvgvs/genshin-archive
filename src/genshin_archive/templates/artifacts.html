@@ -40,7 +40,22 @@
   </form>
 </section>
 
-<p class="muted small">{{ t('art.count', n=artifacts|length) }}</p>
+{% macro pagination() %}
+{% if pager.pages > 1 %}
+<nav class="pager" aria-label="{{ t('pager.label') }}">
+  {% if pager.prev %}<a href="{{ pager.prev }}" rel="prev">← {{ t('pager.prev') }}</a>{% else %}<span class="muted">← {{ t('pager.prev') }}</span>{% endif %}
+  {% set last = namespace(n=0) %}
+  {% for n, url in pager.links %}
+    {% if n - last.n > 1 %}<span class="muted">…</span>{% endif %}
+    {% if n == pager.page %}<span class="current" aria-current="page">{{ n }}</span>{% else %}<a href="{{ url }}">{{ n }}</a>{% endif %}
+    {% set last.n = n %}
+  {% endfor %}
+  {% if pager.next %}<a href="{{ pager.next }}" rel="next">{{ t('pager.next') }} →</a>{% else %}<span class="muted">{{ t('pager.next') }} →</span>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}
+<p class="muted small">{{ t('art.count', n=total) }}{% if pager.pages > 1 %} · {{ t('pager.of', page=pager.page, pages=pager.pages) }}{% endif %}</p>
+{{ pagination() }}
 <section class="artifacts">
   {% for a in artifacts %}
   {{ artifact_card(a, profile.uid) }}
@@ -48,4 +63,5 @@
   <p class="empty">{{ t('art.empty') }}</p>
   {% endfor %}
 </section>
+{{ pagination() }}
 {% endblock %}

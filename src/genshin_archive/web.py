@@ -202,9 +202,12 @@ ARTIFACT_SORTS = ("cv", "level", "set", "character")
 SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
 
 
+ARTIFACTS_PER_PAGE = 48
+
+
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
 async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
-                         sort: str = "cv", where: str = "") -> HTMLResponse:
+                         sort: str = "cv", where: str = "", page: int = 1) -> HTMLResponse:
     profile = profile_or_404(request, uid)
     lang = lang_of(request)
     archive = archive_of(request)
@@ -236,7 +239,20 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
         "character": lambda a: (owner(a), slot_index(a)),
     }[sort]
     shown.sort(key=order)
-    return render(request, "artifacts.html", profile=profile, artifacts=shown, slots=SLOT_KEYS, slot=slot,
+    pages = max(1, -(-len(shown) // ARTIFACTS_PER_PAGE))
+    page = min(max(page, 1), pages)
+    keep = {k: v for k, v in (("slot", slot), ("set", set), ("main", main), ("sort", sort), ("where", where)) if v}
+
+    def page_url(n: int) -> str:
+        return "?" + urlencode({**keep, "page": n} if n > 1 else keep)
+
+    pager = {"page": page, "pages": pages, "prev": page_url(page - 1) if page > 1 else None,
+             "next": page_url(page + 1) if page < pages else None,
+             "links": [(n, page_url(n)) for n in range(1, pages + 1)
+                       if n in (1, pages) or abs(n - page) <= 2]}
+    start = (page - 1) * ARTIFACTS_PER_PAGE
+    return render(request, "artifacts.html", profile=profile, artifacts=shown[start:start + ARTIFACTS_PER_PAGE],
+                  total=len(shown), pager=pager, slots=SLOT_KEYS, slot=slot,
                   sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
                   sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS},
                   where=where, good_count=len(good), good_at=good[0]["imported_at"] if good else None,

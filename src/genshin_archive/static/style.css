@@ -322,3 +322,8 @@ textarea[name=cookie] { width: 100%; font-family: ui-monospace, monospace; font-
 .account-card:has(input:checked) { border-color: var(--gold, #e0b04a); }
 .hoyolab-done p { margin: .4rem 0; }
 .good-import + .weapon-list { margin-top: 1rem; }
+.pager { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; margin: .8rem 0; }
+.pager a, .pager span { padding: .2rem .6rem; border-radius: 7px; border: 1px solid transparent; }
+.pager a { border-color: var(--line); background: var(--bg2); }
+.pager a:hover { text-decoration: none; border-color: var(--gold); }
+.pager .current { border-color: var(--gold); color: var(--gold); font-weight: 600; }

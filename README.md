@@ -28,7 +28,7 @@ The weapons page lists the weapons your characters hold and who holds each one. 
 
 ![Weapons](docs/screenshots/weapons.webp)
 
-The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. The app reads its artifacts and weapons, never its characters, which keep coming from Enka and HoYoLAB. One upload feeds both pages, the GOOD export and MCP; each upload replaces the previous one. A GOOD piece that matches a worn one is shown once. There is no form for adding artifacts by hand.
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character, 48 pieces a page. Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. The app reads its artifacts and weapons, never its characters, which keep coming from Enka and HoYoLAB. One upload feeds both pages, the GOOD export and MCP; each upload replaces the previous one. A GOOD piece that matches a worn one is shown once. There is no form for adding artifacts by hand.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
@@ -66,7 +66,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.1.0
+  ghcr.io/lvgvs/genshin-archive:1.1.1
 ```
 
 ### Without Docker
@@ -74,7 +74,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.1.0
+pip install git+https://github.com/lvgvs/genshin-archive@v1.1.1
 DATA_DIR=./data genshin-archive
 ```
 

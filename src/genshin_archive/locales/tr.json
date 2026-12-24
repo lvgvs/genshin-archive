@@ -337,5 +337,9 @@
   "good.delete": "GOOD içe aktarmasını kaldır",
   "weapons.note_good": "GOOD içe aktarmandan {total} silah ({date}), {free} tanesi çantada. Kimin hangi silahı taşıdığı o dosyadaki haliyle gösteriliyor; dosyadan yeni bir karakter kaydı başka bir silah gösterebilir.",
   "weapons.note_snapshots": "Yalnızca arşivdeki karakterlerinin taktığı silahlar, her karakterin son kaydındaki haliyle. Enka ve HoYoLAB çantayı göstermez. Bütün envanterini görmek için GOOD dosyası yükle.",
-  "weapons.bag": "Çantada"
+  "weapons.bag": "Çantada",
+  "pager.label": "Sayfalar",
+  "pager.prev": "Önceki",
+  "pager.next": "Sonraki",
+  "pager.of": "sayfa {page} / {pages}"
 }

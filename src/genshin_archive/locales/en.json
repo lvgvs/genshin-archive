@@ -337,5 +337,9 @@
   "good.delete": "Remove GOOD import",
   "weapons.note_good": "{total} weapons from your GOOD import ({date}), {free} of them in the bag. Who holds what is as of that file; a character entry newer than the file can show another weapon.",
   "weapons.note_snapshots": "Only the weapons your archived characters hold, as of each character's latest entry. Enka and HoYoLAB don't show the bag. Upload a GOOD file to see your whole inventory.",
-  "weapons.bag": "In the bag"
+  "weapons.bag": "In the bag",
+  "pager.label": "Pages",
+  "pager.prev": "Previous",
+  "pager.next": "Next",
+  "pager.of": "page {page} of {pages}"
 }

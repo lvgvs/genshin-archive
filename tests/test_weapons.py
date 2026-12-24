@@ -183,3 +183,26 @@ def test_migration_drops_the_manual_inventory(settings, transport):
         cols = {r[1] for r in c.execute("PRAGMA table_info(profiles)")}
     assert "good_weapons" in tables and not any(t.startswith("weapon_") for t in tables)
     assert "weapon_mode" not in cols and archive2.get_profile(UID) and archive2.list_characters(pid)
+
+
+def test_artifacts_page_is_paged(settings, transport):
+    """48 pieces a page; filters and sort carry over to the page links, an out-of-range page shows the last."""
+    app, tc, archive, pid = client(settings, transport)
+    piece = {"setKey": "GladiatorsFinale", "slotKey": "flower", "level": 20, "rarity": 5, "mainStatKey": "hp",
+             "location": "", "lock": False, "substats": [{"key": "critRate_", "value": 3.9}]}
+    doc = good_file([])
+    doc["artifacts"] = [dict(piece, level=i % 21) for i in range(100)]
+    upload(tc, doc, back="artifacts")
+    worn = sum(len(c["data"]["artifacts"]) for c in archive.list_characters(pid))
+    total = worn + 100
+    first = tc.get(f"/p/{UID}/artifacts?sort=level").text
+    assert f"{total} pieces" in first and "page 1 of 3" in first
+    assert first.count('class="artifact ') == 48
+    assert 'href="?sort=level&amp;page=2"' in first
+    last = tc.get(f"/p/{UID}/artifacts?sort=level&page=99").text
+    assert "page 3 of 3" in last and last.count('class="artifact ') == total - 96
+    one = tc.get(f"/p/{UID}/artifacts?slot=plume").text
+    assert 'class="pager"' not in one
+    tc.cookies.set("lang", "tr")
+    assert "sayfa 1 / 3" in tc.get(f"/p/{UID}/artifacts").text
+    tc.__exit__(None, None, None)
