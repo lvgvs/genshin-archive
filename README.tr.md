@@ -5,7 +5,7 @@
 Genshin Archive, Genshin Impact profil vitrinindeki karakter build'lerini kaydeder, tarihli geçmişini tutar ve yapay zeka asistanlarının bunları MCP üzerinden okumasını sağlar. Kendi makinende tek bir Docker konteyneri olarak çalışır.
 
 > [!WARNING]
-> `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok. Uygulamayı ev ağında tut ya da dışarı açmadan önce şifre koy.
+> `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok ve arayüzü açabilen herkes MCP token'ı da oluşturabilir. Uygulamayı ev ağında tut ya da dışarı açmadan önce şifre koy.
 
 > [!NOTE]
 > Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği inceliyor.
@@ -48,7 +48,7 @@ Genshin Archive envanteri değil, karakterleri takip eder. Enka yalnızca vitrin
 
 ### Docker Compose
 
-[compose.yaml](compose.yaml) dosyasını indir. `CHANGE_ME_long_random_token` yerine kendi token'ını yaz (`openssl rand -hex 32`) ya da MCP kapalı kalsın istiyorsan o satırı sil. Sonra çalıştır:
+[compose.yaml](compose.yaml) dosyasını indir ve çalıştır:
 
 ```sh
 docker compose up -d
@@ -63,7 +63,6 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 ```sh
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
-  -e MCP_TOKEN="$(openssl rand -hex 32)" \
   --restart unless-stopped \
   ghcr.io/lvgvs/genshin-archive:0.1.1
 ```
@@ -74,7 +73,7 @@ Python 3.12 ya da üstüyle:
 
 ```sh
 pip install git+https://github.com/lvgvs/genshin-archive@v0.1.1
-DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
+DATA_DIR=./data genshin-archive
 ```
 
 ## İlk kullanım
@@ -88,7 +87,6 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 
 | Değişken | Varsayılan | Ne yapar |
 |---|---|---|
-| `MCP_TOKEN` | yok | `/mcp` adresindeki MCP sunucusunu açar. İstemciler `Authorization: Bearer <token>` gönderir. Ayarlı değilse `/mcp` 503 döner. |
 | `WEB_PASSWORD` | yok | Web arayüzü için HTTP Basic girişini açar. |
 | `WEB_USER` | `admin` | Bu girişin kullanıcı adı. |
 | `DATA_DIR` | imajda `/data` | Veritabanının, oyun verisinin ve görsellerin durduğu yer. |
@@ -101,24 +99,26 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 
 ## Yapay zeka asistanı bağlama
 
-Streamable HTTP destekleyen bir MCP istemcisini `http://<host>:8780/mcp` adresine yönlendir ve `Authorization: Bearer <MCP_TOKEN>` başlığını ekle. Çoğu istemci şuna benzer bir ayar alır:
+Bir token oluşturana kadar MCP kapalıdır. Ayarlar sayfasındaki MCP erişimi bölümünde token'a bir ad ver ve görebileceği profilleri işaretle. Token yalnızca bir kez gösterilir, o anda kopyala. Sonradan profilleri işaretleyip kaldırabilir, token'ı yenileyebilir (eskisi hemen çalışmaz hale gelir) ya da silebilirsin. Sonradan eklediğin profiller mevcut token'lara verilmez.
+
+Sonra Streamable HTTP destekleyen bir MCP istemcisini `Authorization: Bearer <token>` başlığıyla `http://<host>:8780/mcp` adresine yönlendir. Çoğu istemci şuna benzer bir ayar alır:
 
 ```json
 {
   "mcpServers": {
     "genshin-archive": {
       "url": "http://192.168.1.10:8780/mcp",
-      "headers": { "Authorization": "Bearer <MCP_TOKEN>" }
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
 ```
 
-Arşivde tek profil varsa hiçbir araca `uid` vermek gerekmez. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kayıttaki element seçilir.
+Her araç isteğe bağlı bir `profile` alır: UID ya da oyundaki ad. Token tek profil görüyorsa verilmesi gerekmez. Birden fazla profil varsa asistan UID ve ad listesini alır ve hangisini kastettiğini sana sorabilir. Karakteri İngilizce ("Hu Tao"), Türkçe ya da `list_characters`'taki anahtarla belirtebilirsin. Gezgin elementiyle birlikte anılır, örneğin "Traveler (Anemo)". Yalnızca "Traveler" yazarsan en son kayıttaki element seçilir.
 
 | Araç | Erişim | Ne döndürür ya da yapar |
 |---|---|---|
-| `list_profiles` | okuma | Kayıtlı UID'ler: takma ad, Macera Seviyesi, karakter sayısı ve son yenileme. |
+| `list_profiles` | okuma | Bu token'ın görebildiği profiller: UID, oyundaki ad, Macera Seviyesi, karakter sayısı, son yenileme ve otomatik yenileme. |
 | `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. İsteğe bağlı etiket süzgeci. |
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler (taban ve constellation bonusu), silah, Enka'nın bildirdiği bütün istatistikler, yan statlarıyla artifact'lar, set bonusları, etiketler ve not. İsteğe bağlı `snapshot_id`. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarındaki değişiklikler. |

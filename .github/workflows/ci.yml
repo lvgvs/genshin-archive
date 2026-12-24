@@ -33,7 +33,7 @@ jobs:
         run: |
           set -euo pipefail
           docker build -t genshin-archive:ci .
-          docker run -d --name ga -p 8080:8080 -e MCP_TOKEN=ci-token genshin-archive:ci
+          docker run -d --name ga -p 8080:8080 genshin-archive:ci
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:8080/healthz; then break; fi
             sleep 1

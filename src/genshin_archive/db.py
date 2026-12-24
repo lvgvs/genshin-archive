@@ -85,6 +85,22 @@ CREATE TABLE notes (
 SCHEMA_V2 = """
 ALTER TABLE profiles ADD COLUMN auto_refresh INTEGER NOT NULL DEFAULT 0;
 ALTER TABLE profiles ADD COLUMN auto_refresh_minutes INTEGER;
+
+CREATE TABLE mcp_tokens (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    token_hash TEXT NOT NULL UNIQUE,
+    hint TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    rotated_at TEXT,
+    last_used_at TEXT
+);
+
+CREATE TABLE mcp_token_profiles (
+    token_id INTEGER NOT NULL REFERENCES mcp_tokens(id) ON DELETE CASCADE,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    PRIMARY KEY (token_id, profile_id)
+);
 """
 
 TRAVELERS = ("10000005", "10000007")

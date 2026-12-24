@@ -14,7 +14,7 @@ MIN_AUTO_REFRESH = 10
 @dataclass(frozen=True)
 class Settings:
     data_dir: Path
-    mcp_token: str | None = None
+    legacy_mcp_env: bool = False  # MCP_TOKEN is still set from an older setup; it is ignored now
     web_user: str = "admin"
     web_password: str | None = None
     user_agent: str = f"genshin-archive/{__version__}"
@@ -50,7 +50,7 @@ def load_settings() -> Settings:
     ua = _blank_to_none(os.environ.get("ENKA_USER_AGENT"))
     return Settings(
         data_dir=Path(os.environ.get("DATA_DIR", default_dir)).resolve(),
-        mcp_token=_blank_to_none(os.environ.get("MCP_TOKEN")),
+        legacy_mcp_env=bool(_blank_to_none(os.environ.get("MCP_TOKEN"))),
         web_user=_blank_to_none(os.environ.get("WEB_USER")) or "admin",
         web_password=_blank_to_none(os.environ.get("WEB_PASSWORD")),
         user_agent=ua or f"genshin-archive/{__version__}",

@@ -8,15 +8,49 @@
   <p>{% for code in langs %}<a class="chip {% if code == lang %}active{% endif %}" href="/lang/{{ code }}?next=/settings">{{ t('lang.' ~ code) }}</a> {% endfor %}</p>
 </section>
 
-<section class="panel">
+<section class="panel" id="mcp">
   <h2>{{ t('settings.mcp') }}</h2>
-  {% if mcp_enabled %}
-    <p>{{ t('settings.mcp_on') }}</p>
-    <p><code>{{ mcp_url }}</code></p>
-    <p class="muted small">{{ t('settings.mcp_how') }}</p>
-  {% else %}
-    <p>{{ t('settings.mcp_off') }}</p>
+  <p class="small">{{ t('settings.mcp_intro') }}</p>
+  <p><code>{{ mcp_url }}</code></p>
+  {% if legacy_mcp_env %}<div class="flash info small">{{ t('settings.mcp_legacy_env') }}</div>{% endif %}
+  {% if new_secret %}
+  <div class="flash ok new-token">
+    <p>{{ t('settings.token_shown_once', name=new_secret_name) }}</p>
+    <p><code class="secret">{{ new_secret }}</code></p>
+  </div>
   {% endif %}
+
+  {% for tok in tokens %}
+  <div class="token">
+    <form method="post" action="/settings/tokens/{{ tok.id }}">
+      <div class="token-head">
+        <input type="text" name="name" value="{{ tok.name }}" maxlength="60" required aria-label="{{ t('settings.token_name') }}">
+        <span class="muted tiny">ga_…{{ tok.hint }} · {{ t('settings.token_created') }} {{ tok.created_at|localdate }}{% if tok.rotated_at %} · {{ t('settings.token_rotated') }} {{ tok.rotated_at|localdate }}{% endif %} · {{ t('settings.token_used') }} {{ tok.last_used_at|localtime if tok.last_used_at else t('settings.token_never') }}</span>
+      </div>
+      <div class="token-profiles">
+        {% for p in profiles %}<label class="toggle"><input type="checkbox" name="profile" value="{{ p.id }}" {% if p.id in tok.profiles %}checked{% endif %}> {{ p.nickname or p.uid }} <span class="muted tiny">{{ p.uid }}</span></label>{% endfor %}
+        {% if not profiles %}<span class="muted small">{{ t('settings.token_no_profiles') }}</span>{% endif %}
+      </div>
+      <button type="submit" class="small-btn">{{ t('settings.token_save') }}</button>
+    </form>
+    <div class="token-actions">
+      <form method="post" action="/settings/tokens/{{ tok.id }}/rotate" onsubmit='return confirm({{ t("settings.token_rotate_confirm")|tojson }})'><button type="submit" class="small-btn ghost">{{ t('settings.token_rotate') }}</button></form>
+      <form method="post" action="/settings/tokens/{{ tok.id }}/delete" onsubmit='return confirm({{ t("settings.token_delete_confirm")|tojson }})'><button type="submit" class="small-btn danger ghost">{{ t('settings.token_delete') }}</button></form>
+    </div>
+  </div>
+  {% else %}
+  <p class="muted small">{{ t('settings.token_none') }}</p>
+  {% endfor %}
+
+  <h3>{{ t('settings.token_new') }}</h3>
+  <form method="post" action="/settings/tokens" class="token new">
+    <input type="text" name="name" maxlength="60" required placeholder="{{ t('settings.token_name_example') }}" aria-label="{{ t('settings.token_name') }}">
+    <div class="token-profiles">
+      {% for p in profiles %}<label class="toggle"><input type="checkbox" name="profile" value="{{ p.id }}"> {{ p.nickname or p.uid }} <span class="muted tiny">{{ p.uid }}</span></label>{% endfor %}
+    </div>
+    <button type="submit" class="small-btn">{{ t('settings.token_create') }}</button>
+  </form>
+  <p class="muted small">{{ t('settings.mcp_how') }}</p>
 </section>
 
 <section class="panel">

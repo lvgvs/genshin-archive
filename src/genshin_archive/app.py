@@ -25,6 +25,7 @@ from .mcp_server import create_mcp
 from .meta import MetaStore
 from .presenter import Presenter
 from .service import Archive
+from .tokens import TokenStore, current_grants
 from .web import router
 
 log = logging.getLogger("genshin_archive")
@@ -42,26 +43,29 @@ async def _send_json(send: Any, status: int, body: dict[str, Any], headers: list
 
 
 class Dispatcher:
-    """Routes /mcp to the MCP app (bearer token) and everything else to the web app."""
+    """Routes /mcp to the MCP app (bearer token from Settings) and everything else to the web app."""
 
-    def __init__(self, web: FastAPI, mcp_app: Any, token: str | None):
+    def __init__(self, web: FastAPI, mcp_app: Any, tokens: TokenStore):
         self.web = web
         self.mcp_app = mcp_app
-        self.token = token
+        self.tokens = tokens
         self.state = web.state  # convenient for tests
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         path = scope.get("path", "")
         if scope["type"] == "http" and (path == "/mcp" or path.startswith("/mcp/")):
-            if not self.token:
-                await _send_json(send, 503, {"error": "MCP is disabled. Set MCP_TOKEN to enable it."})
-                return
             headers = dict(scope.get("headers") or [])
             auth = headers.get(b"authorization", b"").decode("latin-1")
-            if not (auth.startswith("Bearer ") and secrets.compare_digest(auth[7:].strip(), self.token)):
-                await _send_json(send, 401, {"error": "unauthorized"}, [(b"www-authenticate", b"Bearer")])
+            grants = self.tokens.authenticate(auth[7:].strip()) if auth.startswith("Bearer ") else None
+            if grants is None:
+                await _send_json(send, 401, {"error": "unauthorized", "hint": "Create a token in Settings > MCP access."},
+                                 [(b"www-authenticate", b"Bearer")])
                 return
-            await self.mcp_app(scope, receive, send)
+            reset = current_grants.set(grants)
+            try:
+                await self.mcp_app(scope, receive, send)
+            finally:
+                current_grants.reset(reset)
             return
         await self.web(scope, receive, send)
 
@@ -75,6 +79,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     archive = Archive(settings, db, meta, client)
     presenter = Presenter(meta)
     images = ImageCache(settings, client)
+    tokens = TokenStore(db)
     mcp = create_mcp(archive, presenter)
     mcp_app = mcp.streamable_http_app(streamable_http_path="/mcp", stateless_http=True, json_response=True,
                                       host="0.0.0.0")
@@ -99,6 +104,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     web.state.images = images
     web.state.client = client
     web.state.meta = meta
+    web.state.tokens = tokens
 
     @web.middleware("http")
     async def guard(request: Request, call_next: Any) -> Response:
@@ -117,7 +123,7 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
     web.mount("/static", StaticFiles(directory=str(resources.files("genshin_archive").joinpath("static"))),
               name="static")
     web.include_router(router)
-    return Dispatcher(web, mcp_app, settings.mcp_token)
+    return Dispatcher(web, mcp_app, tokens)
 
 
 async def _auto_refresh_loop(archive: Archive) -> None:

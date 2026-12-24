@@ -10,6 +10,7 @@ from mcp import Client
 
 from genshin_archive.app import create_app
 from genshin_archive.mcp_server import create_mcp
+from genshin_archive.tokens import current_grants
 
 from .conftest import UID
 
@@ -111,10 +112,9 @@ def test_images_cached_and_validated(settings, transport, upstream):
 
 def test_mcp_auth(settings, transport):
     with client_for(settings, transport) as tc:
-        assert tc.post("/mcp", json={}).status_code == 401
-        assert tc.post("/mcp", json={}, headers={"authorization": "Bearer wrong"}).status_code == 401
-    with client_for(replace(settings, mcp_token=None), transport) as tc:
-        assert tc.post("/mcp", json={}).status_code == 503
+        assert tc.post("/mcp", json={}).status_code == 401  # no tokens yet: closed
+        assert tc.post("/mcp", json={}, headers={"authorization": "Bearer ga_wrong"}).status_code == 401
+        assert "Settings" in tc.post("/mcp", json={}).json()["hint"]
 
 
 def test_mcp_tools_in_process(settings, transport):
@@ -124,6 +124,7 @@ def test_mcp_tools_in_process(settings, transport):
         archive = app.state.archive
         archive.create_tag(archive.get_profile(UID)["id"], "Main team")
         mcp = create_mcp(archive, app.state.presenter)
+        current_grants.set(frozenset({archive.get_profile(UID)["id"]}))
 
         async def scenario():
             async with Client(mcp) as c:
@@ -153,9 +154,10 @@ def test_mcp_over_http(settings, transport):
     app = create_app(settings, transport)
     with TestClient(app, base_url="http://archive.local") as tc:
         add_profile(tc)
+        token = app.state.tokens.create("test", {app.state.archive.get_profile(UID)["id"]})
         init = tc.post(
             "/mcp",
-            headers={"authorization": "Bearer test-token", "accept": "application/json, text/event-stream"},
+            headers={"authorization": f"Bearer {token}", "accept": "application/json, text/event-stream"},
             json={"jsonrpc": "2.0", "id": 1, "method": "initialize",
                   "params": {"protocolVersion": "2025-06-18", "capabilities": {},
                              "clientInfo": {"name": "t", "version": "1"}}},

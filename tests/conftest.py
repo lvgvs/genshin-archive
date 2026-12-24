@@ -76,7 +76,7 @@ def upstream() -> FakeUpstream:
 
 @pytest.fixture
 def settings(tmp_path: Path) -> Settings:
-    return Settings(data_dir=tmp_path / "data", mcp_token="test-token")
+    return Settings(data_dir=tmp_path / "data")
 
 
 @pytest.fixture

@@ -268,3 +268,12 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .weapon-list .panel { margin: 0; }
 .auto-refresh input.minutes { width: 4.5rem; }
 .auto-refresh label { display: inline-flex; gap: .3rem; align-items: center; }
+.token { border-top: 1px solid var(--line); padding: .8rem 0; display: grid; gap: .5rem; }
+.token form { display: grid; gap: .5rem; }
+.token-head { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; }
+.token-head input { max-width: 260px; }
+.token-profiles { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+.token-profiles .toggle { display: inline-flex; gap: .35rem; align-items: center; font-size: .9rem; }
+.token-actions { display: flex; gap: .5rem; }
+.new-token code.secret { word-break: break-all; user-select: all; }
+.token form button, .token.new button { justify-self: start; }

@@ -19,6 +19,7 @@ from .good import export_good
 from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter
 from .service import Archive, ArchiveError
+from .tokens import TokenError
 
 templates = Jinja2Templates(directory=str(resources.files("genshin_archive").joinpath("templates")))
 router = APIRouter()
@@ -57,7 +58,6 @@ def lang_of(request: Request) -> str:
 
 def render(request: Request, name: str, **ctx: Any) -> HTMLResponse:
     lang = lang_of(request)
-    settings = request.app.state.settings
 
     def t(key: str, **kw: Any) -> str:
         return translate(lang, key, **kw)
@@ -68,7 +68,6 @@ def render(request: Request, name: str, **ctx: Any) -> HTMLResponse:
         langs=LANGS,
         t=t,
         version=__version__,
-        mcp_enabled=bool(settings.mcp_token),
         current_url=str(request.url.path) + (f"?{request.url.query}" if request.url.query else ""),
         flash=flash_message(request, t),
     )
@@ -313,6 +312,10 @@ async def good_json(request: Request, uid: str) -> Response:
 
 @router.get("/settings", response_class=HTMLResponse)
 async def settings_page(request: Request) -> HTMLResponse:
+    return settings_view(request)
+
+
+def settings_view(request: Request, **extra: Any) -> HTMLResponse:
     archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
     unresolved: list[dict[str, Any]] = []
     for profile in archive.list_profiles():
@@ -328,7 +331,55 @@ async def settings_page(request: Request) -> HTMLResponse:
                   auto_minutes=settings.auto_refresh_minutes,
                   meta_time=datetime.fromtimestamp(meta_status["fetched_at"]).strftime("%Y-%m-%d %H:%M")
                   if meta_status["fetched_at"] else None,
-                  web_auth=bool(settings.web_password), mcp_url=str(request.base_url).rstrip("/") + "/mcp")
+                  web_auth=bool(settings.web_password), mcp_url=str(request.base_url).rstrip("/") + "/mcp",
+                  tokens=request.app.state.tokens.list(), profiles=archive.list_profiles(),
+                  legacy_mcp_env=settings.legacy_mcp_env, **extra)
+
+
+def _profile_ids(form: Any) -> set[int]:
+    return {int(v) for v in form.getlist("profile") if str(v).isdigit()}
+
+
+@router.post("/settings/tokens", response_class=HTMLResponse)
+async def create_token(request: Request) -> Response:
+    form = await request.form()
+    try:
+        secret = request.app.state.tokens.create(str(form.get("name", "")), _profile_ids(form))
+    except TokenError as exc:
+        return redirect("/settings", err=exc.code)
+    return no_store(settings_view(request, new_secret=secret, new_secret_name=" ".join(str(form.get("name", "")).split())))
+
+
+@router.post("/settings/tokens/{token_id}")
+async def update_token(request: Request, token_id: int) -> RedirectResponse:
+    form = await request.form()
+    try:
+        request.app.state.tokens.update(token_id, str(form.get("name", "")), _profile_ids(form))
+    except TokenError as exc:
+        return redirect("/settings", err=exc.code)
+    return redirect("/settings", ok="token_saved")
+
+
+@router.post("/settings/tokens/{token_id}/rotate", response_class=HTMLResponse)
+async def rotate_token(request: Request, token_id: int) -> Response:
+    tokens = request.app.state.tokens
+    try:
+        secret = tokens.rotate(token_id)
+    except TokenError as exc:
+        return redirect("/settings", err=exc.code)
+    name = next((t["name"] for t in tokens.list() if t["id"] == token_id), "")
+    return no_store(settings_view(request, new_secret=secret, new_secret_name=name))
+
+
+def no_store(response: Response) -> Response:
+    response.headers["Cache-Control"] = "no-store"
+    return response
+
+
+@router.post("/settings/tokens/{token_id}/delete")
+async def delete_token(request: Request, token_id: int) -> RedirectResponse:
+    request.app.state.tokens.delete(token_id)
+    return redirect("/settings", ok="token_deleted")
 
 
 @router.get("/settings/backup")

@@ -5,7 +5,7 @@
 Genshin Archive saves the character builds from a Genshin Impact profile showcase, keeps a dated history of them and lets AI assistants read them over MCP. It runs as a single Docker container on your own machine.
 
 > [!WARNING]
-> The web interface has no login unless you set `WEB_PASSWORD`. Keep it on your home network, or set a password before you expose it.
+> The web interface has no login unless you set `WEB_PASSWORD`, and anyone who can open it can also create MCP tokens. Keep it on your home network, or set a password before you expose it.
 
 > [!NOTE]
 > This project is developed with AI coding assistants. The author directs the work and reviews every change.
@@ -48,7 +48,7 @@ The image is `ghcr.io/lvgvs/genshin-archive` for linux/amd64 and linux/arm64. In
 
 ### Docker Compose
 
-Download [compose.yaml](compose.yaml). Replace `CHANGE_ME_long_random_token` with your own token (`openssl rand -hex 32`), or delete that line to keep MCP off. Then run:
+Download [compose.yaml](compose.yaml) and run:
 
 ```sh
 docker compose up -d
@@ -63,7 +63,6 @@ On ZimaOS or CasaOS you can paste the same file into Custom Install â†’ Import â
 ```sh
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
-  -e MCP_TOKEN="$(openssl rand -hex 32)" \
   --restart unless-stopped \
   ghcr.io/lvgvs/genshin-archive:0.1.1
 ```
@@ -74,7 +73,7 @@ With Python 3.12 or newer:
 
 ```sh
 pip install git+https://github.com/lvgvs/genshin-archive@v0.1.1
-DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
+DATA_DIR=./data genshin-archive
 ```
 
 ## First use
@@ -88,7 +87,6 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 
 | Variable | Default | What it does |
 |---|---|---|
-| `MCP_TOKEN` | not set | Turns on the MCP server at `/mcp`. Clients send `Authorization: Bearer <token>`. Without it `/mcp` answers 503. |
 | `WEB_PASSWORD` | not set | Turns on HTTP Basic login for the web interface. |
 | `WEB_USER` | `admin` | Username for that login. |
 | `DATA_DIR` | `/data` in the image | Where the database, game data and images are stored. |
@@ -101,24 +99,26 @@ DATA_DIR=./data MCP_TOKEN=change-me genshin-archive
 
 ## Connecting an AI assistant
 
-Point an MCP client that supports Streamable HTTP at `http://<host>:8780/mcp` and add the header `Authorization: Bearer <MCP_TOKEN>`. Most clients take a config like this:
+MCP is closed until you create a token. On the settings page, under MCP access, give the token a name and tick the profiles it may see. The token is shown once; copy it then. Later you can tick or untick profiles, renew the token (the old one stops working at once) or delete it. Profiles you add afterwards aren't given to existing tokens.
+
+Then point an MCP client that supports Streamable HTTP at `http://<host>:8780/mcp` with the header `Authorization: Bearer <token>`. Most clients take a config like this:
 
 ```json
 {
   "mcpServers": {
     "genshin-archive": {
       "url": "http://192.168.1.10:8780/mcp",
-      "headers": { "Authorization": "Bearer <MCP_TOKEN>" }
+      "headers": { "Authorization": "Bearer <token>" }
     }
   }
 }
 ```
 
-When the archive holds a single profile, no tool needs a `uid`. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element of the latest snapshot.
+Every tool takes an optional `profile`: a UID or the in-game name. When the token sees one profile it can be left out. With several, the assistant gets the list of UIDs and names and can ask you which one you mean. Characters can be named in English ("Hu Tao"), in Turkish, or by the key from `list_characters`. The Traveler is named with its element, for example "Traveler (Anemo)"; plain "Traveler" means the element of the latest snapshot.
 
 | Tool | Access | What it returns or does |
 |---|---|---|
-| `list_profiles` | read | Stored UIDs with nickname, Adventure Rank, character count and last refresh. |
+| `list_profiles` | read | Profiles this token can see: UID, in-game name, Adventure Rank, character count, last refresh and auto refresh. |
 | `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Optional tag filter. |
 | `get_build` | read | One character in full: talents (base and constellation bonus), weapon, every stat Enka reports, artifacts with substats, set bonuses, tags and note. Optional `snapshot_id`. |
 | `get_build_history` | read | All snapshots of a character with the changes between them. |

@@ -15,6 +15,7 @@ from . import __version__
 from .good import export_good as good_export
 from .presenter import Presenter
 from .service import Archive, ArchiveError
+from .tokens import current_grants
 
 INSTRUCTIONS = """\
 Genshin Archive stores Genshin Impact character builds read from the player's in-game showcase
@@ -29,7 +30,9 @@ The Traveler has one record per element ("Traveler (Anemo)"). Weapon and artifac
 elements; `latest_element: true` marks the element seen in the most recent Traveler snapshot.
 When a name could not be resolved it appears as '#<id>' and is listed under `unresolved`;
 do not guess what it is.
-`uid` can be omitted when the archive has exactly one profile.
+Every tool takes an optional `profile`: a UID or the in-game name (nickname) from list_profiles. It can
+be left out when this token sees exactly one profile. With several profiles, ask the user which one they
+mean instead of guessing.
 """
 
 
@@ -59,13 +62,33 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     tag_write = ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=True,
                                 open_world_hint=False)
 
-    def profile_for(uid: str | None) -> dict[str, Any]:
-        if uid:
-            return archive.require_profile(uid.strip())
-        profiles = archive.list_profiles()
+    def allowed() -> list[dict[str, Any]]:
+        grants = current_grants.get()
+        if grants is None:
+            raise ArchiveError("unauthorized")
+        return [p for p in archive.list_profiles() if p["id"] in grants]
+
+    def describe(profiles: list[dict[str, Any]]) -> str:
+        return ", ".join(f"{p['uid']} ({p['nickname'] or 'no name yet'})" for p in profiles)
+
+    def profile_for(profile: str | None) -> dict[str, Any]:
+        """Pick a profile this token may use, by UID or in-game name (case-insensitive)."""
+        profiles = allowed()
+        if not profiles:
+            raise ArchiveError("no_profiles: this token has no profiles. The user can grant some in Settings > MCP access.")
+        if profile and profile.strip():
+            q = profile.strip()
+            by_uid = [p for p in profiles if p["uid"] == q]
+            by_name = [p for p in profiles if (p["nickname"] or "").casefold() == q.casefold()]
+            found = by_uid or by_name
+            if len(found) == 1:
+                return found[0]
+            if len(found) > 1:
+                raise ArchiveError(f"profile_ambiguous: several profiles are named {q!r}: {describe(found)}. Use the UID.")
+            raise ArchiveError(f"profile_not_found: {q}. Profiles this token can use: {describe(profiles)}")
         if len(profiles) == 1:
             return profiles[0]
-        raise ArchiveError("uid_required" if profiles else "no_profiles")
+        raise ArchiveError(f"profile_required: ask the user which profile they mean. Profiles: {describe(profiles)}")
 
     def char_for(profile: dict[str, Any], character: str) -> str:
         key = archive.find_char_key(profile["id"], character)
@@ -86,7 +109,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def list_profiles() -> dict[str, Any]:
-        """List the stored game profiles (UIDs)."""
+        """List the game profiles this token can use: UID and in-game name (nickname)."""
         return {"profiles": [
             {
                 "uid": p["uid"],
@@ -99,14 +122,14 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "auto_refresh": bool(p.get("auto_refresh")),
                 "auto_refresh_minutes": archive.auto_minutes(p) if p.get("auto_refresh") else None,
             }
-            for p in archive.list_profiles()
+            for p in allowed()
         ]}
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def list_characters(uid: str | None = None, tag: str | None = None) -> dict[str, Any]:
+    def list_characters(profile: str | None = None, tag: str | None = None) -> dict[str, Any]:
         """List archived characters with level, constellation, weapon and tags. Optionally filter by tag name."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         tag_id = tag_for(profile, tag)["id"] if tag else None
         result = []
         for item in archive.list_characters(profile["id"], tag_id):
@@ -130,17 +153,18 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 "tags": [t["name"] for t in card["tags"]],
                 **extra,
             })
-        return {"characters": sorted(result, key=lambda r: r["character"])}
+        return {"profile": {"uid": profile["uid"], "nickname": profile["nickname"]},
+                "characters": sorted(result, key=lambda r: r["character"])}
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def get_build(character: str, uid: str | None = None, snapshot_id: int | None = None) -> dict[str, Any]:
+    def get_build(character: str, profile: str | None = None, snapshot_id: int | None = None) -> dict[str, Any]:
         """Full build of one character: talents, weapon, panel stats, artifacts with substats, set bonuses.
 
         `character` is the English name (e.g. "Hu Tao") or the key from list_characters.
         Without `snapshot_id` the latest snapshot is returned.
         """
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         key = char_for(profile, character)
         snaps = archive.snapshots(profile["id"], key)
         snap = snaps[0] if snapshot_id is None else next((s for s in snaps if s["id"] == snapshot_id), None)
@@ -151,13 +175,14 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                                      item["last_seen"])
         build["tags"] = [t["name"] for t in item["tags"]]
         build["note"] = archive.get_note(profile["id"], key) or None
+        build["profile"] = {"uid": profile["uid"], "nickname": profile["nickname"]}
         return build
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def get_build_history(character: str, uid: str | None = None) -> dict[str, Any]:
+    def get_build_history(character: str, profile: str | None = None) -> dict[str, Any]:
         """All snapshots of one character, newest first, with what changed compared to the previous one."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         key = char_for(profile, character)
         snaps = archive.snapshots(profile["id"], key)
         out = []
@@ -172,13 +197,13 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def list_weapons(uid: str | None = None) -> dict[str, Any]:
+    def list_weapons(profile: str | None = None) -> dict[str, Any]:
         """Weapons in the archive with how many copies are equipped and by whom (level, refinement).
 
         Built from each character's latest snapshot, so a weapon moved to a character that has not been in the
         showcase since can appear on both. Only weapons on archived characters are known, not the inventory.
         """
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         items = presenter.weapons(archive.list_characters(profile["id"]), "en")
         return {"weapons": [
             {"weapon": w["name"], "id": w["id"], "rarity": w["rarity"], "count": w["count"],
@@ -189,9 +214,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def list_tags(uid: str | None = None) -> dict[str, Any]:
+    def list_tags(profile: str | None = None) -> dict[str, Any]:
         """List the user's tags (groups) and which characters are in each."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
         members: dict[int, list[str]] = {}
         for item in chars:
@@ -205,9 +230,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, open_world_hint=True))
     @_friendly
-    async def refresh_profile(uid: str | None = None) -> dict[str, Any]:
+    async def refresh_profile(profile: str | None = None) -> dict[str, Any]:
         """Ask the app to fetch the current showcase from Enka. The app stores the data; you only trigger it."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         result = await archive.refresh(profile["uid"])
         names = {item["char_key"]: name_of(item) for item in archive.list_characters(profile["id"])}
         for field in ("new_snapshots", "unchanged"):
@@ -217,26 +242,26 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=tag_write)
     @_friendly
-    def tag_character(character: str, tag: str, uid: str | None = None) -> dict[str, Any]:
+    def tag_character(character: str, tag: str, profile: str | None = None) -> dict[str, Any]:
         """Add an existing tag to a character. The change is logged and can be undone in the web UI."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         changed = archive.set_tag(profile["id"], char_for(profile, character), tag_for(profile, tag)["id"], True, "mcp")
         return {"changed": changed}
 
     @mcp.tool(annotations=tag_write)
     @_friendly
-    def untag_character(character: str, tag: str, uid: str | None = None) -> dict[str, Any]:
+    def untag_character(character: str, tag: str, profile: str | None = None) -> dict[str, Any]:
         """Remove a tag from a character. The change is logged and can be undone in the web UI."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         changed = archive.set_tag(profile["id"], char_for(profile, character), tag_for(profile, tag)["id"], False,
                                   "mcp")
         return {"changed": changed}
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def export_good(uid: str | None = None) -> dict[str, Any]:
+    def export_good(profile: str | None = None) -> dict[str, Any]:
         """Export the latest builds in GOOD format (importable into Genshin Optimizer)."""
-        profile = profile_for(uid)
+        profile = profile_for(profile)
         good, skipped = good_export(presenter.meta, archive.list_characters(profile["id"]))
         return {"good": good, "skipped": skipped}
 

@@ -11,9 +11,6 @@ services:
     volumes:
       - ./data:/data
     environment:
-      # Token that AI assistants send as "Authorization: Bearer <token>".
-      # Generate one with `openssl rand -hex 32`. Delete this line to turn MCP off.
-      - MCP_TOKEN=CHANGE_ME_long_random_token
       # Login for the web interface. Empty means no login.
       - WEB_USER=admin
       - WEB_PASSWORD=
