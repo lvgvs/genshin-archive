@@ -126,7 +126,7 @@
     </div>
     <div class="main-stat"><span>{{ t('stat.' ~ a.main_key) }}</span><strong>{{ a.main_text }}</strong></div>
     <ul class="subs">
-      {% for s in a.subs_view %}<li class="{% if s.key in ['cr', 'cd'] %}crit{% endif %}"><span>{{ t('stat.' ~ s.key) }}</span><span>{{ s.text }}</span></li>{% endfor %}
+      {% for s in a.subs_view %}<li><span>{{ t('stat.' ~ s.key) }}</span><span>{{ s.text }}</span></li>{% endfor %}
     </ul>
     <div class="muted tiny">CV {{ a.cv }}</div>
   </div>

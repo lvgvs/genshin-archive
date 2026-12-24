@@ -30,9 +30,9 @@ You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshi
 
 The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
-| Character page | Turkish interface |
+| Character page | All stats |
 |---|---|
-| ![Character page](docs/screenshots/character.webp) | ![Turkish interface](docs/screenshots/character-tr.webp) |
+| ![Character page](docs/screenshots/character.webp) | ![All stats](docs/screenshots/all-stats.webp) |
 
 ## What it doesn't do
 
@@ -60,7 +60,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.2.0
+  ghcr.io/lvgvs/genshin-archive:0.2.1
 ```
 
 ### Without Docker
@@ -68,7 +68,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.2.0
+pip install git+https://github.com/lvgvs/genshin-archive@v0.2.1
 DATA_DIR=./data genshin-archive
 ```
 
@@ -97,8 +97,6 @@ You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is
 | `DATA_DIR` | `/data` in the image | Where the app keeps its data. |
 | `PORT` | `8080` | Port inside the container. Change the left side of the port mapping instead if 8780 is taken. |
 | `AUTO_REFRESH_MINUTES` | `60` | Interval a profile starts with when you first turn on auto refresh. You can change it per profile in the app. |
-| `META_MAX_AGE_HOURS` | `24` | How often the app downloads new character, weapon and set names. |
-| `ENKA_USER_AGENT` | `genshin-archive/<version>` | Name the app sends to Enka and the other sites it reads. |
 
 ## Connecting an AI assistant
 

@@ -30,9 +30,9 @@ Build'lerini [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a a
 
 Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve istatistik isimleri de seçtiğin dilde gelir.
 
-| Karakter sayfası | Türkçe arayüz |
+| Karakter sayfası | Tüm istatistikler |
 |---|---|
-| ![Karakter sayfası](docs/screenshots/character.webp) | ![Türkçe arayüz](docs/screenshots/character-tr.webp) |
+| ![Karakter sayfası](docs/screenshots/character.webp) | ![Tüm istatistikler](docs/screenshots/all-stats.webp) |
 
 ## Ne yapmaz
 
@@ -60,7 +60,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:0.2.0
+  ghcr.io/lvgvs/genshin-archive:0.2.1
 ```
 
 ### Docker olmadan
@@ -68,7 +68,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v0.2.0
+pip install git+https://github.com/lvgvs/genshin-archive@v0.2.1
 DATA_DIR=./data genshin-archive
 ```
 
@@ -97,8 +97,6 @@ Bunları `compose.yaml` içinde ya da `docker run` komutunda `-e` ile verirsin. 
 | `DATA_DIR` | imajda `/data` | Uygulamanın verilerini tuttuğu yer. |
 | `PORT` | `8080` | Konteyner içindeki port. 8780 doluysa bunun yerine port eşlemesinin sol tarafını değiştir. |
 | `AUTO_REFRESH_MINUTES` | `60` | Otomatik yenilemeyi ilk açtığında profilin başlangıç aralığı. Her profil için uygulamadan değiştirebilirsin. |
-| `META_MAX_AGE_HOURS` | `24` | Uygulamanın yeni karakter, silah ve set isimlerini kaç saatte bir indirdiği. |
-| `ENKA_USER_AGENT` | `genshin-archive/<sürüm>` | Uygulamanın Enka'ya ve okuduğu diğer sitelere kendini tanıttığı ad. |
 
 ## Yapay zeka asistanı bağlama
 

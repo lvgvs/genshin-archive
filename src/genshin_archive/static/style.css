@@ -207,7 +207,6 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .main-stat { display: flex; justify-content: space-between; background: var(--bg2); border-radius: 8px; padding: .3rem .55rem; }
 .subs { list-style: none; margin: 0; padding: 0; font-size: .88rem; }
 .subs li { display: flex; justify-content: space-between; padding: .12rem 0; color: #cfcbbf; }
-.subs li.crit { color: #f2d08a; }
 
 .history { padding-left: 1.2rem; }
 .history > li { margin-bottom: .6rem; }
