@@ -156,6 +156,12 @@ class MetaStore:
                 except (httpx.HTTPError, ValueError, AttributeError) as exc:
                     errors.append(f"yatta {lang}/{kind}: {exc}")
         try:
+            curve = (await get_json(f"{self.settings.yatta_base}/api/v2/static/reliquaryCurve")).get("data")
+            if isinstance(curve, dict) and curve.get("ranked"):
+                self._write("yatta_reliquary_curve.json", curve)
+        except (httpx.HTTPError, ValueError, AttributeError) as exc:
+            errors.append(f"yatta reliquary curve: {exc}")
+        try:
             texts = []
             for name in ("character", "weapon", "artifact"):
                 response = await client.get(f"{self.settings.go_consts}/{name}.ts", headers=headers, timeout=60)
@@ -205,6 +211,26 @@ class MetaStore:
             except (httpx.HTTPError, ValueError, AttributeError, KeyError, TypeError, StopIteration):
                 return None, curve
         return cache.get(avatar_id), curve
+
+    def set_ids_by_good_key(self) -> dict[str, int]:
+        """GOOD set key ("GladiatorsFinale") -> set ID, from Project Amber's English set names."""
+        from .good import good_key
+
+        return {good_key(v["name"]): int(k) for k, v in self.yatta.get(("en", "reliquary"), {}).items()
+                if v.get("name") and str(k).isdigit()}
+
+    def reliquary_curve(self) -> dict[str, Any]:
+        return self._read("yatta_reliquary_curve.json") or {}
+
+    def set_icon_names(self) -> list[str]:
+        """Icon of every slot of every artifact set, e.g. UI_RelicIcon_15006_1 .. _5."""
+        names = []
+        for v in self.yatta.get(("en", "reliquary"), {}).values():
+            icon = v.get("icon") or ""
+            if icon.startswith("UI_RelicIcon_") and "_" in icon[len("UI_RelicIcon_"):]:
+                base = icon.rsplit("_", 1)[0]
+                names += [f"{base}_{n}" for n in range(1, 6)]
+        return names
 
     def traveler_depot(self, avatar_id: str, skill_ids: list[Any]) -> int | None:
         """The Traveler element whose talents are all in `skill_ids`; None unless exactly one fits."""

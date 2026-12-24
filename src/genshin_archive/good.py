@@ -7,6 +7,7 @@ Only items with resolved English names are exported; the rest are reported as sk
 
 from __future__ import annotations
 
+import math
 import re
 from typing import Any
 
@@ -56,9 +57,34 @@ def pascal_key(name: str) -> str:
     return "".join(w[:1].upper() + w[1:] for w in words)
 
 
+def _add_artifact(meta: MetaStore, keys: GoodKeys, art: dict[str, Any], location: str, where: str,
+                  out: list[dict[str, Any]], skipped: list[str]) -> None:
+    sname = meta.set_name(art.get("set_id"), art.get("set_hash"), "en")
+    set_key = good_key(sname.text) if sname.resolved else None  # type: ignore[arg-type]
+    main = GOOD_STATS.get(art["main"]["prop"] or "")
+    if not set_key or not main:
+        skipped.append(f"artifact {art.get('slot')} {where} (unknown set or main stat)")
+        return
+    if keys.known and set_key not in keys.sets:
+        skipped.append(f"artifact {art.get('slot')} {where}: set {set_key} not in Genshin Optimizer yet")
+        return
+    out.append({
+        "setKey": set_key,
+        "slotKey": art["slot"],
+        "level": art.get("level") or 0,
+        "rarity": art.get("rarity") or 5,
+        "mainStatKey": main,
+        "location": location,
+        "lock": bool(art.get("lock")),
+        "substats": [{"key": GOOD_STATS[s["prop"]], "value": s["value"]}
+                     for s in art.get("subs", []) if s["prop"] in GOOD_STATS],
+    })
+
+
 def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 free_weapons: list[dict[str, Any]] | None = None,
-                held_weapons: dict[str, dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
+                held_weapons: dict[str, dict[str, Any]] | None = None,
+                bag: list[dict[str, Any]] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
 
     When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
@@ -132,28 +158,7 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                     "lock": False,
                 })
         for art in data.get("artifacts", []):
-            sname = meta.set_name(art.get("set_id"), art.get("set_hash"), "en")
-            set_key = good_key(sname.text) if sname.resolved else None  # type: ignore[arg-type]
-            main = GOOD_STATS.get(art["main"]["prop"] or "")
-            if not set_key or not main:
-                skipped.append(f"artifact {art.get('slot')} on {key} (unknown set or main stat)")
-                continue
-            if keys.known and set_key not in keys.sets:
-                skipped.append(f"artifact {art.get('slot')} on {key}: set {set_key} not in Genshin Optimizer yet")
-                continue
-            out_arts.append({
-                "setKey": set_key,
-                "slotKey": art["slot"],
-                "level": art.get("level") or 0,
-                "rarity": art.get("rarity") or 5,
-                "mainStatKey": main,
-                "location": location,
-                "lock": False,
-                "substats": [
-                    {"key": GOOD_STATS[s["prop"]], "value": s["value"]}
-                    for s in art.get("subs", []) if s["prop"] in GOOD_STATS
-                ],
-            })
+            _add_artifact(meta, keys, art, location, f"on {key}", out_arts, skipped)
     for copy in free_weapons or []:
         # Copies from the manual weapon inventory that no character holds go in unequipped.
         wname = meta.weapon_name(copy["weapon_id"], None, "en")
@@ -171,6 +176,10 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 "location": "",
                 "lock": False,
             })
+    for art in bag or []:
+        # Pieces from the last GOOD import that no snapshot shows (bag, or gear on a character whose snapshot
+        # is older): unequipped, so Genshin Optimizer doesn't put two pieces in one slot.
+        _add_artifact(meta, keys, art, "", "from GOOD import", out_arts, skipped)
     good = {
         "format": "GOOD",
         "version": 2,
@@ -180,3 +189,80 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
         "artifacts": out_arts,
     }
     return good, skipped
+
+
+# ------------------------------------------------------------------ import
+
+FLAT_PROPS = {"FIGHT_PROP_HP", "FIGHT_PROP_ATTACK", "FIGHT_PROP_DEFENSE", "FIGHT_PROP_ELEMENT_MASTERY"}
+PROP_OF_GOOD = {v: k for k, v in GOOD_STATS.items()}
+SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
+ICON_SUFFIX = {"flower": 4, "plume": 2, "sands": 5, "goblet": 1, "circlet": 3}
+MAX_GOOD_BYTES = 20 * 1024 * 1024
+
+
+class GoodImportError(Exception):
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+
+def _half_up(value: float, digits: int) -> float:
+    scale = 10 ** digits
+    return math.floor(value * scale + 0.5) / scale
+
+
+def main_value(curve: dict[str, Any], rarity: int, level: int, prop: str) -> float | None:
+    """Main stat value as the game shows it. GOOD leaves it out; Project Amber's artifact level curve has it.
+    Checked against every artifact of a real account (Enka and HoYoLAB)."""
+    try:
+        raw = float(curve["ranked"][str(rarity)][str(level + 1)][prop])
+    except (KeyError, TypeError, ValueError):
+        return None
+    return _half_up(raw, 0) if prop in FLAT_PROPS else _half_up(raw * 100, 1)
+
+
+def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]], list[str]]:
+    """Artifacts of a GOOD file in the archive's artifact shape, each with its GOOD `location`
+    (character key, or "" for the bag). Returns them with a list of what was left out and why."""
+    if not isinstance(doc, dict) or doc.get("format") != "GOOD" or not isinstance(doc.get("artifacts"), list):
+        raise GoodImportError("good_invalid")
+    sets = meta.set_ids_by_good_key()
+    curve = meta.reliquary_curve()
+    out: list[dict[str, Any]] = []
+    skipped: list[str] = []
+    for i, art in enumerate(doc["artifacts"], start=1):
+        if not isinstance(art, dict):
+            skipped.append(f"artifact {i}: not an object")
+            continue
+        set_id = sets.get(str(art.get("setKey")))
+        slot = art.get("slotKey")
+        main = PROP_OF_GOOD.get(str(art.get("mainStatKey")))
+        try:
+            rarity, level = int(art.get("rarity")), int(art.get("level"))
+        except (TypeError, ValueError):
+            rarity = level = -1
+        if set_id is None or slot not in SLOT_KEYS or not main or not (1 <= rarity <= 5) or not (0 <= level <= 20):
+            skipped.append(f"artifact {i}: {art.get('setKey')} {slot} (unknown set, slot, main stat, rarity or level)")
+            continue
+        subs = []
+        for s in art.get("substats") or []:
+            prop = PROP_OF_GOOD.get(str((s or {}).get("key")))
+            try:
+                value = float((s or {}).get("value"))
+            except (TypeError, ValueError):
+                continue
+            if prop and value:
+                subs.append({"prop": prop, "value": value})
+        out.append({
+            "slot": slot,
+            "set_id": set_id,
+            "set_hash": None,
+            "icon": f"UI_RelicIcon_{set_id}_{ICON_SUFFIX[slot]}",
+            "rarity": rarity,
+            "level": level,
+            "main": {"prop": main, "value": main_value(curve, rarity, level, main)},
+            "subs": subs,
+            "location": str(art.get("location") or ""),
+            "lock": bool(art.get("lock")),
+        })
+    return out, skipped

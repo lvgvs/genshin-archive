@@ -126,13 +126,15 @@ def create_app(settings: Settings | None = None, transport: httpx.AsyncBaseTrans
 
 
 async def _meta_and_icons(meta: MetaStore, images: ImageCache, client: httpx.AsyncClient, refresh: bool) -> None:
-    """Refresh names when stale, then download the icon of every weapon so the catalog is ready offline."""
+    """Refresh names when stale, then download the icon of every weapon and every artifact set piece, so the
+    weapon catalog and the artifacts page work offline."""
     if refresh:
         await meta.refresh(client)
     try:
         await images.prefetch([w["icon"] for w in meta.weapon_catalog("en") if w.get("icon")])
+        await images.prefetch(meta.set_icon_names())
     except Exception:  # icons are a convenience; the page loads them on demand anyway
-        log.warning("weapon icon prefetch failed", exc_info=True)
+        log.warning("icon prefetch failed", exc_info=True)
 
 
 async def _auto_refresh_loop(archive: Archive) -> None:

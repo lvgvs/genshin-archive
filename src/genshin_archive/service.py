@@ -240,6 +240,28 @@ class Archive:
                 added.append(key)
         return {"status": "ok", "new_snapshots": added, "unchanged": unchanged, "skipped": skipped}
 
+    # ---------------------------------------------------------- GOOD import
+
+    def replace_good_artifacts(self, profile_id: int, artifacts: list[dict[str, Any]]) -> str:
+        stamp = now_iso()
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM good_artifacts WHERE profile_id = ?", (profile_id,))
+            conn.executemany(
+                "INSERT INTO good_artifacts (profile_id, imported_at, location, data) VALUES (?, ?, ?, ?)",
+                [(profile_id, stamp, a.get("location") or "", json.dumps(a)) for a in artifacts],
+            )
+        return stamp
+
+    def delete_good_artifacts(self, profile_id: int) -> None:
+        with self.db.connect() as conn:
+            conn.execute("DELETE FROM good_artifacts WHERE profile_id = ?", (profile_id,))
+
+    def good_artifacts(self, profile_id: int) -> list[dict[str, Any]]:
+        with self.db.connect() as conn:
+            rows = conn.execute("SELECT imported_at, data FROM good_artifacts WHERE profile_id = ? ORDER BY id",
+                                (profile_id,)).fetchall()
+        return [{**json.loads(r["data"]), "imported_at": r["imported_at"]} for r in rows]
+
     # ---------------------------------------------------------- characters
 
     def list_characters(self, profile_id: int, tag_id: int | None = None) -> list[dict[str, Any]]:

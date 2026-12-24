@@ -13,5 +13,6 @@
   </ul>
   <div class="muted tiny">CV {{ a.cv }}</div>
   {% if a.holder and uid %}<div class="tiny holder"><a href="/p/{{ uid }}/c/{{ a.holder.key }}">{{ a.holder.character }}</a>{% if not a.holder.in_showcase %} <span class="muted">· {{ a.holder.fetched_at|localdate }}</span>{% endif %}</div>{% endif %}
+  {% if a.good %}<div class="tiny holder muted">{% if a.good.location %}{{ t('art.good_on') }} {% if a.good.key and uid %}<a href="/p/{{ uid }}/c/{{ a.good.key }}">{{ a.good.location }}</a>{% else %}{{ a.good.location }}{% endif %}{% else %}{{ t('art.good_bag') }}{% endif %} · {{ a.good.imported_at|localdate }}</div>{% endif %}
 </div>
 {% endmacro %}

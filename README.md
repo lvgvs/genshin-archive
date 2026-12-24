@@ -28,11 +28,11 @@ The weapons page lists the weapons your characters hold and who holds each one. 
 
 ![Weapon inventory](docs/screenshots/weapons.webp)
 
-The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Artifacts in your bag aren't there, because neither Enka nor HoYoLAB shows them.
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set and main stat, and sort by crit value, level, set or character. Enka and HoYoLAB only show equipped artifacts. To see your bag as well, upload a GOOD file on that page, from an inventory scanner or from Genshin Optimizer (Database → Export). The app reads only its artifacts, shows a piece that matches a worn one once, and replaces the previous file on each upload. There is no form for adding artifacts by hand.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs.
 
-You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons in your inventory that no character holds go into the GOOD file unequipped, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
+You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons in your inventory that no character holds go into the GOOD file unequipped, and so do artifacts from your GOOD upload that no snapshot shows, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. Once Genshin Optimizer adds it, it's included in your next export.
 
 The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
@@ -42,7 +42,7 @@ The interface is in English and Turkish. It follows your browser language, and y
 
 ## What it doesn't do
 
-Genshin Archive tracks characters, not your inventory. Enka only sees what your showcased characters are wearing, so the app can't tell you whether an artifact in your bag would be better. It has no damage calculator or artifact optimizer. For that, export to Genshin Optimizer.
+Genshin Archive tracks characters. Enka and HoYoLAB only see what your characters are wearing; your bag is only known if you upload a GOOD file, and the app can't tell you whether an artifact in it would be better. It has no damage calculator or artifact optimizer. For that, export to Genshin Optimizer.
 
 ## Install
 
@@ -106,7 +106,7 @@ The cookie is used for that one request and isn't saved anywhere. Anyone who has
 What differs from Enka:
 
 - HoYoLAB doesn't say whether a character standing at a level cap (20, 40, 50, 60, 70 or 80) has been ascended. The app works it out by comparing the character's base HP with [Project Amber](https://gi.yatta.moe)'s growth tables. If it can't, ascension stays unknown until Enka sends the character.
-- Stats are rounded the way HoYoLAB shows them, and HP, ATK and DEF aren't split into flat and percent bonuses. When Enka later sends the same build, the app replaces the snapshot's values with Enka's exact ones without adding a new snapshot.
+- Enka sends stats unrounded and the app rounds them for display; HoYoLAB sends them already rounded, and HP, ATK and DEF aren't split into flat and percent bonuses. The character page says so on these snapshots. When Enka later sends the same build, the app replaces the snapshot's values with Enka's exact ones without adding a new snapshot.
 - HoYoLAB only shows the Traveler's current element.
 
 ## Container settings
@@ -158,9 +158,9 @@ The assistant gets these tools:
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
-| `list_artifacts` | read | Artifacts your characters wear, each with who wears it and how many times each substat was upgraded. Can filter by slot, set and main stat. |
+| `list_artifacts` | read | Artifacts your characters wear, each with who wears it and how many times each substat was upgraded, plus pieces from your GOOD upload that no snapshot shows. Can filter by slot, set and main stat. |
 | `list_weapons` | read | Your weapons. With a hand-kept inventory: every copy with refinement, level and who holds it, plus weapons not matched yet and characters marked as no longer holding theirs. Without one: weapons your characters hold and who holds them. |
-| `export_good` | read | The latest builds in GOOD format, plus anything left out. |
+| `export_good` | read | The latest builds in GOOD format, with unequipped weapons and GOOD-uploaded artifacts, plus anything left out. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
 | `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |
 | `untag_character` | tag change | Removes a tag from a character. Logged and undoable. |
@@ -169,9 +169,9 @@ If a name isn't known yet (a character from a new update, for example), the assi
 
 ## Backup and moving
 
-The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes and your weapon inventory. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
+The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes, your weapon inventory and your GOOD-uploaded artifacts. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
 
-To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, inventory weapons and MCP tokens will be deleted and asks you to confirm.
+To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, inventory weapons, GOOD-uploaded artifacts and MCP tokens will be deleted and asks you to confirm.
 
 ## Your data and the network
 

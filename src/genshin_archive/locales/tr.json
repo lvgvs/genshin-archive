@@ -388,5 +388,22 @@
   "art.sort_set": "Set",
   "art.sort_character": "Karakter",
   "art.count": "{n} parça",
-  "art.empty": "Eşleşen artifact yok."
+  "art.empty": "Eşleşen artifact yok.",
+  "char.hoyolab_source": "Bu snapshot HoYoLAB içe aktarmasından geldi. HoYoLAB statları oyunda göründüğü gibi yuvarlanmış gönderir ve Can, Saldırı, Savunma bonuslarını düz ve yüzde olarak ayırmaz, bu yüzden \"Tüm istatistikler\" daha kısa. Karakter vitrine girip Enka aynı build'i gönderdiğinde tam değerler bunların yerine geçer.",
+  "art.note_good": "Karakterlerinin son kayıtlarında taktığı parçalar ve GOOD içe aktarmandan ({n} parça, {date}) hiçbir kayıtta görünmeyen {bag} parça. Takılı bir parçayla eşleşen GOOD parçası bir kez gösterilir.",
+  "art.good_title": "GOOD dosyasından çantadaki artifact'lar",
+  "art.good_hint": "Bir envanter tarayıcısından ya da Genshin Optimizer'dan (Database → Export) alınan GOOD dosyası çanta dahil bütün artifact'ları içerir. Dosyadan yalnızca artifact'lar okunur; her yükleme bir öncekinin yerine geçer. Uygulama artifact düzenlemez, envanterin değişince yeni dosya yükle.",
+  "art.good_file": "GOOD dosyası",
+  "art.good_upload": "Yükle",
+  "art.good_delete": "GOOD artifact'larını kaldır",
+  "art.good_bag": "Çantada (GOOD dosyası)",
+  "art.good_on": "GOOD dosyasına göre taşıyan:",
+  "art.where": "Kaynak",
+  "art.where_all": "Takılı ve GOOD",
+  "art.where_worn": "Takılı (kayıtlar)",
+  "art.where_good": "Yalnızca GOOD dosyası",
+  "ok.good_imported": "GOOD dosyasından {new} artifact okundu. Dışarıda kalan: {same}.",
+  "ok.good_deleted": "GOOD artifact'ları kaldırıldı.",
+  "err.good_invalid": "Bu, uygulamanın okuyabildiği bir GOOD dosyası değil.",
+  "reset.count_good": "GOOD içe aktarmalarından artifact'lar: {n}"
 }

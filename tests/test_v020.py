@@ -96,6 +96,7 @@ def test_migration_splits_old_traveler_record(settings, transport, upstream):
         conn.execute("ALTER TABLE profiles DROP COLUMN auto_refresh_minutes")
         conn.execute("DROP TABLE mcp_token_profiles")
         conn.execute("DROP TABLE mcp_tokens")
+        conn.execute("DROP TABLE good_artifacts")
         conn.execute("DROP TABLE weapon_link_blocks")
         conn.execute("DROP TABLE weapon_dismissals")
         conn.execute("DROP TABLE weapon_copies")

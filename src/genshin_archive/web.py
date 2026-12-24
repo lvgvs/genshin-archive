@@ -15,8 +15,9 @@ from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
 from . import __version__
+from .artifacts import unmatched, worn_pieces
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
-from .good import export_good
+from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts
 from .i18n import LANGS, pick_lang, translate
 from .presenter import Presenter
 from .service import Archive, ArchiveError
@@ -214,29 +215,68 @@ SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
 
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
 async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
-                         sort: str = "cv") -> HTMLResponse:
+                         sort: str = "cv", where: str = "") -> HTMLResponse:
     profile = profile_or_404(request, uid)
     lang = lang_of(request)
-    every = presenter_of(request).artifacts(archive_of(request).list_characters(profile["id"]), lang)
+    archive = archive_of(request)
+    good = archive.good_artifacts(profile["id"])
+    every = presenter_of(request).artifacts(archive.list_characters(profile["id"]), lang, good)
     sets: dict[str, dict[str, Any]] = {}
     for a in every:
         s = sets.setdefault(str(a.get("set_id")), {"id": a.get("set_id"), "name": a["set_name"], "count": 0})
         s["count"] += 1
     mains = sorted({a["main_key"] for a in every if a["main_key"]})
+    where = where if where in ("worn", "good") else ""
     shown = [a for a in every if (not slot or a["slot"] == slot) and (not set or str(a.get("set_id")) == set)
-             and (not main or a["main_key"] == main)]
+             and (not main or a["main_key"] == main)
+             and (not where or (where == "worn") == bool(a.get("holder")))]
     sort = sort if sort in ARTIFACT_SORTS else "cv"
+
+    def owner(a: dict[str, Any]) -> str:
+        if a.get("holder"):
+            return a["holder"]["character"].casefold()
+        return "\uffff" + (a["good"]["location"] or "").casefold()
+
+    def slot_index(a: dict[str, Any]) -> int:
+        return SLOT_KEYS.index(a["slot"]) if a["slot"] in SLOT_KEYS else 9
+
     order = {
         "cv": lambda a: (-a["cv"], a["set_name"].casefold()),
         "level": lambda a: (-(a.get("rarity") or 0), -(a.get("level") or 0), -a["cv"]),
-        "set": lambda a: (a["set_name"].casefold(), SLOT_KEYS.index(a["slot"]) if a["slot"] in SLOT_KEYS else 9),
-        "character": lambda a: (a["holder"]["character"].casefold(),
-                                SLOT_KEYS.index(a["slot"]) if a["slot"] in SLOT_KEYS else 9),
+        "set": lambda a: (a["set_name"].casefold(), slot_index(a)),
+        "character": lambda a: (owner(a), slot_index(a)),
     }[sort]
     shown.sort(key=order)
     return render(request, "artifacts.html", profile=profile, artifacts=shown, slots=SLOT_KEYS, slot=slot,
                   sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
-                  sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS})
+                  sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS},
+                  where=where, good_count=len(good), good_at=good[0]["imported_at"] if good else None,
+                  bag_count=sum(1 for a in every if not a.get("holder")))
+
+
+@router.post("/p/{uid}/artifacts/good")
+async def artifacts_good_upload(request: Request, uid: str, file: UploadFile) -> RedirectResponse:
+    """Read the artifacts of a GOOD file. Replaces the previous GOOD import of this profile."""
+    profile = profile_or_404(request, uid)
+    raw = await file.read(MAX_GOOD_BYTES + 1)
+    if len(raw) > MAX_GOOD_BYTES:
+        return redirect(f"/p/{uid}/artifacts", err="good_invalid")
+    try:
+        arts, _skipped = parse_good_artifacts(presenter_of(request).meta, json.loads(raw.decode("utf-8-sig")))
+    except (GoodImportError, ValueError, UnicodeDecodeError):
+        return redirect(f"/p/{uid}/artifacts", err="good_invalid")
+    archive_of(request).replace_good_artifacts(profile["id"], arts)
+    task = asyncio.create_task(request.app.state.images.prefetch([a["icon"] for a in arts]))
+    request.app.state.background.add(task)
+    task.add_done_callback(request.app.state.background.discard)
+    return redirect(f"/p/{uid}/artifacts", ok="good_imported", new=str(len(arts)), same=str(len(_skipped)))
+
+
+@router.post("/p/{uid}/artifacts/good/delete")
+async def artifacts_good_delete(request: Request, uid: str) -> RedirectResponse:
+    profile = profile_or_404(request, uid)
+    archive_of(request).delete_good_artifacts(profile["id"])
+    return redirect(f"/p/{uid}/artifacts", ok="good_deleted")
 
 
 @router.get("/p/{uid}/weapons/start", response_class=HTMLResponse)
@@ -508,7 +548,8 @@ async def good_json(request: Request, uid: str) -> Response:
     profile = profile_or_404(request, uid)
     items = archive_of(request).list_characters(profile["id"])
     free, held = inventory_for_good(inventory_of(request), profile["id"], items)
-    good, _ = export_good(presenter_of(request).meta, items, free, held)
+    bag = unmatched(archive_of(request).good_artifacts(profile["id"]), worn_pieces(items))
+    good, _ = export_good(presenter_of(request).meta, items, free, held, bag)
     return Response(
         json.dumps(good, ensure_ascii=False, indent=1),
         media_type="application/json",
@@ -636,7 +677,7 @@ async def reset_app(request: Request, confirm: str = Form("")) -> RedirectRespon
 async def refresh_meta(request: Request) -> RedirectResponse:
     meta = presenter_of(request).meta
     await meta.refresh(request.app.state.client, force=True)
-    icons = [w["icon"] for w in meta.weapon_catalog("en") if w.get("icon")]
+    icons = [w["icon"] for w in meta.weapon_catalog("en") if w.get("icon")] + meta.set_icon_names()
     task = asyncio.create_task(request.app.state.images.prefetch(icons))
     request.app.state.background.add(task)
     task.add_done_callback(request.app.state.background.discard)

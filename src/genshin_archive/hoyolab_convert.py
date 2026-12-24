@@ -18,6 +18,7 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .artifacts import TOLERANCE
 from .enka import SLOT_ORDER
 
 PROPS = {
@@ -40,9 +41,6 @@ ELEMENTS = {"Pyro": "Fire", "Hydro": "Water", "Anemo": "Wind", "Electro": "Elect
 # Highest ascension phase reachable below each level cap; at the cap itself both are possible.
 BOUNDARIES = {20: (0, 1), 40: (1, 2), 50: (2, 3), 60: (3, 4), 70: (4, 5), 80: (5, 6)}
 TAG_RE = re.compile(r"\{[^}]*\}|<[^>]+>")
-# Flat substats are whole numbers on screen and can differ by one between Enka and HoYoLAB.
-TOLERANCE = {"FIGHT_PROP_HP": 1.0, "FIGHT_PROP_ATTACK": 1.0, "FIGHT_PROP_DEFENSE": 1.0,
-             "FIGHT_PROP_ELEMENT_MASTERY": 1.0}
 
 
 def is_hoyolab(raw: dict[str, Any] | None) -> bool:

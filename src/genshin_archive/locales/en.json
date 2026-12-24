@@ -388,5 +388,22 @@
   "art.sort_set": "Set",
   "art.sort_character": "Character",
   "art.count": "{n} pieces",
-  "art.empty": "No artifacts match."
+  "art.empty": "No artifacts match.",
+  "char.hoyolab_source": "This snapshot came from the HoYoLAB import. HoYoLAB sends stats already rounded to what the game shows and doesn't split HP, ATK and DEF into flat and percent bonuses, so \"All stats\" is shorter. When the character is in your showcase and Enka sends the same build, the exact values replace these.",
+  "art.note_good": "Pieces your characters wear in their latest entry, plus {bag} pieces from your GOOD import ({n} pieces, {date}) that no entry shows. A GOOD piece that matches a worn one is shown once.",
+  "art.good_title": "Bag artifacts from a GOOD file",
+  "art.good_hint": "A GOOD file from an inventory scanner or from Genshin Optimizer (Database → Export) holds every artifact, the bag included. Only its artifacts are read; each upload replaces the previous one. The app doesn't edit artifacts, so upload a new file when your inventory changes.",
+  "art.good_file": "GOOD file",
+  "art.good_upload": "Upload",
+  "art.good_delete": "Remove GOOD artifacts",
+  "art.good_bag": "Bag (GOOD file)",
+  "art.good_on": "GOOD file: worn by",
+  "art.where": "Source",
+  "art.where_all": "Worn and GOOD",
+  "art.where_worn": "Worn (snapshots)",
+  "art.where_good": "GOOD file only",
+  "ok.good_imported": "Read {new} artifacts from the GOOD file. Left out: {same}.",
+  "ok.good_deleted": "GOOD artifacts removed.",
+  "err.good_invalid": "That isn't a GOOD file the app can read.",
+  "reset.count_good": "Artifacts from GOOD imports: {n}"
 }

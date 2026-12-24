@@ -154,3 +154,58 @@ def test_artifacts_page(settings, transport, monkeypatch):
         assert f"/p/{UID}/artifacts" in tc.get(f"/p/{UID}").text
         tc.cookies.set("lang", "tr")
         assert "Çantadaki parçalar" in tc.get(f"/p/{UID}/artifacts").text
+
+
+def test_good_import_round_trip(settings, transport, monkeypatch):
+    """Export GOOD, add two bag pieces, import it back: worn pieces show once, the bag pieces are added and
+    go back out unequipped. Main stat values are rebuilt from the level curve."""
+    async def accounts(cookies):
+        return [{"uid": UID, "nickname": "Lumine", "level": 58, "server": "Europe"}]
+
+    async def characters(cookies, uid):
+        return {"list": ENTRIES}
+
+    monkeypatch.setattr(hoyolab, "accounts", accounts)
+    monkeypatch.setattr(hoyolab, "characters", characters)
+    app = create_app(settings, transport)
+    with TestClient(app, base_url="http://archive.local") as tc:
+        tc.post("/hoyolab/import", data={"cookie": "ltuid_v2=1234567; ltoken_v2=v2_bogus", "uid": UID})
+        archive = app.state.archive
+        pid = archive.get_profile(UID)["id"]
+        assert "HoYoLAB sends stats already rounded" in tc.get(f"/p/{UID}/c/10000070").text
+        good = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
+        worn = len(good["artifacts"])
+        assert worn > 0
+        bag = [dict(a, location="", level=0) for a in good["artifacts"][:2]]
+        good["artifacts"] += bag
+        r = tc.post(f"/p/{UID}/artifacts/good", files={"file": ("good.json", json.dumps(good), "application/json")})
+        assert r.status_code == 200 and f"Read {worn + 2} artifacts" in r.text
+        stored = archive.good_artifacts(pid)
+        worn_snap = [a for c in archive.list_characters(pid) for a in c["data"]["artifacts"]]
+        # main values from the curve equal the ones HoYoLAB sent, for every worn piece
+        for g in stored[:worn]:
+            match = [w for w in worn_snap if w["set_id"] == g["set_id"] and w["slot"] == g["slot"]
+                     and w["main"]["prop"] == g["main"]["prop"] and w["level"] == g["level"]]
+            assert any(abs(w["main"]["value"] - g["main"]["value"]) < 0.05 for w in match)
+        page = tc.get(f"/p/{UID}/artifacts").text
+        assert f"{len(worn_snap) + 2} pieces" in page and "Bag (GOOD file)" in page
+        assert "2 pieces" in tc.get(f"/p/{UID}/artifacts?where=good").text
+        again = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
+        assert len(again["artifacts"]) == worn + 2
+        assert [a["location"] for a in again["artifacts"][-2:]] == ["", ""]
+        bad = tc.post(f"/p/{UID}/artifacts/good", files={"file": ("x.json", "{}", "application/json")})
+        assert "a GOOD file the app can read" in bad.text and len(archive.good_artifacts(pid)) == worn + 2
+        tc.post(f"/p/{UID}/artifacts/good/delete")
+        assert archive.good_artifacts(pid) == []
+        tc.cookies.set("lang", "tr")
+        assert "GOOD dosyasından" in tc.get(f"/p/{UID}/artifacts").text
+
+
+def test_set_icon_names(settings, transport):
+    from genshin_archive.meta import MetaStore
+
+    archive, _, client = make_archive(settings, transport)
+    asyncio.run(archive.meta.refresh(client, force=True))
+    names = MetaStore(settings).set_icon_names()
+    assert names and all(n.startswith("UI_RelicIcon_") for n in names) and len(names) % 5 == 0
+    asyncio.run(client.aclose())

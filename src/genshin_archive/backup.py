@@ -62,7 +62,7 @@ def check_backup(path: Path) -> None:
 
 
 # User data, children first. Images and name lists are caches outside the database and stay.
-RESET_TABLES = ("weapon_dismissals", "weapon_link_blocks", "weapon_copies",
+RESET_TABLES = ("good_artifacts", "weapon_dismissals", "weapon_link_blocks", "weapon_copies",
                 "mcp_token_profiles", "mcp_tokens", "tag_audit", "character_tags", "notes", "tags",
                 "characters", "snapshots", "profiles")
 
@@ -70,7 +70,7 @@ RESET_TABLES = ("weapon_dismissals", "weapon_link_blocks", "weapon_copies",
 def archive_counts(db: Database) -> dict[str, int]:
     with db.connect() as conn:
         return {t: int(conn.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0])  # noqa: S608 - fixed names
-                for t in ("profiles", "snapshots", "tags", "notes", "weapon_copies", "mcp_tokens")}
+                for t in ("profiles", "snapshots", "tags", "notes", "weapon_copies", "good_artifacts", "mcp_tokens")}
 
 
 def reset_archive(db: Database) -> None:

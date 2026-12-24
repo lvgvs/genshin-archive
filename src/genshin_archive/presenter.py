@@ -6,6 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
+from .artifacts import unmatched, worn_pieces
 from .enka import char_key, substat_upgrades
 from .hoyolab_convert import is_hoyolab
 from .meta import TRAVELER_IDS, MetaStore
@@ -234,6 +235,7 @@ class Presenter:
             "sets": self.set_bonuses(data.get("artifacts", []), lang),
             "cv": crit_value(data.get("artifacts", [])),
             "all_stats": self.all_stats(raw, lang),
+            "source": "hoyolab" if is_hoyolab(raw) else "enka",
         }
 
     def artifact_view(self, art: dict[str, Any], ups: list[int | None], lang: str) -> dict[str, Any]:
@@ -254,9 +256,36 @@ class Presenter:
             "cv": piece_cv(art),
         }
 
-    def artifacts(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
-        """Every artifact the archived characters wear in their latest snapshot, with who wears it.
+    def artifacts(self, items: list[dict[str, Any]], lang: str,
+                  good: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+        """Every artifact the archived characters wear in their latest snapshot, with who wears it, then the
+        pieces of the last GOOD import that aren't among them (the bag, or gear the snapshots don't show).
         Inactive Traveler elements are skipped: their pieces are what the Traveler wore back then."""
+        result = self._worn_artifacts(items, lang)
+        if good:
+            from .good import good_key
+
+            names = {}
+            for item in items:
+                if item["data"]["avatar_id"] in TRAVELER_IDS:
+                    if item.get("traveler_active") is not False:
+                        names["Traveler"] = (self.char_name(item["data"], lang)[0], item["char_key"])
+                    continue
+                en = self.meta.char_name(item["data"]["avatar_id"], item["data"].get("depot"), "en")
+                if en.resolved:
+                    names[good_key(en.text)] = (self.char_name(item["data"], lang)[0], item["char_key"])  # type: ignore[arg-type]
+            for art in unmatched(good, worn_pieces(items)):
+                view = self.artifact_view(art, [], lang)
+                loc = art.get("location") or ""
+                if loc.startswith("Traveler"):
+                    loc = "Traveler"
+                name, key = names.get(loc, (loc, None)) if loc else (None, None)
+                view["holder"] = None
+                view["good"] = {"imported_at": art.get("imported_at"), "location": name, "key": key}
+                result.append(view)
+        return result
+
+    def _worn_artifacts(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
         result = []
         for item in items:
             if item.get("traveler_active") is False:

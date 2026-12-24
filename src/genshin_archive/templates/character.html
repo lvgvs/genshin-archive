@@ -3,6 +3,7 @@
 {% block title %}{{ view.name }} · Genshin Archive{% endblock %}
 {% block content %}
 <p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
+{% if view.source == 'hoyolab' %}<div class="flash info small">{{ t('char.hoyolab_source') }}</div>{% endif %}
 
 {% if traveler %}
 <div class="flash info traveler">

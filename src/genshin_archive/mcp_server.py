@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from . import __version__
+from .artifacts import unmatched, worn_pieces
 from .good import export_good as good_export
 from .presenter import Presenter
 from .service import Archive, ArchiveError
@@ -271,8 +272,10 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @_friendly
     def list_artifacts(profile: str | None = None, slot: str | None = None, set: str | None = None,
                        main_stat: str | None = None) -> dict[str, Any]:
-        """Artifacts the archived characters wear in their latest snapshot, each with who wears it.
-        Artifacts in the bag are unknown: Enka and HoYoLAB only show equipped pieces.
+        """Artifacts the archived characters wear in their latest snapshot, each with who wears it (`worn_by`).
+        If the user imported a GOOD file, its pieces that no snapshot shows follow with `worn_by` null and
+        `from_good_import` (import date, and the character the GOOD file put it on, if any). Without a GOOD
+        import the bag is unknown: Enka and HoYoLAB only show equipped pieces.
 
         Filters (all optional): slot = flower|plume|sands|goblet|circlet; set = set name (English, any part,
         case-insensitive); main_stat = stat key as in get_build (e.g. "cr", "atk_", "pyro_dmg").
@@ -281,7 +284,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
         out = []
-        for a in presenter.artifacts(chars, "en"):
+        for a in presenter.artifacts(chars, "en", archive.good_artifacts(profile["id"])):
             if slot and a["slot"] != slot.strip().lower():
                 continue
             if set and set.strip().casefold() not in a["set_name"].casefold():
@@ -295,10 +298,12 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                           **({"upgrades": s["upgrades"]} if s["upgrades"] is not None else {})}
                          for s, sub in zip(a["subs_view"], a.get("subs", []), strict=False)],
                 "crit_value": a["cv"],
-                "worn_by": a["holder"]["character"], "character_key": a["holder"]["key"],
-                "snapshot_at": a["holder"]["fetched_at"],
+                **({"worn_by": a["holder"]["character"], "character_key": a["holder"]["key"],
+                    "snapshot_at": a["holder"]["fetched_at"]} if a["holder"] else
+                   {"worn_by": None, "from_good_import": {"imported_at": a["good"]["imported_at"],
+                                                          "location_in_file": a["good"]["location"]}}),
             })
-        return {"count": len(out), "artifacts": out}
+        return {"count": len(out), "good_import": bool(archive.good_artifacts(profile["id"])), "artifacts": out}
 
     @mcp.tool(annotations=read_only)
     @_friendly
@@ -348,7 +353,8 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def export_good(profile: str | None = None) -> dict[str, Any]:
-        """Export the latest builds in GOOD format (importable into Genshin Optimizer)."""
+        """Export the latest builds in GOOD format (importable into Genshin Optimizer). Artifacts from the
+        user's last GOOD import that no snapshot shows are included unequipped."""
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
         free: list[dict[str, Any]] = []
@@ -358,7 +364,8 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
             copies = inventory.copies(profile["id"])
             free = [c for c in copies if not c["char_key"]]
             held = {c["char_key"]: c for c in copies if c["char_key"]}
-        good, skipped = good_export(presenter.meta, chars, free, held)
+        bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(chars))
+        good, skipped = good_export(presenter.meta, chars, free, held, bag)
         return {"good": good, "skipped": skipped}
 
     return mcp

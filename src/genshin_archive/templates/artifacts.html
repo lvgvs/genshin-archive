@@ -4,15 +4,39 @@
 {% block content %}
 <p class="crumbs"><a href="/p/{{ profile.uid }}">← {{ profile.nickname or profile.uid }}</a></p>
 <div class="page-head"><h1>{{ t('art.title') }}</h1></div>
+{% if good_count %}
+<div class="flash info small">{{ t('art.note_good', n=good_count, bag=bag_count, date=good_at|localdate) }}</div>
+{% else %}
 <div class="flash info small">{{ t('art.note') }}</div>
+{% endif %}
+<details class="panel good-import">
+  <summary>{{ t('art.good_title') }}</summary>
+  <p class="small">{{ t('art.good_hint') }}</p>
+  <form method="post" action="/p/{{ profile.uid }}/artifacts/good" enctype="multipart/form-data" class="inline">
+    <input type="file" name="file" accept=".json,application/json" required aria-label="{{ t('art.good_file') }}">
+    <button type="submit" class="small-btn">{{ t('art.good_upload') }}</button>
+  </form>
+  {% if good_count %}
+  <form method="post" action="/p/{{ profile.uid }}/artifacts/good/delete" class="inline">
+    <button type="submit" class="small-btn ghost">{{ t('art.good_delete') }}</button>
+  </form>
+  {% endif %}
+</details>
 
 <section class="toolbar">
   <div class="chips">
-    <a class="chip {% if not slot %}active{% endif %}" href="?set={{ set_id }}&main={{ main }}&sort={{ sort }}">{{ t('art.all_slots') }}</a>
-    {% for s in slots %}<a class="chip {% if s == slot %}active{% endif %}" href="?slot={{ s }}&set={{ set_id }}&main={{ main }}&sort={{ sort }}">{{ t('slot.' ~ s) }}</a>{% endfor %}
+    <a class="chip {% if not slot %}active{% endif %}" href="?set={{ set_id }}&main={{ main }}&sort={{ sort }}&where={{ where }}">{{ t('art.all_slots') }}</a>
+    {% for s in slots %}<a class="chip {% if s == slot %}active{% endif %}" href="?slot={{ s }}&set={{ set_id }}&main={{ main }}&sort={{ sort }}&where={{ where }}">{{ t('slot.' ~ s) }}</a>{% endfor %}
   </div>
   <form method="get" class="filters">
     {% if slot %}<input type="hidden" name="slot" value="{{ slot }}">{% endif %}
+    {% if good_count %}
+    <select name="where" onchange="this.form.submit()" aria-label="{{ t('art.where') }}">
+      <option value="">{{ t('art.where_all') }}</option>
+      <option value="worn" {% if where == 'worn' %}selected{% endif %}>{{ t('art.where_worn') }}</option>
+      <option value="good" {% if where == 'good' %}selected{% endif %}>{{ t('art.where_good') }}</option>
+    </select>
+    {% endif %}
     <select name="set" onchange="this.form.submit()" aria-label="{{ t('art.set') }}">
       <option value="">{{ t('art.all_sets') }}</option>
       {% for s in sets %}<option value="{{ s.id }}" {% if s.id|string == set_id %}selected{% endif %}>{{ s.name }} ({{ s.count }})</option>{% endfor %}

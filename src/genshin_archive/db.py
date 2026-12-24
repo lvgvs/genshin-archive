@@ -192,7 +192,19 @@ CREATE TABLE weapon_dismissals (
 );
 """
 
-MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4]
+SCHEMA_V5 = """
+-- Artifacts from the user's last GOOD import (whole inventory, bag included). Replaced on every import.
+CREATE TABLE good_artifacts (
+    id INTEGER PRIMARY KEY,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    imported_at TEXT NOT NULL,
+    location TEXT NOT NULL DEFAULT '',
+    data TEXT NOT NULL
+);
+CREATE INDEX good_artifacts_profile ON good_artifacts(profile_id);
+"""
+
+MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5]
 
 
 def now_iso() -> str:
