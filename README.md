@@ -5,7 +5,7 @@
 Genshin Archive saves the character builds from your Genshin Impact profile showcase and keeps a dated history of them. You can browse them in your browser or let an AI assistant read them. It runs as a single Docker container on your own machine.
 
 > [!WARNING]
-> The web interface has no login unless you set `WEB_PASSWORD`. Anyone who can open it can see your builds and create AI assistant tokens. Keep it on your home network, or set a password before you open it to the internet.
+> The web interface has no login unless you set `WEB_PASSWORD`. Anyone who can open it can see/edit/delete your builds and create AI assistant tokens. Keep it on your home network, or set a password before you open it to the internet.
 
 > [!NOTE]
 > This project is developed with AI coding assistants. The author directs the work and reviews every change.
