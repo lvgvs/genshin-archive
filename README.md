@@ -70,7 +70,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.2.0
+  ghcr.io/lvgvs/genshin-archive:1.2.1
 ```
 
 ### Without Docker
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.2.0
+pip install git+https://github.com/lvgvs/genshin-archive@v1.2.1
 DATA_DIR=./data genshin-archive
 ```
 

@@ -137,3 +137,41 @@ def test_hoyolab_import_updates_name_and_rank(settings, transport):
     assert archive.get_profile(UID)["nickname"] == "Renamed"
     assert archive.get_profile(UID)["profile_picture"] == 2000
     tc.__exit__(None, None, None)
+
+
+def test_picked_element_survives_enka_refresh(settings, transport, upstream):
+    """Enka doesn't report Manekina's element: a refresh keeps the one HoYoLAB gave, never blanks it,
+    and without any HoYoLAB entry the element shows as unknown."""
+    from .test_core import expire_cooldown
+
+    app, tc = started(settings, transport)
+    with_manekina(app)
+    archive = app.state.archive
+    pid = archive.get_profile(UID)["id"]
+    # Before any HoYoLAB entry: Enka sees Manekina, element unknown.
+    hutao = copy.deepcopy(upstream.avatar("10000046"))
+    hutao["avatarId"] = 10000118
+    upstream.profile["avatarInfoList"].append(hutao)
+    upstream.profile["playerInfo"]["showAvatarInfoList"].append({"avatarId": 10000118, "level": 90})
+    expire_cooldown(archive)
+    asyncio.run(archive.refresh(UID))
+    page = tc.get(f"/p/{UID}/c/10000118").text
+    assert "Enka doesn&#39;t report it" in page and "? Element" in page
+
+    # HoYoLAB tells the element; a later Enka entry with a different build keeps it.
+    entry = copy.deepcopy(next(e for e in ENTRIES if e["base"]["id"] == 10000046))
+    entry["base"].update(id=10000118, name="Manekina", element="Anemo", level=80)
+    asyncio.run(archive.import_hoyolab(UID, [entry]))
+    hutao["propMap"]["4001"]["val"] = "89"
+    expire_cooldown(archive)
+    result = asyncio.run(archive.refresh(UID))
+    assert "10000118" in result["new_snapshots"], result
+    latest = archive.snapshots(pid, "10000118")[0]
+    assert "avatarId" in latest["raw"] and latest["raw"]["picked_element"] == "Anemo"
+    card = re.search(r'<a class="card[^"]*" href="/p/\d+/c/10000118">', tc.get(f"/p/{UID}/characters").text)
+    assert "el-anemo" in card.group(0)
+    # The oldest entry predates the element; its page borrows it from the others.
+    oldest = archive.snapshots(pid, "10000118")[-1]
+    old_page = tc.get(f"/p/{UID}/c/10000118?snapshot={oldest['id']}").text
+    assert "char-hero el-anemo" in old_page and "? Element" not in old_page
+    tc.__exit__(None, None, None)

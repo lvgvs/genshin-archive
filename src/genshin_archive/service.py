@@ -14,7 +14,7 @@ from .config import MIN_AUTO_REFRESH, Settings
 from .db import Database, now_iso
 from .enka import TRAVELER_AVATARS, EnkaError, build_hash, char_key, fetch_profile, parse_avatar, player_info, valid_uid
 from .hoyolab_convert import convert as convert_hoyolab
-from .hoyolab_convert import is_hoyolab, same_build
+from .hoyolab_convert import is_hoyolab, picked_element, same_build
 from .meta import MetaStore
 
 COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -144,11 +144,14 @@ class Archive:
                            WHERE c.profile_id = ? AND c.char_key = ?""",
                         (profile["id"], key),
                     ).fetchone()
+                    # Enka doesn't report a picked element; keep the one the previous entry knew, never blank it.
+                    element = picked_element(json.loads(row["raw"])) if row else None
+                    stored = {**avatar, "picked_element": element} if element else avatar
                     if row and row["hash"] != digest and is_hoyolab(json.loads(row["raw"])) \
                             and same_build(data, json.loads(row["data"])):
                         # Same build as the HoYoLAB import: keep the entry, store Enka's exact values in it.
                         conn.execute("UPDATE snapshots SET hash = ?, data = ?, raw = ? WHERE id = ?",
-                                     (digest, json.dumps(data), json.dumps(avatar), row["id"]))
+                                     (digest, json.dumps(data), json.dumps(stored), row["id"]))
                         row = {"hash": digest}
                     if row and row["hash"] == digest:
                         conn.execute(
@@ -159,7 +162,7 @@ class Archive:
                         continue
                     cur = conn.execute(
                         "INSERT INTO snapshots (profile_id, char_key, fetched_at, hash, data, raw) VALUES (?,?,?,?,?,?)",
-                        (profile["id"], key, stamp, digest, json.dumps(data), json.dumps(avatar)),
+                        (profile["id"], key, stamp, digest, json.dumps(data), json.dumps(stored)),
                     )
                     conn.execute(
                         """INSERT INTO characters (profile_id, char_key, first_seen, last_seen, in_showcase,

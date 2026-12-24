@@ -358,5 +358,6 @@
   "characters.count": "{n} karakter",
   "characters.none": "Bu süzgeçlere uyan karakter yok.",
   "profile.stars": "Yıldız",
-  "profile.all_stars": "Bütün yıldızlar"
+  "profile.all_stars": "Bütün yıldızlar",
+  "char.element_unknown": "Bu karakterin elementini oyunda sen seçiyorsun ve Enka bunu bildirmiyor. Bir kez HoYoLAB'den içe aktarırsan uygulama elementi öğrenir, sonraki vitrin yenilemeleri de onu korur."
 }

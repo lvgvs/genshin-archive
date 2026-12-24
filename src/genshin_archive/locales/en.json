@@ -358,5 +358,6 @@
   "characters.count": "{n} characters",
   "characters.none": "No characters match these filters.",
   "profile.stars": "Stars",
-  "profile.all_stars": "All stars"
+  "profile.all_stars": "All stars",
+  "char.element_unknown": "You pick this character's element in game, and Enka doesn't report it. Import from HoYoLAB once and the app remembers it; later showcase refreshes keep it."
 }

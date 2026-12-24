@@ -21,7 +21,7 @@ from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, rese
 from .enka import server_of
 from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts, parse_good_weapons
 from .i18n import LANGS, pick_lang, translate
-from .presenter import Presenter
+from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import TokenError
 from .weapons import spare_weapons
@@ -386,9 +386,15 @@ async def character_page(request: Request, uid: str, key: str, snapshot: int | N
         "others": [{"key": v["char_key"], "name": presenter.char_name(v["data"], lang)[0], "active": v["traveler_active"]}
                    for v in variants if v["char_key"] != key],
     } if this else None
+    view = presenter.detail(current["data"], lang, current["raw"])
+    if view["element_unknown"]:
+        # An older entry from before the element was known: use the element any other entry reports.
+        known = next((e for e in (element_key(None, s["raw"]) for s in snaps) if e), None)
+        if known:
+            view.update(element=known, element_unknown=False)
     return render(
         request, "character.html", profile=profile, char=char, key=key, traveler=traveler,
-        view=presenter.detail(current["data"], lang, current["raw"]), snapshot=current, latest=current["id"] == snaps[0]["id"],
+        view=view, snapshot=current, latest=current["id"] == snaps[0]["id"],
         history=history, tags=archive.list_tags(profile["id"]), char_tags=char_tags,
         note=archive.get_note(profile["id"], key),
     )

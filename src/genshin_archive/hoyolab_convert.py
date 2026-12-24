@@ -47,6 +47,16 @@ def is_hoyolab(raw: dict[str, Any] | None) -> bool:
     return bool(raw) and "relics" in raw and "base" in raw  # type: ignore[operator]
 
 
+def picked_element(raw: dict[str, Any] | None) -> str | None:
+    """Element of a character whose element the player picks (Manekin, Manekina), as HoYoLAB names it.
+    HoYoLAB snapshots have it in `base`; Enka snapshots don't report it, so it is carried over into them
+    as `picked_element` from the entry they follow."""
+    if not isinstance(raw, dict):
+        return None
+    base = raw.get("base")
+    return (base or {}).get("element") if isinstance(base, dict) and base.get("element") else raw.get("picked_element")
+
+
 def number(text: Any) -> float | None:
     if text in (None, ""):
         return None

@@ -8,7 +8,7 @@ from typing import Any
 
 from .artifacts import unmatched, worn_pieces
 from .enka import char_key, substat_upgrades
-from .hoyolab_convert import is_hoyolab
+from .hoyolab_convert import is_hoyolab, picked_element
 from .meta import TRAVELER_IDS, MetaStore
 from .stats import GROUPS, PERCENT, base_rows, full_stats
 
@@ -93,8 +93,7 @@ def element_key(element: str | None, raw: dict[str, Any] | None = None) -> str |
     the player picks (Manekin and Manekina have none in the lists)."""
     if ELEMENTS.get(element or ""):
         return ELEMENTS[element]  # type: ignore[index]
-    base = (raw or {}).get("base") if isinstance(raw, dict) else None
-    return HOYOLAB_ELEMENTS.get(str((base or {}).get("element") or "")) or None
+    return HOYOLAB_ELEMENTS.get(str(picked_element(raw) or "")) or None
 
 
 def talents(data: dict[str, Any], skill_order: list[int], proud_map: dict[str, int]) -> list[dict[str, Any]]:
@@ -233,6 +232,8 @@ class Presenter:
             "name": name,
             "resolved": resolved,
             "element": element_key(info.element, raw),
+            # The player picks this character's element and no entry reports it: shown as "?".
+            "element_unknown": not element_key(info.element, raw),
             "rarity": info.rarity,
             "level": data.get("level"),
             "ascension": data.get("ascension"),
