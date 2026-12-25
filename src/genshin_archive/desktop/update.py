@@ -208,7 +208,7 @@ class Install:
         if self.old.exists():
             raise OSError(f"{self.old} is still there")
         staging = None
-        if sys.platform == "darwin":
+        if self.target.is_dir():  # macOS .app bundle; the download is a zip of it
             staging = Path(tempfile.mkdtemp(prefix=".ga-update-", dir=self.target.parent))
             subprocess.run(["ditto", "-x", "-k", str(downloaded), str(staging)], check=True)
             new = next(staging.glob("*.app"))
