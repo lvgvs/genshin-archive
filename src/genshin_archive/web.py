@@ -169,7 +169,8 @@ async def profile_page(request: Request, uid: str) -> HTMLResponse:
     good_arts = archive.good_artifacts(profile["id"])
     every = presenter.artifacts(items, lang, good_arts)
     artifacts = {"total": len(every), "good_at": good_arts[0]["imported_at"] if good_arts else None,
-                 "worn": sum(1 for a in every if a.get("holder")),
+                 # Worn by the latest entry, or by the GOOD file for gear no entry shows (same rule as MCP).
+                 "worn": sum(1 for a in every if a.get("holder") or (a.get("good") or {}).get("location")),
                  "maxed": sum(1 for a in every if a.get("rarity") == 5 and a.get("level") == 20),
                  "best": max(every, key=lambda a: a["cv"], default=None)}
     summary = {

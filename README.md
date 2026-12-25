@@ -70,7 +70,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.2.4
+  ghcr.io/lvgvs/genshin-archive:1.3.0
 ```
 
 ### Without Docker
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.2.4
+pip install git+https://github.com/lvgvs/genshin-archive@v1.3.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -177,12 +177,14 @@ The assistant gets these tools:
 | `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
-| `list_artifacts` | read | Artifacts your characters wear, each with who wears it and how many times each substat was upgraded, plus pieces from your GOOD upload that no snapshot shows. Can filter by slot, set and main stat. |
+| `list_artifacts` | read | Searches the artifacts your characters wear and the pieces from your GOOD upload. Filters by slot, set, main stat, required and useful substats, level, and whether someone wears the piece. Counts each piece's useful substats in rolls and ranks by that count. Can compare against a character's current pieces. Returns the best 50 matches with the total, or a count per set when no filter is given. |
 | `list_weapons` | read | Your weapons. With a GOOD upload: every copy, bag included, with refinement, level and who holds it in that file. Without one: weapons your characters hold and who holds them. |
-| `export_good` | read | The latest builds in GOOD format, with weapons and artifacts from your GOOD upload that no snapshot shows, plus anything left out. |
+| `export_good` | read | Prepares a GOOD file of your latest builds, with the weapons and artifacts from your GOOD upload that no snapshot shows. Returns what the file holds, what was left out and the link to download it from the web interface. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
 | `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |
 | `untag_character` | tag change | Removes a tag from a character. Logged and undoable. |
+
+The assistant decides which substats matter for a character; the app only filters and counts. Ask which goblet you could level to beat Xiao's, and the assistant requests unlevelled goblets with crit substats that nobody wears and compares them with Xiao. It gets back only the pieces that would pass Xiao's goblet if every remaining upgrade went into those substats. Nothing is predicted: the count uses each piece's current values and the upgrades it has left, so pieces from a GOOD file work the same as pieces from the showcase.
 
 If a name isn't known yet (a character from a new update, for example), the assistant sees `#<id>` and is told the item is unresolved, so it can say it doesn't know it instead of guessing.
 

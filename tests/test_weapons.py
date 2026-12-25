@@ -122,8 +122,9 @@ def test_weapons_page_export_and_mcp_from_good(settings, transport):
     chars = asyncio.run(tool("list_characters"))["characters"]
     assert all("weapon_inventory" not in c for c in chars)
     assert "weapon_inventory" not in asyncio.run(tool("get_build", {"character": "Hu Tao"}))
-    exported = asyncio.run(tool("export_good"))["good"]
-    assert len(exported["weapons"]) == len(good["weapons"])
+    exported = asyncio.run(tool("export_good"))
+    assert exported["weapons"] == len(good["weapons"]) and exported["download"] == f"/p/{UID}/export/good.json"
+    assert "good" not in exported  # the file itself is only offered as a download
 
     tc.post(f"/p/{UID}/good/delete", data={"back": "weapons"})
     assert archive.good_weapons(pid) == [] and asyncio.run(tool("list_weapons"))["source"] == "snapshots"

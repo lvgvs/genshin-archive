@@ -136,8 +136,8 @@ def test_mcp_tools_in_process(settings, transport):
                                  "refresh_profile", "tag_character", "untag_character", "export_good", "list_weapons",
                                  "list_artifacts"}
                 arts = json.loads((await c.call_tool("list_artifacts", {"slot": "flower"})).content[0].text)
-                assert arts["count"] >= 1 and all(a["slot"] == "flower" and a["worn_by"] for a in arts["artifacts"])
-                assert any("upgrades" in s for a in arts["artifacts"] for s in a["subs"])
+                assert arts["total"] >= 1 and all(a["slot"] == "flower" and a["worn_by"] for a in arts["artifacts"])
+                assert any(a.get("upgrades") for a in arts["artifacts"])
                 build = json.loads((await c.call_tool("get_build", {"character": "hu tao"})).content[0].text)
                 assert build["character"] == "Hu Tao" and build["weapon"]["name"] == "Staff of Homa"
                 assert build["stats"]["cr"] > 50 and build["snapshot"]["source"] == "enka"

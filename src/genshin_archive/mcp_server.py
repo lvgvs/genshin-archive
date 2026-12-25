@@ -12,6 +12,7 @@ from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
 from . import __version__
+from .artifact_search import SearchError, search
 from .artifacts import unmatched, worn_pieces
 from .enka import server_of
 from .good import export_good as good_export
@@ -38,7 +39,10 @@ When this token sees one profile, leave `profile` out; don't ask the user for it
 ask the user which one they mean instead of guessing. Two profiles can share a name; then use the UID and,
 when asking, tell them apart by Adventure Rank or characters.
 Weapons and artifacts in the bag are only known from the user's last GOOD import (list_weapons source "good",
-list_artifacts good_import true). That file is from the date it was imported; character snapshots can be newer.
+list_artifacts good_import set). That file is from the date it was imported; character snapshots can be newer.
+For artifacts, decide which substats matter for the character yourself and pass them to list_artifacts as
+required/useful; it filters and counts rolls but knows nothing about characters. get_build shows what a
+character wears now.
 """
 
 
@@ -261,39 +265,54 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def list_artifacts(profile: str | None = None, slot: str | None = None, set: str | None = None,
-                       main_stat: str | None = None) -> dict[str, Any]:
-        """Artifacts the archived characters wear in their latest snapshot, each with who wears it (`worn_by`).
-        If the user imported a GOOD file, its pieces that no snapshot shows follow with `worn_by` null and
-        `from_good_import` (import date, and the character the GOOD file put it on, if any). Without a GOOD
-        import the bag is unknown: Enka and HoYoLAB only show equipped pieces.
+                       main_stat: list[str] | None = None, required: list[str] | None = None,
+                       useful: list[str] | None = None, level: str = "any", where: str = "any", rarity: int = 5,
+                       compare_with: str | None = None) -> dict[str, Any]:
+        """Find artifacts: pieces the archived characters wear in their latest snapshot, plus the pieces of the
+        user's last GOOD import that no snapshot shows (the bag). Without a GOOD import the bag is unknown.
 
-        Filters (all optional): slot = flower|plume|sands|goblet|circlet; set = set name (English, any part,
-        case-insensitive); main_stat = stat key as in get_build (e.g. "cr", "atk_", "pyro_dmg").
-        `upgrades` on a substat is how many times it was raised after its first roll.
+        You decide which substats matter for the character; this tool only filters and counts.
+        Stat keys as in get_build: hp atk def hp_ atk_ def_ em er cr cd (substats); main stats also heal and
+        <element>_dmg, e.g. pyro_dmg.
+
+        - slot: flower|plume|sands|goblet|circlet. set: part of the English set name.
+        - main_stat: list of allowed main stats, e.g. ["hp_", "em"].
+        - required: substats the piece must all have, e.g. ["cr", "cd"] (at most 4).
+        - useful: substats that help but aren't required. Without `required`, a piece needs at least 2 of
+          `useful` (1 if you give one).
+        - level: "maxed" (fully upgraded), "not_maxed" (candidates to upgrade) or "any".
+        - where: "bag" (nobody wears it, by snapshot or GOOD file), "worn" or "any".
+        - rarity: 5 by default.
+        - compare_with: a character name. Shows that character's current pieces and keeps only pieces that
+          could beat theirs in the same slot if every remaining upgrade went into `required`/`useful`.
+
+        Each piece has `useful_lines` (how many substats are in required+useful, e.g. "3/4"), `useful_rolls`
+        (their value counted in maximum rolls at that rarity, e.g. CD 21.0 on a 5-star = 2.7) and
+        `upgrades_left` (upgrades until fully levelled). Ranked by useful_rolls; with level "not_maxed" by
+        useful_lines first. At most 50 pieces are returned, with the total. With no filter at all you get a
+        count per set, slot and main stat instead of pieces. `upgrades` (worn pieces only) is how many times
+        each substat was raised after its first roll.
+        Examples: best levelled sands for Hu Tao: slot="sands", main_stat=["hp_","em"], required=["cr","cd"],
+        useful=["hp_","em"], level="maxed". Which piece to level for someone: required/useful, level="not_maxed",
+        where="bag". Could a piece beat Xiao's goblet: slot="goblet", required=[...], level="not_maxed",
+        compare_with="Xiao".
         """
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
-        out = []
-        for a in presenter.artifacts(chars, "en", archive.good_artifacts(profile["id"])):
-            if slot and a["slot"] != slot.strip().lower():
-                continue
-            if set and set.strip().casefold() not in a["set_name"].casefold():
-                continue
-            if main_stat and a["main_key"] != main_stat.strip():
-                continue
-            out.append({
-                "slot": a["slot"], "set": a["set_name"], "rarity": a.get("rarity"), "level": a.get("level"),
-                "main": {"stat": a["main_key"], "value": a["main"]["value"]},
-                "subs": [{"stat": s["key"], "value": sub["value"],
-                          **({"upgrades": s["upgrades"]} if s["upgrades"] is not None else {})}
-                         for s, sub in zip(a["subs_view"], a.get("subs", []), strict=False)],
-                "crit_value": a["cv"],
-                **({"worn_by": a["holder"]["character"], "character_key": a["holder"]["key"],
-                    "snapshot_at": a["holder"]["fetched_at"]} if a["holder"] else
-                   {"worn_by": None, "from_good_import": {"imported_at": a["good"]["imported_at"],
-                                                          "location_in_file": a["good"]["location"]}}),
-            })
-        return {"count": len(out), "good_import": bool(archive.good_artifacts(profile["id"])), "artifacts": out}
+        good = archive.good_artifacts(profile["id"])
+        pieces = presenter.artifacts(chars, "en", good)
+        compare = key = None
+        if compare_with:
+            key = char_for(profile, compare_with)
+            compare = {p["slot"]: p for p in pieces if p.get("holder") and p["holder"]["key"] == key}
+        try:
+            result = search(pieces, slot=slot, set_name=set, main_stat=main_stat, required=required,
+                            useful=useful, level=level, where=where, rarity=rarity, compare=compare,
+                            compare_key=key)
+        except SearchError as exc:
+            raise ArchiveError(str(exc)) from exc
+        result["good_import"] = good[0]["imported_at"] if good else None
+        return result
 
     @mcp.tool(annotations=read_only)
     @_friendly
@@ -343,14 +362,20 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @mcp.tool(annotations=read_only)
     @_friendly
     def export_good(profile: str | None = None) -> dict[str, Any]:
-        """Export the latest builds in GOOD format (importable into Genshin Optimizer). Weapons and artifacts
-        from the user's last GOOD import that no snapshot shows are included unequipped."""
+        """Prepare a GOOD file (importable into Genshin Optimizer) of the latest builds, plus the weapons and
+        artifacts of the user's last GOOD import that no snapshot shows, unequipped. Returns what the file
+        holds, what was left out and why, and the path to download it from the web interface. Give the user
+        the path; the file itself is too large to pass around."""
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
         free, matched = match_weapons(archive.good_weapons(profile["id"]), chars)
         bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(chars))
         good, skipped = good_export(presenter.meta, chars, free, bag,
                                     {k: bool(w.get("lock")) for k, w in matched.items()})
-        return {"good": good, "skipped": skipped}
+        return {"characters": len(good["characters"]), "weapons": len(good["weapons"]),
+                "artifacts": len(good["artifacts"]), "skipped": skipped,
+                "download": f"/p/{profile['uid']}/export/good.json",
+                "note": "The path is on the same address as the web interface. If the web interface has a "
+                        "password, the user must be signed in."}
 
     return mcp

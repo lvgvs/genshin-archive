@@ -70,7 +70,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.2.4
+  ghcr.io/lvgvs/genshin-archive:1.3.0
 ```
 
 ### Docker olmadan
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.2.4
+pip install git+https://github.com/lvgvs/genshin-archive@v1.3.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -177,12 +177,14 @@ Asistan şu araçları kullanır:
 | `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
 | `list_tags` | okuma | Etiketlerin: açıklama, renk ve üyeler. |
-| `list_artifacts` | okuma | Karakterlerinin taktığı artifact'lar; her biri kimde olduğu ve her yan statın kaç kez yükseldiğiyle. Yüklediğin GOOD dosyasından hiçbir kayıtta görünmeyen parçalar da gelir. Yuvaya, sete ve ana stata göre süzebilir. |
+| `list_artifacts` | okuma | Karakterlerinin taktığı artifact'lar ile GOOD dosyandaki parçalar arasında arama yapar. Yuvaya, sete, ana stata, zorunlu ve işe yarar yan statlara, seviyeye ve parçayı birinin giyip giymediğine göre süzer. Her parçanın işe yarar yan statlarını atış cinsinden sayar ve bu sayıya göre sıralar. Bir karakterin şu anki parçalarıyla karşılaştırabilir. Eşleşen en iyi 50 parçayı toplam sayıyla birlikte verir. Hiç filtre verilmezse set başına sayım döner. |
 | `list_weapons` | okuma | Silahların. GOOD yüklemesi varsa çanta dahil her kopya arıtması, seviyesi ve o dosyaya göre kimde olduğuyla. Yoksa karakterlerinin taktığı silahlar ve kimde oldukları. |
-| `export_good` | okuma | En son build'ler GOOD formatında; GOOD yüklemesinden hiçbir kayıtta görünmeyen silah ve artifact'lar da içinde, dışarıda kalanların listesiyle. |
+| `export_good` | okuma | En son build'lerinden bir GOOD dosyası hazırlar. GOOD yüklemesinden hiçbir kayıtta görünmeyen silah ve artifact'lar da dosyaya girer. Dosyada ne olduğunu, neyin dışarıda kaldığını ve dosyayı web arayüzünden indirme bağlantısını döner. |
 | `refresh_profile` | yenileme başlatır | Uygulamadan vitrini yeniden okumasını ister. Veriyi uygulama kaydeder, asistan build yazamaz. |
 | `tag_character` | etiket değişikliği | Etiketlerinden birini bir karaktere ekler. Kayda geçer, geri alınabilir. |
 | `untag_character` | etiket değişikliği | Bir karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |
+
+Bir karakter için hangi yan statların önemli olduğuna asistan karar verir, uygulama yalnızca süzer ve sayar. Xiao'nun kadehini geçmek için hangi kadehe level basabileceğini sorarsan asistan kimsenin giymediği, level basılmamış ve crit yan statlı kadehleri ister, sonra bunları Xiao'nunkiyle karşılaştırır. Geriye yalnızca kalan bütün yükseltmeler bu yan statlara giderse Xiao'nun kadehini geçebilecek parçalar kalır. Tahmin yapılmaz. Sayım parçanın bugünkü değerlerine ve kalan yükseltme sayısına dayanır, bu yüzden GOOD dosyasından gelen parçalar da vitrindekiler gibi değerlendirilir.
 
 Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) asistan `#<id>` görür ve öğenin çözülemediği söylenir. Böylece tahmin yürütmek yerine bilmediğini söyleyebilir.
 
