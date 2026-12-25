@@ -209,7 +209,7 @@ MCP destekleyen bir yapay zeka asistanı build'lerini ve geçmişlerini, notlar�
 1. Ayarlar sayfasını aç ve MCP erişimi bölümüne git.
 2. Yeni token'a bir ad ver, asistanın görebileceği profilleri işaretle ve oluştur.
 3. Token'ı kopyala. Yalnızca bir kez gösterilir.
-4. Sunucuyu asistanına ekle. Adres `http://<host>:8780/mcp`, token ise `Authorization: Bearer <token>` başlığına yazılır. Baştaki `Bearer` kelimesi ve ardından gelen boşluk kalmalı, yoksa uygulama 401 döner. Codex, Claude Code ve Antigravity için adımlar [Asistan kurulumu](#asistan-kurulumu) bölümünde.
+4. Sunucuyu asistanına ekle. Adres `http://<host>:8780/mcp`, token ise `Authorization: Bearer <token>` başlığına yazılır. Baştaki `Bearer` kelimesi ve ardından gelen boşluk kalmalı, yoksa uygulama 401 döner. Codex, Claude Code, Antigravity ve Hermes için adımlar [Asistan kurulumu](#asistan-kurulumu) bölümünde.
 
 Masaüstü uygulamasında aynı bilgisayardaki bir asistan ayarlar sayfasının gösterdiği `http://127.0.0.1:8780/mcp` adresini kullanır. Başka bilgisayardaki bir asistan `127.0.0.1` yerine bu bilgisayarın ev ağındaki adresini kullanır, Linux durum penceresi bu adresi gösterir. Uygulama başka bir porta geçtiyse o portu kullan.
 
@@ -246,7 +246,7 @@ Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) 
 
 ### Asistan kurulumu
 
-Aşağıdaki örneklerde `genshin_archive_ip`, `genshin_archive_port` ve `GENSHIN_ARCHIVE_MCP_TOKEN` yerine kendi değerlerini yaz. Sunucuyu ekledikten sonra yeni bir sohbet aç. Asistanlar MCP araçlarını sohbet başlarken yükler.
+Aşağıdaki örneklerde `genshin_archive_ip`, `genshin_archive_port` ve `GENSHIN_ARCHIVE_MCP_TOKEN` yerine kendi değerlerini yaz. Sunucuyu Codex, Claude Code ya da Antigravity'ye ekledikten sonra uygulamayı tamamen kapatıp yeniden aç. Bu uygulamalar MCP araçlarını yalnızca açılırken yükler.
 
 #### Codex
 
@@ -290,6 +290,26 @@ Antigravity sunucuları `mcp_config.json` dosyasından okur.
 ```
 
 3. Kaydet ve MCP sunucuları listesini yenile.
+
+#### Hermes
+
+1. Connections bölümünü aç ve `+` düğmesine bas.
+2. "Paste a command or a snippet" alanını boş bırak.
+3. Name: `genshin-archive`
+4. Type: Streamable HTTP
+5. URL: `http://genshin_archive_ip:genshin_archive_port/mcp`
+6. Headers bölümünü boş bırak.
+7. Auth: Bearer token
+8. Bearer token: `GENSHIN_ARCHIVE_MCP_TOKEN`. Buraya `Bearer` kelimesi olmadan yalnızca token'ı yaz, Hermes onu kendisi ekler.
+9. Kaydet, sonra yeni bir sohbet aç.
+
+Ya da Hermes'in çalıştığı makinede şunu çalıştır:
+
+```
+hermes mcp add genshin-archive --url http://genshin_archive_ip:genshin_archive_port/mcp --auth header
+```
+
+Sunucunun kimlik doğrulaması isteyip istemediğini sorduğunda evet de, token'ı gizli giriş alanına yapıştır. Hermes token'ı `config.yaml` içinde değil, `.env` dosyasında saklar. `hermes mcp test genshin-archive` bağlantıyı dener ve araçları listeler.
 
 #### Diğer asistanlar
 

@@ -209,7 +209,7 @@ An AI assistant that supports MCP can read your builds, their history, your note
 1. Open the settings page and go to MCP access.
 2. Give the new token a name, tick the profiles the assistant may see and create it.
 3. Copy the token. It's shown only once.
-4. Add the server to your assistant. The address is `http://<host>:8780/mcp`, and the token goes in the header `Authorization: Bearer <token>`. Keep the word `Bearer` and the space after it; without them the app answers 401. [Assistant setup](#assistant-setup) has the steps for Codex, Claude Code and Antigravity.
+4. Add the server to your assistant. The address is `http://<host>:8780/mcp`, and the token goes in the header `Authorization: Bearer <token>`. Keep the word `Bearer` and the space after it; without them the app answers 401. [Assistant setup](#assistant-setup) has the steps for Codex, Claude Code, Antigravity and Hermes.
 
 With the desktop app, an assistant on the same computer uses `http://127.0.0.1:8780/mcp`, the address the settings page shows. An assistant on another computer uses this computer's address on your home network instead of `127.0.0.1`; the Linux status window shows it. If the app moved to another port, use that port.
 
@@ -246,7 +246,7 @@ If a name isn't known yet (a character from a new update, for example), the assi
 
 ### Assistant setup
 
-In the examples below, replace `genshin_archive_ip`, `genshin_archive_port` and `GENSHIN_ARCHIVE_MCP_TOKEN` with your own values. After adding the server, start a new chat. Assistants load MCP tools when a chat starts.
+In the examples below, replace `genshin_archive_ip`, `genshin_archive_port` and `GENSHIN_ARCHIVE_MCP_TOKEN` with your own values. After adding the server to Codex, Claude Code or Antigravity, quit the app completely and open it again. They load MCP tools only when they start.
 
 #### Codex
 
@@ -290,6 +290,26 @@ Antigravity reads its servers from `mcp_config.json`.
 ```
 
 3. Save and refresh the MCP Servers list.
+
+#### Hermes
+
+1. Open Connections and press `+`.
+2. Leave "Paste a command or a snippet" empty.
+3. Name: `genshin-archive`
+4. Type: Streamable HTTP
+5. URL: `http://genshin_archive_ip:genshin_archive_port/mcp`
+6. Leave Headers empty.
+7. Auth: Bearer token
+8. Bearer token: `GENSHIN_ARCHIVE_MCP_TOKEN`. Write only the token here, without the word `Bearer`; Hermes adds it.
+9. Save, then start a new chat.
+
+Or run this on the machine where Hermes runs:
+
+```
+hermes mcp add genshin-archive --url http://genshin_archive_ip:genshin_archive_port/mcp --auth header
+```
+
+When it asks whether the server needs authentication, answer yes and paste the token at the hidden prompt. Hermes keeps the token in its `.env` file, not in `config.yaml`. `hermes mcp test genshin-archive` checks the connection and lists the tools.
 
 #### Other assistants
 
