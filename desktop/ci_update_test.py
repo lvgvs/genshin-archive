@@ -52,6 +52,7 @@ def broken_asset(out: Path, work: Path) -> None:
 
 
 def main() -> int:
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")  # the Windows console is cp1252
     parser = argparse.ArgumentParser()
     parser.add_argument("--app", required=True, type=Path)
     parser.add_argument("--mode", choices=("good", "broken"), required=True)
