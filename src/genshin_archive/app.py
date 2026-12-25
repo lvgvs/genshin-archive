@@ -41,6 +41,12 @@ async def _send_json(send: Any, status: int, body: dict[str, Any], headers: list
     await send({"type": "http.response.body", "body": payload})
 
 
+def _loopback(scope: dict[str, Any]) -> bool:
+    client = scope.get("client")
+    host = client[0] if client else ""
+    return host in ("127.0.0.1", "::1", "localhost") or host.startswith("127.") or host == "::ffff:127.0.0.1"
+
+
 class Dispatcher:
     """Routes /mcp to the MCP app (bearer token from Settings) and everything else to the web app."""
 
@@ -52,7 +58,14 @@ class Dispatcher:
 
     async def __call__(self, scope: dict[str, Any], receive: Any, send: Any) -> None:
         path = scope.get("path", "")
-        if scope["type"] == "http" and (path == "/mcp" or path.startswith("/mcp/")):
+        is_mcp = path == "/mcp" or path.startswith("/mcp/")
+        if scope["type"] in ("http", "websocket") and not is_mcp and self.state.settings.web_local_only \
+                and not _loopback(scope):
+            if scope["type"] == "http":
+                await _send_json(send, 403, {"error": "local_only",
+                                             "hint": "The desktop app answers only /mcp from other computers."})
+            return
+        if scope["type"] == "http" and is_mcp:
             headers = dict(scope.get("headers") or [])
             auth = headers.get(b"authorization", b"").decode("latin-1")
             grants = self.tokens.authenticate(auth[7:].strip()) if auth.startswith("Bearer ") else None

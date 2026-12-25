@@ -1,0 +1,84 @@
+name: desktop
+
+# Builds Genshin Archive Desktop on each platform, tests the built file (start-up, network rule, a real update
+# and a real rollback) and uploads it. Called by release.yml; can also be run by hand.
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, asset: genshin-archive-desktop-windows-x64.exe }
+          - { os: windows-11-arm, asset: genshin-archive-desktop-windows-arm64.exe }
+          - { os: macos-14, asset: genshin-archive-desktop-macos-arm64.zip }
+          # Built on the oldest supported Ubuntu so the AppImage runs on older glibc too.
+          - { os: ubuntu-22.04, asset: genshin-archive-desktop-linux-x64.AppImage, arch: x86_64 }
+          - { os: ubuntu-22.04-arm, asset: genshin-archive-desktop-linux-arm64.AppImage, arch: aarch64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev,desktop]"
+      - name: Desktop tests
+        run: pytest -q tests/test_desktop.py
+      - name: Build
+        run: |
+          python desktop/notices.py build/THIRD-PARTY-NOTICES.txt
+          pyinstaller --noconfirm --clean desktop/genshin-archive.spec
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        run: mkdir -p out && cp dist/genshin-archive-desktop.exe "out/${{ matrix.asset }}"
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: mkdir -p out && ditto -c -k --keepParent "dist/Genshin Archive.app" "out/${{ matrix.asset }}"
+      - name: Package (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          mkdir -p out
+          bash desktop/build_appimage.sh "${{ matrix.arch }}" "out/${{ matrix.asset }}"
+
+      - name: Self-test the built file
+        env:
+          GA_DESKTOP_DATA: ${{ runner.temp }}/ga-selftest
+          APPIMAGE_EXTRACT_AND_RUN: "1"
+        run: |
+          case "$RUNNER_OS" in
+            Windows) powershell -Command "\$p = Start-Process -FilePath 'out/${{ matrix.asset }}' -ArgumentList '--self-test' -Wait -PassThru; exit \$p.ExitCode" ;;
+            macOS) "dist/Genshin Archive.app/Contents/MacOS/genshin-archive-desktop" --self-test ;;
+            Linux) "out/${{ matrix.asset }}" --self-test ;;
+          esac || { cat "$GA_DESKTOP_DATA"/desktop*.log; exit 1; }
+      - name: Real update
+        run: |
+          app="out/${{ matrix.asset }}"
+          [ "$RUNNER_OS" = macOS ] && app="dist/Genshin Archive.app"
+          python desktop/ci_update_test.py --app "$app" --mode good
+      - name: Real rollback
+        run: |
+          app="out/${{ matrix.asset }}"
+          [ "$RUNNER_OS" = macOS ] && app="dist/Genshin Archive.app"
+          python desktop/ci_update_test.py --app "$app" --mode broken
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ${{ matrix.asset }}
+          path: out/${{ matrix.asset }}
+          if-no-files-found: error
+          retention-days: 30

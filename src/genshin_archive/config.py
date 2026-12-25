@@ -24,6 +24,8 @@ class Settings:
     yatta_base: str = "https://gi.yatta.moe"
     auto_refresh_minutes: int = 60
     go_consts: str = "https://raw.githubusercontent.com/frzyc/genshin-optimizer/master/libs/gi/consts/src"
+    # Desktop app: the server listens on the network for /mcp, but the web interface answers only this computer.
+    web_local_only: bool = False
 
     @property
     def db_path(self) -> Path:
