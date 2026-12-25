@@ -257,6 +257,8 @@ In the examples below, replace `genshin_archive_ip`, `genshin_archive_port` and 
 5. Under Headers, add the key `Authorization` with the value `Bearer GENSHIN_ARCHIVE_MCP_TOKEN`.
 6. Save.
 
+![Codex MCP server form with the placeholders filled in (Turkish interface)](docs/screenshots/mcp-codex.webp)
+
 #### Claude Code
 
 Claude Code has no field for the header, so open a terminal once and run:

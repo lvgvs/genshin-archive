@@ -257,6 +257,8 @@ Aşağıdaki örneklerde `genshin_archive_ip`, `genshin_archive_port` ve `GENSHI
 5. Başlıklar bölümüne anahtarı `Authorization`, değeri `Bearer GENSHIN_ARCHIVE_MCP_TOKEN` olan bir satır ekle.
 6. Kaydet.
 
+![Codex'te yer tutucularla doldurulmuş MCP sunucusu formu](docs/screenshots/mcp-codex.webp)
+
 #### Claude Code
 
 Claude Code'da başlık yazılacak bir alan yok. Bir kez terminal açıp şunu çalıştır:
