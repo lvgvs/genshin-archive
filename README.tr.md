@@ -2,6 +2,9 @@
 
 [English](README.md)
 
+> [!NOTE]
+> Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği gözden geçiriyor.
+
 Genshin Archive, Genshin Impact hesabının tarihli bir geçmişini tutar: karakterlerinin giydiği her build, aralarında neyin ne zaman değiştiği, bir de artifact ve silah envanterin. Bu geçmişi uygulamada inceleyebilir, Genshin Optimizer'a aktarabilir ya da onu okuyup karakterlerinle ilgili sorularını cevaplayan bir yapay zeka asistanı bağlayabilirsin. Her şey kendi makinende kalır.
 
 Veriyi üç kaynaktan alır:
@@ -19,9 +22,6 @@ Uygulamayı iki şekilde çalıştırabilirsin. İkisi de aynı uygulama, özell
 
 > [!WARNING]
 > Docker'da `WEB_PASSWORD` ayarlamazsan web arayüzünde giriş yok. Arayüzü açabilen herkes arşivdeki build'lerini görebilir/değiştirebilir/silebilir ve yapay zeka asistanları için token oluşturabilir. Uygulamayı ev ağında tut ya da internete açmadan önce şifre koy. Masaüstü uygulaması arayüzünü yalnızca çalıştığı bilgisayarda gösterir.
-
-> [!NOTE]
-> Bu proje yapay zeka kodlama asistanlarıyla geliştiriliyor. İşi yazar yönlendiriyor ve her değişikliği gözden geçiriyor.
 
 ![Profil özeti](docs/screenshots/profile.webp)
 

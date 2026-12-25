@@ -2,6 +2,9 @@
 
 [Türkçe](README.tr.md)
 
+> [!NOTE]
+> This project is developed with AI coding assistants. The author directs the work and reviews every change.
+
 Genshin Archive keeps a dated history of your Genshin Impact account: every build your characters have worn, what changed between them and when, and your artifact and weapon inventory. You can browse it in the app, export it to Genshin Optimizer, or connect an AI assistant that reads it and answers questions about your characters. Everything stays on your own machine.
 
 It reads from three sources:
@@ -19,9 +22,6 @@ There are two ways to run it, with the same app and the same features:
 
 > [!WARNING]
 > In Docker the web interface has no login unless you set `WEB_PASSWORD`. Anyone who can open it can see/edit/delete your archive of builds and create AI assistant tokens. Keep it on your home network, or set a password before you open it to the internet. The desktop app shows its interface only on the computer it runs on.
-
-> [!NOTE]
-> This project is developed with AI coding assistants. The author directs the work and reviews every change.
 
 ![Profile summary](docs/screenshots/profile.webp)
 
