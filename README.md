@@ -2,7 +2,15 @@
 
 [Türkçe](README.tr.md)
 
-Genshin Archive saves the character builds from your Genshin Impact profile showcase and keeps a dated history of them. You can browse them in the app or let an AI assistant read them. Everything stays on your own machine.
+Genshin Archive keeps a dated history of your Genshin Impact account: every build your characters have worn, what changed between them and when, and your artifact and weapon inventory. You can browse it in the app, export it to Genshin Optimizer, or connect an AI assistant that reads it and answers questions about your characters. Everything stays on your own machine.
+
+It reads from three sources:
+
+- [Enka.Network](https://enka.network) reads the characters in your in-game showcase, up to 12 at a time, without any login. It refreshes when you ask or on a timer. Each change is saved as a new snapshot, and characters you take off the showcase keep their last one.
+- HoYoLAB reads every character on your account at once: level, constellation, talents, weapon, artifacts and stats. This import is experimental.
+- A GOOD file from Irminsul, another inventory scanner or Genshin Optimizer adds every artifact and weapon in your bag, not only what your characters wear.
+
+With that you can follow each character's build over time, filter your artifacts by slot, set and main stat, tag characters, write notes and export everything to Genshin Optimizer. An assistant connected over MCP reads the same data, searches your artifacts by the substats that matter for a character, compares them with that character's pieces and manages your tags.
 
 There are two ways to run it, with the same app and the same features:
 
@@ -19,9 +27,9 @@ There are two ways to run it, with the same app and the same features:
 
 ## What you get
 
-Add your UID and the app reads the characters in your in-game showcase (up to 12) through [Enka.Network](https://enka.network). You don't give the app any password. Logging in to HoYoLAB is only needed for the optional import described below.
+Add your UID and the app reads your showcase right away. You don't give it any password. Logging in to HoYoLAB is only needed for the optional import described below.
 
-Every time a character's weapon, artifacts, stats, talents or constellation change, the app saves a dated snapshot. Characters you take off the showcase keep their last snapshot, so you can rotate characters through the showcase and build up your whole roster over time. Each character page lists the snapshots and what changed between them: level, talents, weapon, and which artifact you swapped or levelled.
+Every time a character's weapon, artifacts, stats, talents or constellation change, the app saves a dated snapshot. Rotating characters through the showcase builds up your whole roster over time. Each character page lists the snapshots and what changed between them: level, talents, weapon, and which artifact you swapped or levelled.
 
 A build shows splash art, weapon and artifact icons, the main stats, set bonuses and the crit value of each artifact. Open "All stats" for the full list you see on the game's character details screen: HP, ATK and DEF split into base and bonus, healing, shield strength, cooldown reduction, every DMG bonus and every resistance.
 
@@ -92,11 +100,11 @@ Download the file for your system from the [latest release](https://github.com/l
 
 | System | File |
 |---|---|
-| Windows (most PCs) | [genshin-archive-desktop-windows-x64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-x64.exe) |
-| Windows on ARM | [genshin-archive-desktop-windows-arm64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-arm64.exe) |
-| macOS on Apple silicon (M1 and later) | [genshin-archive-desktop-macos-arm64.zip](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-macos-arm64.zip) |
-| Linux (most PCs) | [genshin-archive-desktop-linux-x64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-x64.AppImage) |
-| Linux on ARM | [genshin-archive-desktop-linux-arm64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-arm64.AppImage) |
+| Windows x64 (Intel or AMD) | [genshin-archive-desktop-windows-x64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-x64.exe) |
+| Windows ARM64 | [genshin-archive-desktop-windows-arm64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-arm64.exe) |
+| macOS ARM64 (Apple silicon, M1 and later) | [genshin-archive-desktop-macos-arm64.zip](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-macos-arm64.zip) |
+| Linux x64 (Intel or AMD) | [genshin-archive-desktop-linux-x64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-x64.AppImage) |
+| Linux ARM64 | [genshin-archive-desktop-linux-arm64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-arm64.AppImage) |
 
 The files aren't signed, so your system warns you the first time:
 

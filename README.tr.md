@@ -2,7 +2,15 @@
 
 [English](README.md)
 
-Genshin Archive, Genshin Impact profil vitrinindeki karakterlerin build'lerini kaydeder ve tarihli bir geçmişini tutar. Bu kayıtlara uygulamadan bakabilir ya da bir yapay zeka asistanının okumasına izin verebilirsin. Her şey kendi makinende kalır.
+Genshin Archive, Genshin Impact hesabının tarihli bir geçmişini tutar: karakterlerinin giydiği her build, aralarında neyin ne zaman değiştiği, bir de artifact ve silah envanterin. Bu geçmişi uygulamada inceleyebilir, Genshin Optimizer'a aktarabilir ya da onu okuyup karakterlerinle ilgili sorularını cevaplayan bir yapay zeka asistanı bağlayabilirsin. Her şey kendi makinende kalır.
+
+Veriyi üç kaynaktan alır:
+
+- [Enka.Network](https://enka.network) oyundaki vitrinindeki karakterleri okur, bir seferde en fazla 12 tane, giriş gerekmez. Sen istediğinde ya da belirlediğin aralıkla yenilenir. Her değişiklik yeni bir snapshot olarak kaydedilir, vitrinden çıkardığın karakterlerin son snapshot'ı kalır.
+- HoYoLAB hesabındaki bütün karakterleri tek seferde okur: seviye, constellation, yetenekler, silah, artifactlar ve statlar. Bu içe aktarma deneysel.
+- Irminsul'dan, başka bir envanter tarayıcısından ya da Genshin Optimizer'dan alınan bir GOOD dosyası, yalnızca karakterlerinin üstündekileri değil, çantandaki bütün artifact ve silahları da ekler.
+
+Bunlarla her karakterin build'ini zaman içinde izleyebilir, artifactlarını yuvaya, sete ve ana stata göre süzebilir, karakterlere etiket ve not ekleyebilir, hepsini Genshin Optimizer'a aktarabilirsin. MCP ile bağlanan bir asistan aynı verileri okur, artifactlarını bir karakter için önemli olan yan statlara göre arar, o karakterin parçalarıyla karşılaştırır ve etiketlerini yönetir.
 
 Uygulamayı iki şekilde çalıştırabilirsin. İkisi de aynı uygulama, özellikleri de aynı:
 
@@ -19,9 +27,9 @@ Uygulamayı iki şekilde çalıştırabilirsin. İkisi de aynı uygulama, özell
 
 ## Neler sunar
 
-UID'ni eklediğinde uygulama oyundaki vitrininde duran karakterleri (en fazla 12) [Enka.Network](https://enka.network) üzerinden okur. Uygulamaya hiçbir şifre vermezsin. HoYoLAB'e giriş yalnızca aşağıda anlatılan isteğe bağlı içe aktarma için gerekir.
+UID'ni eklediğinde uygulama vitrinini hemen okur. Uygulamaya hiçbir şifre vermezsin. HoYoLAB'e giriş yalnızca aşağıda anlatılan isteğe bağlı içe aktarma için gerekir.
 
-Bir karakterin silahı, artifactları, statları, yetenekleri ya da constellation'ı her değiştiğinde uygulama tarihli bir snapshot kaydeder. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece karakterleri sırayla vitrine koyarak zamanla bütün kadronu arşivleyebilirsin. Her karakter sayfası snapshot'ları ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah, hangi artifactı değiştirdiğin ya da geliştirdiğin.
+Bir karakterin silahı, artifactları, statları, yetenekleri ya da constellation'ı her değiştiğinde uygulama tarihli bir snapshot kaydeder. Karakterleri sırayla vitrine koyarak zamanla bütün kadronu arşivleyebilirsin. Her karakter sayfası snapshot'ları ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah, hangi artifactı değiştirdiğin ya da geliştirdiğin.
 
 Bir build'de splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifactın kritik değeri görünür. "Tüm istatistikler"i açınca oyundaki karakter ayrıntıları ekranında gördüğün listenin tamamı gelir: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler.
 
@@ -92,11 +100,11 @@ Sistemine uygun dosyayı [son sürümden](https://github.com/lvgvs/genshin-archi
 
 | Sistem | Dosya |
 |---|---|
-| Windows (çoğu bilgisayar) | [genshin-archive-desktop-windows-x64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-x64.exe) |
-| ARM işlemcili Windows | [genshin-archive-desktop-windows-arm64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-arm64.exe) |
-| Apple işlemcili macOS (M1 ve sonrası) | [genshin-archive-desktop-macos-arm64.zip](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-macos-arm64.zip) |
-| Linux (çoğu bilgisayar) | [genshin-archive-desktop-linux-x64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-x64.AppImage) |
-| ARM işlemcili Linux | [genshin-archive-desktop-linux-arm64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-arm64.AppImage) |
+| Windows x64 (Intel ya da AMD) | [genshin-archive-desktop-windows-x64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-x64.exe) |
+| Windows ARM64 | [genshin-archive-desktop-windows-arm64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-arm64.exe) |
+| macOS ARM64 (Apple işlemci, M1 ve sonrası) | [genshin-archive-desktop-macos-arm64.zip](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-macos-arm64.zip) |
+| Linux x64 (Intel ya da AMD) | [genshin-archive-desktop-linux-x64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-x64.AppImage) |
+| Linux ARM64 | [genshin-archive-desktop-linux-arm64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-arm64.AppImage) |
 
 Dosyalar imzalı değil, bu yüzden sistemin ilk açılışta uyarır:
 
