@@ -209,18 +209,7 @@ MCP destekleyen bir yapay zeka asistanı build'lerini ve geçmişlerini, notlar�
 1. Ayarlar sayfasını aç ve MCP erişimi bölümüne git.
 2. Yeni token'a bir ad ver, asistanın görebileceği profilleri işaretle ve oluştur.
 3. Token'ı kopyala. Yalnızca bir kez gösterilir.
-4. Sunucuyu asistanına `http://<host>:8780/mcp` adresi ve `Authorization: Bearer <token>` başlığıyla ekle. Çoğu asistan şuna benzer bir ayar alır:
-
-```json
-{
-  "mcpServers": {
-    "genshin-archive": {
-      "url": "http://192.168.1.10:8780/mcp",
-      "headers": { "Authorization": "Bearer <token>" }
-    }
-  }
-}
-```
+4. Sunucuyu asistanına ekle. Adres `http://<host>:8780/mcp`, token ise `Authorization: Bearer <token>` başlığına yazılır. Baştaki `Bearer` kelimesi ve ardından gelen boşluk kalmalı, yoksa uygulama 401 döner. Codex, Claude Code ve Antigravity için adımlar [Asistan kurulumu](#asistan-kurulumu) bölümünde.
 
 Masaüstü uygulamasında aynı bilgisayardaki bir asistan ayarlar sayfasının gösterdiği `http://127.0.0.1:8780/mcp` adresini kullanır. Başka bilgisayardaki bir asistan `127.0.0.1` yerine bu bilgisayarın ev ağındaki adresini kullanır, Linux durum penceresi bu adresi gösterir. Uygulama başka bir porta geçtiyse o portu kullan.
 
@@ -254,6 +243,66 @@ Bu araçlarla yapılan her etiket değişikliği etiket geçmişinde yapay zekan
 Bir karakter için hangi yan statların önemli olduğuna asistan karar verir, uygulama yalnızca süzer ve sayar. Xiao'nun kadehini geçmek için hangi kadehe level basabileceğini sorarsan asistan kimsenin giymediği, level basılmamış ve crit yan statlı kadehleri ister, sonra bunları Xiao'nunkiyle karşılaştırır. Geriye yalnızca kalan bütün yükseltmeler bu yan statlara giderse Xiao'nun kadehini geçebilecek parçalar kalır. Tahmin yapılmaz. Sayım parçanın bugünkü değerlerine ve kalan yükseltme sayısına dayanır, bu yüzden GOOD dosyasından gelen parçalar da vitrindekiler gibi değerlendirilir.
 
 Bir isim henüz bilinmiyorsa (örneğin yeni bir güncellemeyle gelen karakter) asistan `#<id>` görür ve öğenin çözülemediği söylenir. Böylece tahmin yürütmek yerine bilmediğini söyleyebilir.
+
+### Asistan kurulumu
+
+Aşağıdaki örneklerde `genshin_archive_ip`, `genshin_archive_port` ve `GENSHIN_ARCHIVE_MCP_TOKEN` yerine kendi değerlerini yaz. Sunucuyu ekledikten sonra yeni bir sohbet aç. Asistanlar MCP araçlarını sohbet başlarken yükler.
+
+#### Codex
+
+1. Ayarlar → Eklentiler → MCP'ler → Ekle → MCP sunucusu ekle yolunu izle.
+2. Tür başlığında Akış destekli HTTP'yi seç. Diğer seçenek olan STDIO, bilgisayarında çalışan programlar içindir.
+3. URL alanına `http://genshin_archive_ip:genshin_archive_port/mcp` yaz.
+4. "Taşıyıcı token için ortam değişkeni" alanını boş bırak. Bu alan token'ın kendisini değil, bir ortam değişkeninin adını ister.
+5. Başlıklar bölümüne anahtarı `Authorization`, değeri `Bearer GENSHIN_ARCHIVE_MCP_TOKEN` olan bir satır ekle.
+6. Kaydet.
+
+#### Claude Code
+
+Claude Code'da başlık yazılacak bir alan yok. Bir kez terminal açıp şunu çalıştır:
+
+```
+claude mcp add --transport http --scope user genshin-archive http://genshin_archive_ip:genshin_archive_port/mcp --header "Authorization: Bearer GENSHIN_ARCHIVE_MCP_TOKEN"
+```
+
+`--scope user` sunucuyu bütün projelerde kullanılabilir yapar. Bağlanıp bağlanmadığını `claude mcp list` gösterir.
+
+Claude uygulamasındaki özel bağdaştırıcı ekranı burada işe yaramaz. Bu ekran https adresi ister ve bağlantıyı Anthropic'in sunucuları kurar, bu yüzden ev ağındaki bir adrese ulaşamaz.
+
+#### Antigravity
+
+Antigravity sunucuları `mcp_config.json` dosyasından okur.
+
+1. Eklentiler → Yüklü → MCP sunucuları yolunu izle. MCP sunucularına tıkla, sağda beliren kopyalama simgesine bas. Bu, dosyanın yolunu kopyalar. Windows'ta yol `C:\Users\<kullanıcı>\.gemini\config\mcp_config.json` olur.
+2. Dosyayı aç. Yeni kurulumda boş gelir, şunu yapıştır. Dosyada başka sunucular varsa yalnızca `genshin-archive` kaydını `mcpServers` altına ekle.
+
+```json
+{
+  "mcpServers": {
+    "genshin-archive": {
+      "url": "http://genshin_archive_ip:genshin_archive_port/mcp",
+      "headers": { "Authorization": "Bearer GENSHIN_ARCHIVE_MCP_TOKEN" }
+    }
+  }
+}
+```
+
+3. Kaydet ve MCP sunucuları listesini yenile.
+
+#### Diğer asistanlar
+
+Uzak MCP sunucusu destekleyen asistanların çoğu şuna benzer bir ayar alır:
+
+```json
+{
+  "mcpServers": {
+    "genshin-archive": {
+      "url": "http://genshin_archive_ip:genshin_archive_port/mcp",
+      "headers": { "Authorization": "Bearer GENSHIN_ARCHIVE_MCP_TOKEN" }
+    }
+  }
+}
+```
 
 ## Yedek ve taşıma
 

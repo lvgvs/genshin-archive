@@ -209,18 +209,7 @@ An AI assistant that supports MCP can read your builds, their history, your note
 1. Open the settings page and go to MCP access.
 2. Give the new token a name, tick the profiles the assistant may see and create it.
 3. Copy the token. It's shown only once.
-4. Add the server to your assistant with the address `http://<host>:8780/mcp` and the header `Authorization: Bearer <token>`. Most assistants take a config like this:
-
-```json
-{
-  "mcpServers": {
-    "genshin-archive": {
-      "url": "http://192.168.1.10:8780/mcp",
-      "headers": { "Authorization": "Bearer <token>" }
-    }
-  }
-}
-```
+4. Add the server to your assistant. The address is `http://<host>:8780/mcp`, and the token goes in the header `Authorization: Bearer <token>`. Keep the word `Bearer` and the space after it; without them the app answers 401. [Assistant setup](#assistant-setup) has the steps for Codex, Claude Code and Antigravity.
 
 With the desktop app, an assistant on the same computer uses `http://127.0.0.1:8780/mcp`, the address the settings page shows. An assistant on another computer uses this computer's address on your home network instead of `127.0.0.1`; the Linux status window shows it. If the app moved to another port, use that port.
 
@@ -254,6 +243,66 @@ Every tag change from these tools shows in the tag history as made by the AI, an
 The assistant decides which substats matter for a character; the app only filters and counts. Ask which goblet you could level to beat Xiao's, and the assistant requests unlevelled goblets with crit substats that nobody wears and compares them with Xiao. It gets back only the pieces that would pass Xiao's goblet if every remaining upgrade went into those substats. Nothing is predicted: the count uses each piece's current values and the upgrades it has left, so pieces from a GOOD file work the same as pieces from the showcase.
 
 If a name isn't known yet (a character from a new update, for example), the assistant sees `#<id>` and is told the item is unresolved, so it can say it doesn't know it instead of guessing.
+
+### Assistant setup
+
+In the examples below, replace `genshin_archive_ip`, `genshin_archive_port` and `GENSHIN_ARCHIVE_MCP_TOKEN` with your own values. After adding the server, start a new chat. Assistants load MCP tools when a chat starts.
+
+#### Codex
+
+1. Go to Settings → Plugins → MCPs → Add → Add MCP server.
+2. Under Type, choose Streamable HTTP. The other option, STDIO, is for programs that run on your computer.
+3. Set the URL to `http://genshin_archive_ip:genshin_archive_port/mcp`.
+4. Leave the bearer token environment variable field empty. It takes the name of an environment variable, not the token itself.
+5. Under Headers, add the key `Authorization` with the value `Bearer GENSHIN_ARCHIVE_MCP_TOKEN`.
+6. Save.
+
+#### Claude Code
+
+Claude Code has no field for the header, so open a terminal once and run:
+
+```
+claude mcp add --transport http --scope user genshin-archive http://genshin_archive_ip:genshin_archive_port/mcp --header "Authorization: Bearer GENSHIN_ARCHIVE_MCP_TOKEN"
+```
+
+`--scope user` makes the server available in every project. `claude mcp list` shows whether it connected.
+
+The custom connector screen in the Claude app won't work here. It needs an https address, and Anthropic's servers make the connection, so they can't reach an address on your home network.
+
+#### Antigravity
+
+Antigravity reads its servers from `mcp_config.json`.
+
+1. Go to Plugins → Installed → MCP Servers. Click MCP Servers, then the copy icon that appears on the right. It copies the path of the file, which on Windows is `C:\Users\<user>\.gemini\config\mcp_config.json`.
+2. Open the file. On a new install it's empty, so paste this. If it already lists servers, add only the `genshin-archive` entry under `mcpServers`.
+
+```json
+{
+  "mcpServers": {
+    "genshin-archive": {
+      "url": "http://genshin_archive_ip:genshin_archive_port/mcp",
+      "headers": { "Authorization": "Bearer GENSHIN_ARCHIVE_MCP_TOKEN" }
+    }
+  }
+}
+```
+
+3. Save and refresh the MCP Servers list.
+
+#### Other assistants
+
+Most assistants that support remote MCP servers take a config like this:
+
+```json
+{
+  "mcpServers": {
+    "genshin-archive": {
+      "url": "http://genshin_archive_ip:genshin_archive_port/mcp",
+      "headers": { "Authorization": "Bearer GENSHIN_ARCHIVE_MCP_TOKEN" }
+    }
+  }
+}
+```
 
 ## Backup and moving
 
