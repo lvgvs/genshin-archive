@@ -412,5 +412,6 @@
   "tags.action.delete": "{tag} silindi ({n} karakter)",
   "tags.change.name": "eski adı {old}",
   "tags.change.color": "rengi değişti",
-  "tags.change.description": "açıklaması değişti"
+  "tags.change.description": "açıklaması değişti",
+  "tags.action.restore": "{tag} geri getirildi"
 }

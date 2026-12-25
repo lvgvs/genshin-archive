@@ -2,10 +2,15 @@
 
 [Türkçe](README.tr.md)
 
-Genshin Archive saves the character builds from your Genshin Impact profile showcase and keeps a dated history of them. You can browse them in your browser or let an AI assistant read them. It runs as a single Docker container on your own machine.
+Genshin Archive saves the character builds from your Genshin Impact profile showcase and keeps a dated history of them. You can browse them in the app or let an AI assistant read them. Everything stays on your own machine.
+
+There are two ways to run it, with the same app and the same features:
+
+- **Always on, on your server: Docker.** One container on a home server or NAS, reachable from every device at home. It can refresh your showcase around the clock. See [Docker](#docker).
+- **Open and close on your computer: Desktop.** A program for Windows, macOS and Linux that opens its own window. It runs while the window is open and stops when you close it. See [Desktop](#desktop).
 
 > [!WARNING]
-> The web interface has no login unless you set `WEB_PASSWORD`. Anyone who can open it can see/edit/delete your archive of builds and create AI assistant tokens. Keep it on your home network, or set a password before you open it to the internet.
+> In Docker the web interface has no login unless you set `WEB_PASSWORD`. Anyone who can open it can see/edit/delete your archive of builds and create AI assistant tokens. Keep it on your home network, or set a password before you open it to the internet. The desktop app shows its interface only on the computer it runs on.
 
 > [!NOTE]
 > This project is developed with AI coding assistants. The author directs the work and reviews every change.
@@ -50,9 +55,11 @@ Genshin Archive tracks characters. Enka and HoYoLAB only see what your character
 
 ## Install
 
-You need Docker. The image is `ghcr.io/lvgvs/genshin-archive` and runs on linux/amd64 and linux/arm64.
+### Docker
 
-### Docker Compose
+The image is `ghcr.io/lvgvs/genshin-archive` and runs on linux/amd64 and linux/arm64.
+
+#### Docker Compose
 
 Download [compose.yaml](compose.yaml) and run:
 
@@ -64,27 +71,72 @@ Open `http://localhost:8780`. Your data goes to the `data` folder next to the fi
 
 On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Docker Compose, and change the volume to `/DATA/AppData/genshin-archive:/data` so the data sits with your other apps.
 
-### docker run
+If Docker reports `port is already allocated`, another program uses 8780 on that machine. Change the left side of the port mapping, for example `8781:8080`, and open that port instead.
+
+#### docker run
 
 ```sh
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.4.1
+  ghcr.io/lvgvs/genshin-archive:2.0.0
 ```
 
-### Without Docker
+#### Updating Docker
+
+Change the version in the image name, then run `docker compose pull && docker compose up -d`. If a database update is needed, the app applies it on first start. Download a backup from the settings page first if you want a way back.
+
+### Desktop
+
+Download the file for your system from the [latest release](https://github.com/lvgvs/genshin-archive/releases/latest). There is nothing to install.
+
+| System | File |
+|---|---|
+| Windows (most PCs) | [genshin-archive-desktop-windows-x64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-x64.exe) |
+| Windows on ARM | [genshin-archive-desktop-windows-arm64.exe](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-windows-arm64.exe) |
+| macOS on Apple silicon (M1 and later) | [genshin-archive-desktop-macos-arm64.zip](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-macos-arm64.zip) |
+| Linux (most PCs) | [genshin-archive-desktop-linux-x64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-x64.AppImage) |
+| Linux on ARM | [genshin-archive-desktop-linux-arm64.AppImage](https://github.com/lvgvs/genshin-archive/releases/latest/download/genshin-archive-desktop-linux-arm64.AppImage) |
+
+The files aren't signed, so your system warns you the first time:
+
+- **Windows:** SmartScreen says "Windows protected your PC". Click "More info", then "Run anyway". Put the `.exe` in a folder of its own, such as Documents, because updates replace the file where it is. The window uses Microsoft Edge WebView2, which Windows 11 includes.
+- **macOS:** Unzip the file and move "Genshin Archive" to Applications before you open it. Updates don't work while it runs from Downloads. The first time, macOS refuses to open it. Click "Done" in that message, then go to System Settings → Privacy & Security and click "Open Anyway" next to Genshin Archive.
+- **Linux:** Make the file executable (`chmod +x genshin-archive-desktop-linux-x64.AppImage`) and run it. It's built on Ubuntu 22.04; much older distributions may not run it.
+
+On Windows and macOS the interface opens in the app's own window. On Linux a small window says Genshin Archive is running and opens the interface in your browser. Keep that window open; closing it stops the app. Its "Open the interface" button opens the browser again, and EN/TR switches the window's language.
+
+| Windows | Linux |
+|---|---|
+| ![Genshin Archive Desktop on Windows](docs/screenshots/desktop-windows.webp) | ![The Linux status window](docs/screenshots/desktop-linux.webp) |
+
+What's different from Docker:
+
+- The interface opens only on the computer the app runs on, so there's no login page. AI assistants on other computers can still reach MCP with a token (see [Connecting an AI assistant](#connecting-an-ai-assistant)).
+- The first time, Windows asks whether to allow the app on your networks. Allow it if an assistant on another computer should connect. If you don't, everything still works on this computer. If the macOS firewall is on, macOS asks the same.
+- Auto refresh only runs while the app is open.
+- Your data is in your user folder: `%APPDATA%\Genshin Archive` on Windows, `~/Library/Application Support/Genshin Archive` on macOS and `~/.local/share/genshin-archive` on Linux. It's separate from any Docker install. Use a backup from the settings page to move between them.
+
+The app uses port 8780, like the Docker example. If another program already uses it, the app says so and offers two buttons. "Use another port" picks the next free port from 8781, keeps it for later starts and shows the new MCP address. "Quit Genshin Archive" closes the app. If the app is already open, it tells you instead.
+
+#### Desktop updates
+
+Every time it starts, the app asks GitHub for the latest release. If there's a newer one, it shows "Updating" with progress, checks the download against the checksum GitHub lists for the file and copies your database next to it (`archive.db.bak-<old version>`, only the newest copy is kept). Then it replaces itself and restarts. The new version shows which version you came from and links to the release notes.
+
+If the new version doesn't start, the app puts the old version and the database copy back, opens as before and says so, with a link to the releases page. It doesn't try that version again; the next one is installed as usual. Without an internet connection the app opens normally. Updates can't be turned off; if you want to stay on one version, use Docker.
+
+The app can't replace itself when it runs from a folder it can't write to, or on macOS from Downloads. It then tells you what to do and opens as usual.
+
+Each download includes `LICENSE` and `THIRD-PARTY-NOTICES.txt` with the licenses of the libraries inside.
+
+### Without Docker or Desktop
 
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.4.1
+pip install git+https://github.com/lvgvs/genshin-archive@v2.0.0
 DATA_DIR=./data genshin-archive
 ```
-
-### Updating
-
-Change the version in the image name, then run `docker compose pull && docker compose up -d`. If a database update is needed, the app applies it on first start. Download a backup from the settings page first if you want a way back.
 
 ## First use
 
@@ -117,7 +169,7 @@ What differs from Enka:
 
 ## Container settings
 
-You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is set in the app.
+These apply to Docker. You set them in `compose.yaml` or with `-e` on `docker run`. Everything else is set in the app.
 
 | Setting | Default | What it does |
 |---|---|---|
@@ -132,7 +184,7 @@ You set these in `compose.yaml` or with `-e` on `docker run`. Everything else is
 
 ## Web login
 
-If you set `WEB_PASSWORD`, the app shows a sign-in page. You stay signed in on that browser for 30 days, and **Sign out** is in the top menu. Changing `WEB_USER` or `WEB_PASSWORD` signs out every browser.
+This is for Docker; the desktop app has no login because its interface opens only on its own computer. If you set `WEB_PASSWORD`, the app shows a sign-in page. You stay signed in on that browser for 30 days, and **Sign out** is in the top menu. Changing `WEB_USER` or `WEB_PASSWORD` signs out every browser.
 
 After 10 wrong attempts within 15 minutes, sign-in from that IP address is locked for 15 minutes. From outside, all devices on one home network usually share the same IP address, so a lock hits all of them at once. The sign-in page counts down from 5 attempts left, so the lock doesn't catch you off guard. Restarting the container resets the count, which is also the way back in if you lock yourself out. The limit makes guessing slow, but pick a long password anyway.
 
@@ -144,7 +196,7 @@ If the app runs behind a reverse proxy or Cloudflare Tunnel, it sees every reque
 
 ## Connecting an AI assistant
 
-An AI assistant that supports MCP can read your builds, their history, your notes, tags, weapons and artifacts, refresh a profile, and manage your tags: create, rename, recolour and delete them, and add characters to them or remove them. It can't edit notes or change build data. When it adds or removes a character, the change appears in the log on the tags page with an undo button. Creating, editing and deleting tags isn't logged, and a deleted tag can't be brought back from the log.
+An AI assistant that supports MCP can read your builds, their history, your notes, tags, weapons and artifacts, refresh a profile, and manage your tags: create, rename, recolour and delete them, and add characters to them or remove them. It can't edit notes or change build data. Every tag change, yours or the assistant's, appears in the history on the tags page with who made it and an undo button. Undoing a deletion brings the tag back with its colour, description and characters.
 
 1. Open the settings page and go to MCP access.
 2. Give the new token a name, tick the profiles the assistant may see and create it.
@@ -161,6 +213,8 @@ An AI assistant that supports MCP can read your builds, their history, your note
   }
 }
 ```
+
+With the desktop app, an assistant on the same computer uses `http://127.0.0.1:8780/mcp`, the address the settings page shows. An assistant on another computer uses this computer's address on your home network instead of `127.0.0.1`; the Linux status window shows it. If the app moved to another port, use that port.
 
 ![MCP tokens in the settings page](docs/screenshots/settings-mcp.webp)
 
@@ -181,11 +235,13 @@ The assistant gets these tools:
 | `list_weapons` | read | Your weapons. With a GOOD upload: every copy, bag included, with refinement, level and who holds it in that file. Without one: weapons your characters hold and who holds them. |
 | `export_good` | read | Prepares a GOOD file of your latest builds, with the weapons and artifacts from your GOOD upload that no snapshot shows. Returns what the file holds, what was left out and the link to download it from the web interface. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
-| `tag_character` | tag change | Adds one of your tags to one or more characters. If a name isn't found, nothing changes. Logged and undoable. |
-| `untag_character` | tag change | Removes a tag from one or more characters, with the same rule. Logged and undoable. |
+| `tag_character` | tag change | Adds one of your tags to one or more characters. If a name isn't found, nothing changes. |
+| `untag_character` | tag change | Removes a tag from one or more characters, with the same rule. |
 | `create_tag` | tag change | Creates a tag with a name, and optionally a colour and description. |
-| `update_tag` | tag change | Renames a tag or changes its colour or description. Members stay. |
-| `delete_tag` | tag change | Deletes a tag and removes it from every character. Can't be undone; the assistant is told to ask you first, and it gets back the tag and its members so it can recreate it. |
+| `update_tag` | tag change | Renames a tag or changes its colour or description. Its characters stay. |
+| `delete_tag` | tag change | Deletes a tag and removes it from every character. The assistant is told to ask you first. |
+
+Every tag change from these tools shows in the tag history as made by the AI, and you can undo it there.
 
 The assistant decides which substats matter for a character; the app only filters and counts. Ask which goblet you could level to beat Xiao's, and the assistant requests unlevelled goblets with crit substats that nobody wears and compares them with Xiao. It gets back only the pieces that would pass Xiao's goblet if every remaining upgrade went into those substats. Nothing is predicted: the count uses each piece's current values and the upgrades it has left, so pieces from a GOOD file work the same as pieces from the showcase.
 
@@ -193,7 +249,7 @@ If a name isn't known yet (a character from a new update, for example), the assi
 
 ## Backup and moving
 
-The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes, MCP tokens and the artifacts and weapons read from your GOOD upload. To move to another machine, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
+The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes, MCP tokens and the artifacts and weapons read from your GOOD upload. To move to another machine, or between Docker and the desktop app, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
 
 To start over, use "Reset the app" at the bottom of the settings page. It shows how many profiles, snapshots, tags, notes, GOOD-uploaded weapons and artifacts and MCP tokens will be deleted and asks you to confirm.
 
@@ -208,6 +264,7 @@ The app only connects to these sites:
 - `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images Enka doesn't have yet, such as new characters and most artifact set names
 - `raw.githubusercontent.com/frzyc/genshin-optimizer` for Genshin Optimizer's lists, used to check the export
 - HoYoLAB (`*.hoyolab.com`), only when you test a cookie or run the HoYoLAB import
+- The desktop app also asks `api.github.com` for the latest release at every start and downloads updates from `github.com`
 
 If no source knows a name yet, the app shows the raw ID and lists it on the settings page. The name fills in by itself once the sources update.
 
@@ -225,9 +282,18 @@ If no source knows a name yet, the app shows the raw ID and lists it on the sett
 python -m venv .venv && . .venv/bin/activate
 pip install -e ".[dev]"
 pytest
-ruff check src tests
+ruff check src tests desktop
 DATA_DIR=./data python -m genshin_archive
 ```
+
+The desktop app runs from source with `python -m genshin_archive.desktop`. To build it, install `.[dev,desktop]` and run:
+
+```sh
+python desktop/notices.py build/THIRD-PARTY-NOTICES.txt
+pyinstaller desktop/genshin-archive.spec
+```
+
+GitHub Actions builds all five desktop files on their own systems. Before each one is published it starts the built file, checks that the interface answers only on that computer, installs a real update from a local test release and checks that a broken update rolls back. If any build or check fails, the release isn't published, Docker image included.
 
 Tests run offline against recorded, anonymised responses in `tests/fixtures`. They also check that the English and Turkish interface files and READMEs stay in step, and that the GOOD export follows Genshin Optimizer's import rules. A weekly workflow compares export keys for every known character, weapon and set with Genshin Optimizer's current lists.
 

@@ -514,6 +514,8 @@ def audit_text(row: dict, names: dict[str, str], lang: str) -> str:
                          character=names.get(row["char_key"], "#" + str(row["char_key"])))
     if action == "delete":
         return translate(lang, "tags.action.delete", tag=tag, n=len(detail.get("members", [])))
+    if action == "create" and row["source"] == "undo":
+        return translate(lang, "tags.action.restore", tag=tag)  # undoing a deletion
     if action == "update":
         before, after = detail.get("before", {}), detail.get("after", {})
         parts = []

@@ -226,5 +226,6 @@ def test_tag_history_page_shows_every_change_with_undo(settings, transport):
         assert back and [c["char_key"] for c in archive.list_characters(pid, back["id"])] == ["10000046"]
         tc.cookies.set("lang", "tr")
         tr = tc.get(f"/p/{UID}/tags").text
-        assert "Main team silindi (1 karakter)" in tr and "Main team oluşturuldu" in tr
+        assert "Main team silindi (1 karakter)" in tr and "Main oluşturuldu" in tr
+        assert "Main team geri getirildi" in tr
         assert re.search(r"geri alındı", tr)

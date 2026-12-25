@@ -412,5 +412,6 @@
   "tags.action.delete": "Deleted {tag} ({n} characters)",
   "tags.change.name": "renamed from {old}",
   "tags.change.color": "colour changed",
-  "tags.change.description": "description changed"
+  "tags.change.description": "description changed",
+  "tags.action.restore": "Brought back {tag}"
 }
