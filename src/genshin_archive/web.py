@@ -268,31 +268,41 @@ ARTIFACTS_PER_PAGE = 50
 
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
 async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
-                         sort: str = "cv", where: str = "", char: str = "", page: str = "1") -> HTMLResponse:
+                         sort: str = "cv", where: str = "", char: str = "", rarity: str = "5",
+                         page: str = "1") -> HTMLResponse:
     profile = profile_or_404(request, uid)
     lang = lang_of(request)
     archive = archive_of(request)
     good = archive.good_artifacts(profile["id"])
     every = presenter_of(request).artifacts(archive.list_characters(profile["id"]), lang, good)
+    rarities = sorted({a.get("rarity") or 0 for a in every}, reverse=True)
+    if rarity != "all" and rarity not in {str(r) for r in rarities}:
+        rarity = "5" if 5 in rarities else "all"
+    # Sets, main stats and characters on offer follow the rarity, so the counts match what the list shows.
+    pool = [a for a in every if rarity == "all" or str(a.get("rarity") or 0) == rarity]
     sets: dict[str, dict[str, Any]] = {}
-    for a in every:
+    for a in pool:
         s = sets.setdefault(str(a.get("set_id")), {"id": a.get("set_id"), "name": a["set_name"], "count": 0})
         s["count"] += 1
-    mains = sorted({a["main_key"] for a in every if a["main_key"]})
+    mains = sorted({a["main_key"] for a in pool if a["main_key"]})
     where = where if where in ("worn", "bag") else ""
 
     def wearer(a: dict[str, Any]) -> str | None:
         """Who wears the piece: the character's latest entry, else the GOOD file."""
-        return a["holder"]["key"] if a.get("holder") else (a.get("good") or {}).get("key")
+        if a.get("holder"):
+            return a["holder"]["key"]
+        good = a.get("good") or {}
+        # A character the archive doesn't have yet has no key; its GOOD name stands in.
+        return good.get("key") or (f"good:{good['location']}" if good.get("location") else None)
 
     wearers: dict[str, str] = {}
-    for a in every:
+    for a in pool:
         if a.get("holder"):
             wearers.setdefault(a["holder"]["key"], a["holder"]["character"])
-        elif (a.get("good") or {}).get("key"):
-            wearers.setdefault(a["good"]["key"], a["good"]["location"])
+        elif wearer(a):
+            wearers.setdefault(wearer(a), a["good"]["location"])
     char = char if char in wearers else ""
-    shown = [a for a in every if (not slot or a["slot"] == slot) and (not set or str(a.get("set_id")) == set)
+    shown = [a for a in pool if (not slot or a["slot"] == slot) and (not set or str(a.get("set_id")) == set)
              and (not main or a["main_key"] == main)
              and (not where or (where == "worn") == bool(wearer(a)))
              and (not char or wearer(a) == char)]
@@ -316,7 +326,7 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
     pages = max(1, -(-len(shown) // ARTIFACTS_PER_PAGE))
     page = min(max(int_param(page) or 1, 1), pages)
     keep = {k: v for k, v in (("slot", slot), ("set", set), ("main", main), ("sort", sort), ("where", where),
-                              ("char", char)) if v}
+                              ("char", char), ("rarity", "" if rarity == "5" else rarity)) if v}
 
     def page_url(n: int) -> str:
         return "?" + urlencode({**keep, "page": n} if n > 1 else keep)
@@ -331,6 +341,7 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
                   sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
                   sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS},
                   where=where, char=char, chars=sorted(wearers.items(), key=lambda c: c[1].casefold()),
+                  rarity=rarity, rarities=rarities,
                   good_count=len(good), good_at=good[0]["imported_at"] if good else None,
                   bag_count=sum(1 for a in every if not a.get("holder")))
 
@@ -386,20 +397,29 @@ async def delete_profile(request: Request, uid: str) -> RedirectResponse:
     return redirect("/", ok="profile_deleted")
 
 
+def _moment(stamp: str) -> datetime:
+    """A stored timestamp to the second (refreshes keep microseconds, GOOD imports don't), comparable."""
+    return datetime.fromisoformat(stamp).replace(microsecond=0)
+
+
 def good_mismatch(good: list[dict[str, Any]], worn: list[dict[str, Any]],
-                  names: dict[str, tuple[str, str]], key: str) -> dict[str, Any] | None:
+                  names: dict[str, tuple[str, str]], key: str, fetched_at: str) -> dict[str, Any] | None:
     """Slots where the GOOD file puts other pieces on this character than its latest entry shows.
 
-    None when the GOOD file shows nothing on the character (not in the file, or nothing imported): then
+    None when the GOOD file is not newer than the snapshot (the snapshot is then the newer side), or when it
+    shows nothing on the character (not in the file, or nothing imported): then
     there is nothing to compare with. Character data never comes from the GOOD file, so this page keeps
     showing the entry until a refresh or a HoYoLAB import brings a newer one.
     """
     keys = {g for g, (_, ck) in names.items() if ck == key}
     on_char = {a["slot"]: a for a in good
                if ("Traveler" if (a.get("location") or "").startswith("Traveler") else a.get("location")) in keys}
-    if not on_char:
+    if not on_char or _moment(good[0]["imported_at"]) < _moment(fetched_at):
         return None
-    worn_by_slot = {a["slot"]: a for a in worn}
+    # Scanners often export only some rarities (5-star by default in Irminsul). A worn piece of a rarity the
+    # file has none of can't be in it, so its slot being empty in the file says nothing.
+    rarities = {a.get("rarity") for a in good}
+    worn_by_slot = {a["slot"]: a for a in worn if a["slot"] in on_char or a.get("rarity") in rarities}
     slots = [s for s in SLOT_KEYS if (s in on_char) != (s in worn_by_slot)
              or (s in on_char and not same_artifact(on_char[s], worn_by_slot[s]))]
     return {"slots": slots, "imported_at": good[0]["imported_at"]} if slots else None
@@ -443,7 +463,8 @@ async def character_page(request: Request, uid: str, key: str, snapshot: str | N
     good_differs = None
     if current["id"] == snaps[0]["id"] and not (this and this["traveler_active"] is False):
         good_differs = good_mismatch(archive.good_artifacts(profile["id"]), current["data"].get("artifacts", []),
-                                     presenter.good_names(archive.list_characters(profile["id"]), lang), key)
+                                     presenter.good_names(archive.list_characters(profile["id"]), lang), key,
+                                     current["fetched_at"])
         if good_differs:
             good_differs["slot_names"] = [translate(lang, f"slot.{s}") for s in good_differs["slots"]]
     return render(

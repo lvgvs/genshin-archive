@@ -3,7 +3,7 @@
   <div class="art-head">
     <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
     <div>
-      <div class="muted tiny">{{ t('slot.' ~ a.slot) }} <span class="nowrap">· +{{ a.level }}</span></div>
+      {% set words = t('slot.' ~ a.slot).split(' ') %}<div class="muted tiny">{{ words[:-1]|join(' ') }} <span class="nowrap">{{ words[-1] }} · +{{ a.level }}</span></div>
       <div class="item-name small">{{ a.set_name }}{% if not a.resolved %} <span class="warn">?</span>{% endif %}</div>
     </div>
   </div>

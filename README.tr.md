@@ -30,9 +30,9 @@ Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde dur
 
 ![Silahlar](docs/screenshots/weapons.webp)
 
-Artifactlar sayfası karakterlerinin son snapshot'larında taktığı bütün artifactları ve kimde olduklarını listeler. Yuvaya, sete, ana stata, karaktere ve parçanın takılı olup olmadığına göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Her sayfada 50 parça gösterilir.
+Artifactlar sayfası karakterlerinin son snapshot'larında taktığı bütün artifactları ve kimde olduklarını listeler. Nadirliğe, yuvaya, sete, ana stata, karaktere ve parçanın takılı olup olmadığına göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Başka bir nadirlik ya da hepsini seçmezsen sayfa 5★ parçaları gösterir. Her sayfada 50 parça gösterilir.
 
-Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifactlar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Dosyada yalnızca artifactlar ya da yalnızca silahlar varsa sadece o liste değişir. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz. Dosya bir karakterde son kaydından farklı artifactlar gösteriyorsa karakter sayfası hangi yuvaların farklı olduğunu ve karakteri nasıl güncelleyeceğini yazar.
+Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifactlar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Dosyada yalnızca artifactlar ya da yalnızca silahlar varsa sadece o liste değişir. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz. Dosya bir karakterin son kaydından yeniyse ve karakterde başka artifactlar gösteriyorsa karakter sayfası hangi yuvaların farklı olduğunu ve karakteri nasıl güncelleyeceğini yazar. Bazı envanter tarayıcıları varsayılan olarak yalnızca 5★ parçaları dışa aktarır (Irminsul da öyle). 4★ parçaları da görmek istersen tarayıcının ayarından bunu değiştir.
 
 Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin. Elle ya da otomatik, her yenileme yalnızca o an vitrinde olan karakterleri okur.
 
@@ -70,7 +70,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.4.0
+  ghcr.io/lvgvs/genshin-archive:1.4.1
 ```
 
 ### Docker olmadan
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.4.0
+pip install git+https://github.com/lvgvs/genshin-archive@v1.4.1
 DATA_DIR=./data genshin-archive
 ```
 

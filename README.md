@@ -30,9 +30,9 @@ The weapons page lists the weapons your characters hold and who holds each one. 
 
 ![Weapons](docs/screenshots/weapons.webp)
 
-The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by slot, set, main stat, character and whether someone wears the piece, and sort by crit value, level, set or character. Each page shows 50 pieces.
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by rarity, slot, set, main stat, character and whether someone wears the piece, and sort by crit value, level, set or character. The page shows 5-star pieces unless you pick another rarity or all of them. Each page shows 50 pieces.
 
-Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from either page to update both inventories. Each upload replaces the previous one; a file with only artifacts or only weapons replaces only that list. The same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character and material sections. If the file puts other artifacts on a character than its latest snapshot shows, the character page says which slots differ and how to update the character.
+Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from either page to update both inventories. Each upload replaces the previous one; a file with only artifacts or only weapons replaces only that list. The same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character and material sections. If the file is newer than a character's latest snapshot and puts other artifacts on that character, the character page says which slots differ and how to update the character. Some scanners export only 5-star pieces by default (Irminsul does); to see 4-star pieces too, change that setting in the scanner.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs. A refresh, manual or automatic, reads only the characters in your showcase at that moment.
 
@@ -70,7 +70,7 @@ On ZimaOS or CasaOS, paste the same file into Custom Install → Import → Dock
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.4.0
+  ghcr.io/lvgvs/genshin-archive:1.4.1
 ```
 
 ### Without Docker
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.4.0
+pip install git+https://github.com/lvgvs/genshin-archive@v1.4.1
 DATA_DIR=./data genshin-archive
 ```
 

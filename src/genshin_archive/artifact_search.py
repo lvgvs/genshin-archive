@@ -84,10 +84,11 @@ def subs_of(piece: dict[str, Any]) -> dict[str, float]:
             for s, sub in zip(piece.get("subs_view", []), piece.get("subs", []), strict=False) if s.get("key")}
 
 
-def score(piece: dict[str, Any], stats: list[str]) -> tuple[int, float]:
-    """(how many of `stats` the piece has as substats, their value in rolls)."""
+def score(piece: dict[str, Any], stats: list[str], rarity: int | None = None) -> tuple[int, float]:
+    """(how many of `stats` the piece has as substats, their value in rolls). Rolls are counted on the table of
+    `rarity` when given (to compare pieces of different rarity), else on the piece's own."""
     subs = subs_of(piece)
-    table = MAX_ROLL.get(piece.get("rarity") or 5, MAX_ROLL[5])
+    table = MAX_ROLL.get(rarity or piece.get("rarity") or 5, MAX_ROLL[5])
     have = [k for k in stats if k in subs]
     return len(have), sum(subs[k] / table[k] for k in have)
 
@@ -176,15 +177,17 @@ def search(pieces: list[dict[str, Any]], *, slot: str | None = None, set_name: s
     if compare is not None:
         if compare_key:
             found = [p for p in found if holder_key(p) != compare_key]
-        current = {s: round(score(p, stats)[1], 1) for s, p in compare.items()}
-        result["compared_with"] = {s: compact(p, stats) for s, p in compare.items() if not slot or s == slot}
+        # The current piece is counted on the candidates' table, so a 4-star piece isn't measured in 4-star rolls.
+        current = {s: round(score(p, stats, rarity)[1], 1) for s, p in compare.items()}
+        result["compared_with"] = {s: dict(compact(p, stats), useful_rolls=current[s])
+                                   for s, p in compare.items() if not slot or s == slot}
         # Kept only if every remaining upgrade going into the asked-for stats would pass the current piece.
         found = [p for p in found if p["slot"] not in current
                  or round(score(p, stats)[1], 1) + upgrades_left(p) > current[p["slot"]]]
     if not filtered:
         return {"total": len(found), "summary": summary(found),
-                "hint": "No filter given, so this is a count per set, slot and main stat. Filter by slot, set, "
-                        "main_stat, required or useful to get the pieces."}
+                "hint": "No slot, set, main_stat, required or useful given, so this is a count per set, slot and "
+                        "main stat (where, level and rarity are applied). Give one of those to get the pieces."}
 
     if level == "not_maxed":
         def order(p: dict[str, Any]) -> tuple[Any, ...]:

@@ -17,7 +17,7 @@
 <div class="flash warn-box">
   <p><strong>{{ t('char.good_differs_title') }}</strong></p>
   <p>{{ t('char.good_differs', slots=good_differs.slot_names|join(', '), entry=snapshot.fetched_at|localdate, good=good_differs.imported_at|localdate) }}</p>
-  <p>{{ t('char.good_differs_fix') }} <a href="/p/{{ profile.uid }}/artifacts?char={{ key }}">{{ t('char.good_differs_link') }}</a></p>
+  <p>{{ t('char.good_differs_fix') }} <a href="/p/{{ profile.uid }}/artifacts?char={{ key }}&rarity=all">{{ t('char.good_differs_link') }}</a></p>
 </div>
 {% endif %}
 

@@ -284,13 +284,14 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         - where: "bag" (nobody wears it, by snapshot or GOOD file), "worn" or "any".
         - rarity: 5 by default.
         - compare_with: a character name. Shows that character's current pieces and keeps only pieces that
-          could beat theirs in the same slot if every remaining upgrade went into `required`/`useful`.
+          could beat theirs in the same slot if every remaining upgrade went into `required`/`useful`. Their
+          pieces are counted on the rolls of `rarity`. For the Traveler, the element worn now is used.
 
         Each piece has `useful_lines` (how many substats are in required+useful, e.g. "3/4"), `useful_rolls`
         (their value counted in maximum rolls at that rarity, e.g. CD 21.0 on a 5-star = 2.7) and
         `upgrades_left` (upgrades until fully levelled). Ranked by useful_rolls; with level "not_maxed" by
-        useful_lines first. At most 50 pieces are returned, with the total. With no filter at all you get a
-        count per set, slot and main stat instead of pieces. `upgrades` (worn pieces only) is how many times
+        useful_lines first. At most 50 pieces are returned, with the total. Without slot, set, main_stat, required
+        or useful you get a count per set, slot and main stat instead of pieces. `upgrades` (worn pieces only) is how many times
         each substat was raised after its first roll.
         Examples: best levelled sands for Hu Tao: slot="sands", main_stat=["hp_","em"], required=["cr","cd"],
         useful=["hp_","em"], level="maxed". Which piece to level for someone: required/useful, level="not_maxed",
@@ -304,6 +305,10 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         compare = key = None
         if compare_with:
             key = char_for(profile, compare_with)
+            # Traveler elements share gear: compare with the element in use now.
+            avatar = key.split("-")[0]
+            key = next((c["char_key"] for c in chars if c.get("traveler_active")
+                        and c["char_key"].split("-")[0] == avatar), key)
             compare = {p["slot"]: p for p in pieces if p.get("holder") and p["holder"]["key"] == key}
         try:
             result = search(pieces, slot=slot, set_name=set, main_stat=main_stat, required=required,

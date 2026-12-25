@@ -155,7 +155,7 @@ def test_character_page_says_when_good_file_differs(settings, transport):
     upload(tc, exported, back="artifacts")
     page = tc.get(f"/p/{UID}/c/10000046").text
     assert "Your GOOD file shows different artifacts on this character" in page and "Slots: Sands of Eon." in page
-    assert f'href="/p/{UID}/artifacts?char=10000046"' in page
+    assert f'href="/p/{UID}/artifacts?char=10000046&rarity=all"' in page
     tc.cookies.set("lang", "tr")
     assert "GOOD dosyan bu karakterde farklı artifactlar gösteriyor" in tc.get(f"/p/{UID}/c/10000046").text
 
@@ -164,4 +164,79 @@ def test_character_page_says_when_good_file_differs(settings, transport):
     assert listed.count('class="artifact ') == 2
     assert 'name="char"' in listed and 'value="10000046" selected' in listed
     assert tc.get(f"/p/{UID}/artifacts?char=nobody").status_code == 200
+    tc.__exit__(None, None, None)
+
+
+def art(slot, rarity=5, value=3.9, location="Qiqi", imported_at="2026-12-25T10:00:00+00:00"):
+    return {"slot": slot, "set_id": 1, "rarity": rarity, "level": 20, "main": {"prop": "FIGHT_PROP_HP", "value": 4780},
+            "subs": [{"prop": "FIGHT_PROP_CRITICAL", "value": value}], "location": location, "imported_at": imported_at}
+
+
+QIQI = {"Qiqi": ("Qiqi", "10000035")}
+OLDER = "2026-12-24T10:00:00+00:00"
+
+
+def test_good_mismatch_ignores_rarities_the_file_does_not_have():
+    """Irminsul exports 5-star pieces by default: a worn 4-star piece missing from the file isn't a change."""
+    from genshin_archive.web import good_mismatch
+
+    worn = [art("flower"), art("plume", rarity=4)]
+    assert good_mismatch([art("flower")], worn, QIQI, "10000035", OLDER) is None
+    # A 5-star piece in the file where the character wore a 4-star one is still a change.
+    assert good_mismatch([art("flower"), art("plume")], worn, QIQI, "10000035", OLDER)["slots"] == ["plume"]
+    # Once the file has 4-star pieces too, a missing 4-star piece counts.
+    other = art("sands", rarity=4, location="")
+    assert good_mismatch([art("flower"), other], worn, QIQI, "10000035", OLDER)["slots"] == ["plume"]
+
+
+def test_good_mismatch_only_when_the_file_is_newer():
+    """A snapshot newer than the GOOD file is the up-to-date side: no notice telling the user to refresh."""
+    from genshin_archive.web import good_mismatch
+
+    worn = [art("flower")]
+    good = [art("flower", value=7.8)]
+    assert good_mismatch(good, worn, QIQI, "10000035", OLDER)["slots"] == ["flower"]
+    assert good_mismatch(good, worn, QIQI, "10000035", "2026-12-26T10:00:00+00:00") is None
+
+
+def test_compare_counts_both_pieces_on_one_rarity():
+    """A 4-star piece with less CD must not look better than a 5-star one because 4-star rolls are smaller."""
+    four = piece(slot="plume", main="atk", rarity=4, level=16, holder="Qiqi", subs={"cd": 43.5})
+    five = piece(slot="plume", main="atk", rarity=5, level=20, subs={"cd": 46.6})
+    r = search([four, five], required=["cd"], compare={"plume": four}, compare_key="qiqi")
+    assert r["total"] == 1 and r["compared_with"]["plume"]["useful_rolls"] == 5.6  # 43.5 / 7.77
+    worse = piece(slot="plume", main="atk", rarity=4, level=16, subs={"cd": 43.5})
+    r = search([worse], required=["cd"], rarity=4, compare={"plume": five})
+    assert r["total"] == 0  # 43.5 CD can't pass 46.6 CD
+
+
+def test_summary_hint_mentions_applied_filters():
+    r = search([piece(), piece(level=0)], where="bag", level="not_maxed")
+    assert r["total"] == 1 and "where, level and rarity are applied" in r["hint"]
+
+
+def test_artifacts_page_rarity_filter_and_good_only_characters(settings, transport):
+    """5-star by default, 4-star or all on request; a GOOD character missing from the archive counts as worn."""
+    from .test_weapons import UID, client, good_file, upload
+
+    app, tc, archive, pid = client(settings, transport)
+    good = good_file([])
+    base = {"setKey": "GladiatorsFinale", "slotKey": "sands", "mainStatKey": "hp_", "lock": False, "level": 0,
+            "substats": [{"key": "critRate_", "value": 3.1}]}
+    good["artifacts"] = [dict(base, rarity=4, location=""), dict(base, rarity=5, location="Bennett")]
+    upload(tc, good, back="artifacts")
+
+    def count(q):
+        return tc.get(f"/p/{UID}/artifacts?slot=sands&{q}").text.count('class="artifact ')
+
+    every = count("rarity=all")
+    assert count("") == every - 1 and count("rarity=4") == 1
+    assert count("rarity=bogus") == every - 1  # falls back to 5-star
+    page = tc.get(f"/p/{UID}/artifacts?rarity=4").text
+    assert 'value="4" selected' in page and "4★ only" in page and "rarity=4" in page
+    # Bennett isn't in the archive: still worn, and offered in the character filter.
+    assert count("where=bag") == 0
+    page = tc.get(f"/p/{UID}/artifacts").text
+    assert 'value="good:Bennett"' in page
+    assert count("char=good:Bennett") == 1
     tc.__exit__(None, None, None)
