@@ -144,7 +144,7 @@ Uygulama bir reverse proxy ya da Cloudflare Tunnel arkasındaysa bütün istekle
 
 ## Yapay zeka asistanı bağlama
 
-MCP destekleyen bir yapay zeka asistanı build'lerini ve geçmişlerini, notlarını, etiketlerini, silah ve artifactlarını okuyabilir, bir profili yenileyebilir, oluşturduğun etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
+MCP destekleyen bir yapay zeka asistanı build'lerini ve geçmişlerini, notlarını, etiketlerini, silah ve artifactlarını okuyabilir, bir profili yenileyebilir, etiketlerini yönetebilir: etiket oluşturur, adını ve rengini değiştirir, siler, karakterlere ekleyip kaldırır. Not düzenleyemez, build verisini değiştiremez. Bir karaktere etiket ekleyip kaldırdığında değişiklik etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür. Etiket oluşturma, düzenleme ve silme kayda geçmez, silinen bir etiket kayıttan geri getirilemez.
 
 1. Ayarlar sayfasını aç ve MCP erişimi bölümüne git.
 2. Yeni token'a bir ad ver, asistanın görebileceği profilleri işaretle ve oluştur.
@@ -181,8 +181,11 @@ Asistan şu araçları kullanır:
 | `list_weapons` | okuma | Silahların. GOOD yüklemesi varsa çanta dahil her kopya arıtması, seviyesi ve o dosyaya göre kimde olduğuyla. Yoksa karakterlerinin taktığı silahlar ve kimde oldukları. |
 | `export_good` | okuma | En son build'lerinden bir GOOD dosyası hazırlar. GOOD yüklemesinden hiçbir kayıtta görünmeyen silah ve artifactlar da dosyaya girer. Dosyada ne olduğunu, neyin dışarıda kaldığını ve dosyayı web arayüzünden indirme bağlantısını döner. |
 | `refresh_profile` | yenileme başlatır | Uygulamadan vitrini yeniden okumasını ister. Veriyi uygulama kaydeder, asistan build yazamaz. |
-| `tag_character` | etiket değişikliği | Etiketlerinden birini bir karaktere ekler. Kayda geçer, geri alınabilir. |
-| `untag_character` | etiket değişikliği | Bir karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |
+| `tag_character` | etiket değişikliği | Etiketlerinden birini bir ya da birkaç karaktere ekler. Bulunamayan bir isim varsa hiçbir şey değişmez. Kayda geçer, geri alınabilir. |
+| `untag_character` | etiket değişikliği | Aynı kuralla bir ya da birkaç karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |
+| `create_tag` | etiket değişikliği | Yeni etiket oluşturur. Ad zorunlu, renk ve açıklama isteğe bağlı. |
+| `update_tag` | etiket değişikliği | Etiketin adını, rengini ya da açıklamasını değiştirir. Üyeler aynı kalır. |
+| `delete_tag` | etiket değişikliği | Etiketi siler ve bütün karakterlerden kaldırır. Geri alınamaz. Asistana önce sana sorması söylenir. Yanıtta silinen etiketi üyeleriyle birlikte alır, gerekirse yeniden oluşturabilir. |
 
 Bir karakter için hangi yan statların önemli olduğuna asistan karar verir, uygulama yalnızca süzer ve sayar. Xiao'nun kadehini geçmek için hangi kadehe level basabileceğini sorarsan asistan kimsenin giymediği, level basılmamış ve crit yan statlı kadehleri ister, sonra bunları Xiao'nunkiyle karşılaştırır. Geriye yalnızca kalan bütün yükseltmeler bu yan statlara giderse Xiao'nun kadehini geçebilecek parçalar kalır. Tahmin yapılmaz. Sayım parçanın bugünkü değerlerine ve kalan yükseltme sayısına dayanır, bu yüzden GOOD dosyasından gelen parçalar da vitrindekiler gibi değerlendirilir.
 

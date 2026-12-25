@@ -144,7 +144,7 @@ If the app runs behind a reverse proxy or Cloudflare Tunnel, it sees every reque
 
 ## Connecting an AI assistant
 
-An AI assistant that supports MCP can read your builds, their history, your notes, tags, weapons and artifacts, refresh a profile, and add or remove tags you created. It can't create or delete tags, edit notes or change build data. Every tag change it makes appears in a log on the tags page with an undo button.
+An AI assistant that supports MCP can read your builds, their history, your notes, tags, weapons and artifacts, refresh a profile, and manage your tags: create, rename, recolour and delete them, and add characters to them or remove them. It can't edit notes or change build data. When it adds or removes a character, the change appears in the log on the tags page with an undo button. Creating, editing and deleting tags isn't logged, and a deleted tag can't be brought back from the log.
 
 1. Open the settings page and go to MCP access.
 2. Give the new token a name, tick the profiles the assistant may see and create it.
@@ -181,8 +181,11 @@ The assistant gets these tools:
 | `list_weapons` | read | Your weapons. With a GOOD upload: every copy, bag included, with refinement, level and who holds it in that file. Without one: weapons your characters hold and who holds them. |
 | `export_good` | read | Prepares a GOOD file of your latest builds, with the weapons and artifacts from your GOOD upload that no snapshot shows. Returns what the file holds, what was left out and the link to download it from the web interface. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
-| `tag_character` | tag change | Adds one of your tags to a character. Logged and undoable. |
-| `untag_character` | tag change | Removes a tag from a character. Logged and undoable. |
+| `tag_character` | tag change | Adds one of your tags to one or more characters. If a name isn't found, nothing changes. Logged and undoable. |
+| `untag_character` | tag change | Removes a tag from one or more characters, with the same rule. Logged and undoable. |
+| `create_tag` | tag change | Creates a tag with a name, and optionally a colour and description. |
+| `update_tag` | tag change | Renames a tag or changes its colour or description. Members stay. |
+| `delete_tag` | tag change | Deletes a tag and removes it from every character. Can't be undone; the assistant is told to ask you first, and it gets back the tag and its members so it can recreate it. |
 
 The assistant decides which substats matter for a character; the app only filters and counts. Ask which goblet you could level to beat Xiao's, and the assistant requests unlevelled goblets with crit substats that nobody wears and compares them with Xiao. It gets back only the pieces that would pass Xiao's goblet if every remaining upgrade went into those substats. Nothing is predicted: the count uses each piece's current values and the upgrades it has left, so pieces from a GOOD file work the same as pieces from the showcase.
 

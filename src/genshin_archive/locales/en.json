@@ -104,7 +104,7 @@
   "diff.artifact_replaced": "{slot} replaced",
   "diff.crit_value": "Crit value",
   "tags.title": "Tags",
-  "tags.intro": "Tags are your own groups: teams, \"to build\", favourites, anything. A character can have as many as you like. An AI assistant connected over MCP can add these tags to characters or remove them, but it can't create or delete tags. Its changes show up in the log below.",
+  "tags.intro": "Tags are your own groups: teams, \"to build\", favourites, anything. A character can have as many as you like. An AI assistant connected over MCP can manage them too. When it adds a tag to a character or removes one, the change shows up in the log below.",
   "tags.create": "New tag",
   "tags.create_button": "Create",
   "tags.name": "Name",

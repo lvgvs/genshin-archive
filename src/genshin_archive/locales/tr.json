@@ -104,7 +104,7 @@
   "diff.artifact_replaced": "{slot} değişti",
   "diff.crit_value": "Kritik değeri",
   "tags.title": "Etiketler",
-  "tags.intro": "Etiketler senin grupların: takımlar, \"build'lenecek\", favoriler, ne istersen. Bir karaktere istediğin kadar etiket verebilirsin. MCP ile bağlanan bir yapay zeka asistanı bu etiketleri karakterlere ekleyip kaldırabilir, ama etiket oluşturamaz ya da silemez. Yaptığı değişiklikler aşağıdaki kayıtta görünür.",
+  "tags.intro": "Etiketler senin grupların: takımlar, \"build'lenecek\", favoriler, ne istersen. Bir karaktere istediğin kadar etiket verebilirsin. MCP ile bağlanan bir yapay zeka asistanı da etiketleri yönetebilir. Bir karaktere etiket ekleyip kaldırdığında değişiklik aşağıdaki kayıtta görünür.",
   "tags.create": "Yeni etiket",
   "tags.create_button": "Oluştur",
   "tags.name": "İsim",

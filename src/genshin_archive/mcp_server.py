@@ -1,4 +1,4 @@
-"""MCP server: read builds and tags, trigger a refresh, add or remove existing tags."""
+"""MCP server: read builds and tags, trigger a refresh, manage tags."""
 
 from __future__ import annotations
 
@@ -27,8 +27,9 @@ through Enka.Network. Each refresh adds a dated snapshot when a build changed; c
 left the showcase keep their last snapshot. `last_seen` is the last refresh that found the character in
 the showcase; `last_snapshot` is when its build last changed. Neither proves the build is the same today.
 
-You can read builds, history and tags, start a refresh, and add or remove EXISTING tags.
-You cannot create, rename or delete tags, edit notes, or change build data.
+You can read builds, history and tags, start a refresh, and manage tags: create, rename, recolour,
+describe and delete them, and add or remove characters (several in one call). You cannot edit notes or
+change build data. Deleting a tag can't be undone; confirm with the user first.
 `stats_note` in get_build says exactly what the stat values include.
 The Traveler has one record per element ("Traveler (Anemo)"). Weapon and artifacts are shared between
 elements; `latest_element: true` marks the element seen in the most recent Traveler snapshot.
@@ -347,22 +348,95 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 result[field] = [names.get(k, k) for k in result[field]]
         return result
 
-    @mcp.tool(annotations=tag_write)
-    @_friendly
-    def tag_character(character: str, tag: str, profile: str | None = None) -> dict[str, Any]:
-        """Add an existing tag to a character. The change is logged and can be undone in the web UI."""
+    def chars_for(profile: dict[str, Any], characters: list[str]) -> list[tuple[str, str]]:
+        """(name as given, char_key) for every name; unknown names fail the whole call before anything changes."""
+        if not characters:
+            raise ArchiveError("characters_required: give at least one character")
+        found: dict[str, str] = {}  # char_key -> name as first given ("hu tao" and "Hu Tao" are one character)
+        missing = []
+        for name in characters:
+            key = archive.find_char_key(profile["id"], name)
+            if not key:
+                missing.append(name)
+            elif key not in found:
+                found[key] = name
+        if missing:
+            raise ArchiveError(f"character_not_found: {missing}. Nothing was changed.")
+        return [(name, key) for key, name in found.items()]
+
+    def set_tags(profile: str | None, characters: list[str], tag: str, on: bool) -> dict[str, Any]:
         profile = profile_for(profile)
-        changed = archive.set_tag(profile["id"], char_for(profile, character), tag_for(profile, tag)["id"], True, "mcp")
-        return {"changed": changed}
+        tag_id = tag_for(profile, tag)["id"]
+        changed, unchanged = [], []
+        for name, key in chars_for(profile, characters):
+            done = archive.set_tag(profile["id"], key, tag_id, on, "mcp")
+            (changed if done else unchanged).append(name)
+        return {"changed": changed, "unchanged": unchanged}
+
+    def tag_info(profile: dict[str, Any], tag_id: int) -> dict[str, Any]:
+        t = archive.get_tag(profile["id"], tag_id) or {}
+        members = sorted(name_of(item) for item in archive.list_characters(profile["id"], tag_id))
+        return {"name": t.get("name"), "description": t.get("description"), "color": t.get("color"),
+                "characters": members}
+
+    tag_errors = {"tag_name_invalid": "tag_name_invalid: the name must be 1 to 40 characters",
+                  "tag_color_invalid": "tag_color_invalid: use #rrggbb, for example #e0b04a",
+                  "tag_exists": "tag_exists: another tag already has this name (case is ignored)"}
+
+    def explained(call: Callable[[], Any]) -> Any:
+        try:
+            return call()
+        except ArchiveError as exc:
+            raise ArchiveError(tag_errors.get(exc.code, exc.code)) from exc
 
     @mcp.tool(annotations=tag_write)
     @_friendly
-    def untag_character(character: str, tag: str, profile: str | None = None) -> dict[str, Any]:
-        """Remove a tag from a character. The change is logged and can be undone in the web UI."""
+    def tag_character(characters: list[str], tag: str, profile: str | None = None) -> dict[str, Any]:
+        """Add an existing tag to one or more characters. `unchanged` lists those that already had it. If a
+        name isn't found, nothing changes. Each change is logged and can be undone in the web UI."""
+        return set_tags(profile, characters, tag, True)
+
+    @mcp.tool(annotations=tag_write)
+    @_friendly
+    def untag_character(characters: list[str], tag: str, profile: str | None = None) -> dict[str, Any]:
+        """Remove a tag from one or more characters. `unchanged` lists those that didn't have it. If a name
+        isn't found, nothing changes. Each change is logged and can be undone in the web UI."""
+        return set_tags(profile, characters, tag, False)
+
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=False, idempotent_hint=False,
+                                          open_world_hint=False))
+    @_friendly
+    def create_tag(name: str, color: str | None = None, description: str = "",
+                   profile: str | None = None) -> dict[str, Any]:
+        """Create a tag. `color` is #rrggbb; left out, the app picks the next colour of its palette. Names are
+        unique per profile, ignoring case; at most 40 characters, descriptions at most 200."""
         profile = profile_for(profile)
-        changed = archive.set_tag(profile["id"], char_for(profile, character), tag_for(profile, tag)["id"], False,
-                                  "mcp")
-        return {"changed": changed}
+        return tag_info(profile, explained(lambda: archive.create_tag(profile["id"], name, color, description)))
+
+    @mcp.tool(annotations=tag_write)
+    @_friendly
+    def update_tag(tag: str, name: str | None = None, color: str | None = None, description: str | None = None,
+                   profile: str | None = None) -> dict[str, Any]:
+        """Rename a tag or change its colour (#rrggbb) or description. Only the fields you give change; an empty
+        description clears it. Members stay as they are."""
+        profile = profile_for(profile)
+        current = tag_for(profile, tag)
+        explained(lambda: archive.update_tag(profile["id"], current["id"], current["name"] if name is None else name,
+                                             current["color"] if color is None else color,
+                                             current["description"] if description is None else description))
+        return tag_info(profile, current["id"])
+
+    @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True,
+                                          open_world_hint=False))
+    @_friendly
+    def delete_tag(tag: str, profile: str | None = None) -> dict[str, Any]:
+        """Delete a tag and remove it from every character. This can't be undone, so confirm with the user
+        first. Returns the deleted tag with its members, enough to create it again."""
+        profile = profile_for(profile)
+        current = tag_for(profile, tag)
+        deleted = tag_info(profile, current["id"])
+        archive.delete_tag(profile["id"], current["id"])
+        return {"deleted": deleted}
 
     @mcp.tool(annotations=read_only)
     @_friendly

@@ -134,7 +134,7 @@ def test_mcp_tools_in_process(settings, transport):
                 names = {t.name for t in (await c.list_tools()).tools}
                 assert names == {"list_profiles", "list_characters", "get_build", "get_build_history", "list_tags",
                                  "refresh_profile", "tag_character", "untag_character", "export_good", "list_weapons",
-                                 "list_artifacts"}
+                                 "list_artifacts", "create_tag", "update_tag", "delete_tag"}
                 arts = json.loads((await c.call_tool("list_artifacts", {"slot": "flower"})).content[0].text)
                 assert arts["total"] >= 1 and all(a["slot"] == "flower" and a["worn_by"] for a in arts["artifacts"])
                 assert any(a.get("upgrades") for a in arts["artifacts"])
@@ -142,18 +142,45 @@ def test_mcp_tools_in_process(settings, transport):
                 assert build["character"] == "Hu Tao" and build["weapon"]["name"] == "Staff of Homa"
                 assert build["stats"]["cr"] > 50 and build["snapshot"]["source"] == "enka"
                 assert {"base_hp", "hp_percent", "em", "shield_strength", "pyro_res", "hydro_dmg"} <= set(build["stats"])
-                res = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "main team"})
-                assert json.loads(res.content[0].text) == {"changed": True}
-                missing = await c.call_tool("tag_character", {"character": "Hu Tao", "tag": "nope"})
+                res = await c.call_tool("tag_character", {"characters": ["Hu Tao"], "tag": "main team"})
+                assert json.loads(res.content[0].text) == {"changed": ["Hu Tao"], "unchanged": []}
+                again = await c.call_tool("tag_character", {"characters": ["hu tao", "Hu Tao"], "tag": "main team"})
+                assert json.loads(again.content[0].text) == {"changed": [], "unchanged": ["hu tao"]}
+                missing = await c.call_tool("tag_character", {"characters": ["Hu Tao"], "tag": "nope"})
                 assert missing.is_error and "tag_not_found" in missing.content[0].text
+                unknown = await c.call_tool("untag_character", {"characters": ["Hu Tao", "Nobody"], "tag": "main team"})
+                assert unknown.is_error and "Nobody" in unknown.content[0].text
                 tags = json.loads((await c.call_tool("list_tags", {})).content[0].text)
-                assert tags["tags"][0]["characters"] == ["Hu Tao"]
+                assert tags["tags"][0]["characters"] == ["Hu Tao"]  # the failed call changed nothing
+
+                async def call(tool, args):
+                    res = await c.call_tool(tool, args)
+                    return res, (None if res.is_error else json.loads(res.content[0].text))
+
+                _, made = await call("create_tag", {"name": "Abyss", "description": "Floor 12"})
+                assert made == {"name": "Abyss", "description": "Floor 12", "color": made["color"], "characters": []}
+                bad, _ = await call("create_tag", {"name": "abyss"})
+                assert bad.is_error and "tag_exists" in bad.content[0].text
+                bad, _ = await call("create_tag", {"name": "Other", "color": "red"})
+                assert bad.is_error and "#rrggbb" in bad.content[0].text
+                _, edited = await call("update_tag", {"tag": "abyss", "name": "Spiral Abyss", "color": "#112233"})
+                assert edited["name"] == "Spiral Abyss" and edited["color"] == "#112233"
+                assert edited["description"] == "Floor 12"  # untouched fields stay
+                _, cleared = await call("update_tag", {"tag": "Spiral Abyss", "description": ""})
+                assert cleared["description"] == "" and cleared["name"] == "Spiral Abyss"
+                await call("tag_character", {"characters": ["Hu Tao"], "tag": "Spiral Abyss"})
+                _, gone = await call("delete_tag", {"tag": "spiral abyss"})
+                assert gone["deleted"]["name"] == "Spiral Abyss" and gone["deleted"]["characters"] == ["Hu Tao"]
+                tags = json.loads((await c.call_tool("list_tags", {})).content[0].text)
+                assert [t["name"] for t in tags["tags"]] == ["Main team"]
+                _, removed = await call("untag_character", {"characters": ["Hu Tao"], "tag": "main team"})
+                assert removed == {"changed": ["Hu Tao"], "unchanged": []}
                 hist = json.loads((await c.call_tool("get_build_history", {"character": "10000046"})).content[0].text)
                 assert hist["snapshots"][0]["changes"] == "first snapshot"
 
         asyncio.run(scenario())
         audit = archive.audit(archive.get_profile(UID)["id"])
-        assert audit[0]["source"] == "mcp"
+        assert audit[0]["source"] == "mcp" and audit[0]["action"] == "remove"
 
 
 def test_mcp_over_http(settings, transport):
