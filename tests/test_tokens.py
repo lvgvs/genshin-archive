@@ -107,8 +107,9 @@ def test_token_ui(settings, upstream):
     app, tc, ids = setup(settings, upstream)
     page = tc.post("/settings/tokens", data={"name": "Claude", "profile": [str(ids[UID])]})
     assert page.status_code == 200 and page.headers["cache-control"] == "no-store"
-    secret = page.text.split('<code class="secret">')[1].split("<")[0]
+    secret = page.text.split('<code class="secret" id="new-secret">')[1].split("<")[0]
     assert secret.startswith("ga_")
+    assert 'id="copy-secret"' in page.text and "Copy token" in page.text
     assert secret not in tc.get("/settings").text  # shown once
     token = app.state.tokens.list()[0]
     assert token["name"] == "Claude" and token["profiles"] == {ids[UID]}
@@ -118,7 +119,7 @@ def test_token_ui(settings, upstream):
     assert "ok=token_saved" in r.headers["location"]
     assert app.state.tokens.list()[0]["profiles"] == set(ids.values())
     rotated = tc.post(f"/settings/tokens/{token['id']}/rotate")
-    assert '<code class="secret">ga_' in rotated.text and secret not in rotated.text
+    assert '<code class="secret" id="new-secret">ga_' in rotated.text and secret not in rotated.text
     bad = tc.post("/settings/tokens", data={"name": " "}, follow_redirects=False)
     assert "err=token_name_invalid" in bad.headers["location"]
     tc.post(f"/settings/tokens/{token['id']}/delete")

@@ -214,6 +214,8 @@
   "settings.mcp_intro": "Yapay zeka asistanları bu adrese bir token ile bağlanır. Her token yalnızca kendisi için işaretlenen profilleri görür.",
   "settings.mcp_legacy_env": "Konteyner ayarlarında MCP_TOKEN hala tanımlı ama artık kullanılmıyor. Aşağıdan bir token oluştur ve değişkeni kaldır.",
   "settings.token_shown_once": "\"{name}\" için token. Şimdi kopyala, bir daha gösterilmeyecek.",
+  "settings.token_copy": "Token'ı kopyala",
+  "settings.token_copied": "Kopyalandı",
   "settings.token_name": "Token adı",
   "settings.token_name_example": "ör. Dizüstündeki Claude",
   "settings.token_created": "oluşturuldu",

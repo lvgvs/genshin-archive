@@ -16,8 +16,22 @@
   {% if new_secret %}
   <div class="flash ok new-token">
     <p>{{ t('settings.token_shown_once', name=new_secret_name) }}</p>
-    <p><code class="secret">{{ new_secret }}</code></p>
+    <p class="token-copy"><code class="secret" id="new-secret">{{ new_secret }}</code>
+      <button type="button" class="ghost" id="copy-secret" data-done="{{ t('settings.token_copied') }}">{{ t('settings.token_copy') }}</button></p>
   </div>
+  <script>
+  document.getElementById('copy-secret').addEventListener('click', function () {
+    var btn = this, code = document.getElementById('new-secret'), text = code.textContent;
+    function done() { btn.textContent = btn.dataset.done; }
+    function fallback() {
+      var range = document.createRange(); range.selectNodeContents(code);
+      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+      try { if (document.execCommand('copy')) done(); } catch (e) {}
+    }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, fallback);
+    else fallback();
+  });
+  </script>
   {% endif %}
 
   {% for tok in tokens %}

@@ -214,6 +214,8 @@
   "settings.mcp_intro": "AI assistants connect to this address with a token. Each token sees only the profiles ticked for it.",
   "settings.mcp_legacy_env": "MCP_TOKEN is still set in your container settings, but it isn't used any more. Create a token below and remove the variable.",
   "settings.token_shown_once": "Token for \"{name}\". Copy it now; it won't be shown again.",
+  "settings.token_copy": "Copy token",
+  "settings.token_copied": "Copied",
   "settings.token_name": "Token name",
   "settings.token_name_example": "e.g. Claude on my laptop",
   "settings.token_created": "created",

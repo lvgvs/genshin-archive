@@ -293,6 +293,7 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .token-profiles .toggle { display: inline-flex; gap: .35rem; align-items: center; font-size: .9rem; }
 .token-actions { display: flex; gap: .5rem; }
 .new-token code.secret { word-break: break-all; user-select: all; }
+.token-copy { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .token form button, .token.new button { justify-self: start; }
 .token { grid-template-columns: 1fr auto; align-items: end; }
 .token > form { grid-column: 1; }
