@@ -199,3 +199,32 @@ def test_mcp_over_http(settings, transport):
         assert init.status_code == 200, init.text
         assert "genshin-archive" in init.text
 
+
+
+def test_tag_history_page_shows_every_change_with_undo(settings, transport):
+    import re
+
+    with client_for(settings, transport) as tc:
+        add_profile(tc)
+        tc.post(f"/p/{UID}/tags", data={"name": "Main", "color": "#ff0000", "description": ""})
+        archive = tc.app.state.archive
+        pid = archive.get_profile(UID)["id"]
+        tag = archive.find_tag(pid, "Main")["id"]
+        tc.post(f"/p/{UID}/tags/{tag}", data={"name": "Main team", "color": "#00ff00", "description": "Abyss"})
+        tc.post(f"/p/{UID}/c/10000046/tags", data={"tag": str(tag)})
+        tc.post(f"/p/{UID}/tags/{tag}/delete")
+        tc.cookies.set("lang", "en")
+        page = tc.get(f"/p/{UID}/tags").text
+        for text in ("Created Main", "Main team: renamed from Main, colour changed, description changed",
+                     "Hu Tao: added Main team", "Deleted Main team (1 characters)"):
+            assert text in page, text
+        assert page.count("/undo") == 4
+        delete_row = archive.audit(pid)[0]["id"]
+        r = tc.post(f"/p/{UID}/audit/{delete_row}/undo", follow_redirects=False)
+        assert "ok=undone" in r.headers["location"]
+        back = archive.find_tag(pid, "Main team")
+        assert back and [c["char_key"] for c in archive.list_characters(pid, back["id"])] == ["10000046"]
+        tc.cookies.set("lang", "tr")
+        tr = tc.get(f"/p/{UID}/tags").text
+        assert "Main team silindi (1 karakter)" in tr and "Main team oluşturuldu" in tr
+        assert re.search(r"geri alındı", tr)

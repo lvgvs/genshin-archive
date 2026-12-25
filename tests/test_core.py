@@ -209,12 +209,69 @@ def test_tags_audit_and_undo(settings, transport):
     assert archive.set_tag(pid, "10000046", tag, True, "mcp") is True
     assert archive.set_tag(pid, "10000046", tag, True, "mcp") is False  # idempotent, not audited twice
     log = archive.audit(pid)
-    assert len(log) == 1 and log[0]["source"] == "mcp" and log[0]["action"] == "add"
+    assert [(a["action"], a["source"]) for a in log] == [("add", "mcp"), ("create", "ui")]
     archive.undo(pid, log[0]["id"])
     assert archive.list_characters(pid, tag) == []
     assert archive.audit(pid)[1]["undone_at"]
     with pytest.raises(ArchiveError):
         archive.set_tag(pid, "10000046", 9999, True, "mcp")
+
+
+def keys(archive, pid, tag_id):
+    return sorted(c["char_key"] for c in archive.list_characters(pid, tag_id))
+
+
+def test_tag_history_undo_edit_and_create(settings, transport):
+    archive, _, profile = refreshed(settings, transport)
+    pid = profile["id"]
+    tag = archive.create_tag(pid, "Main", "#ff0000", "first", "mcp")
+    archive.update_tag(pid, tag, "Main", "#ff0000", "first", "ui")  # no change: not logged
+    archive.update_tag(pid, tag, "Main team", "#00ff00", "first", "mcp")
+    edit = archive.audit(pid)[0]
+    assert edit["action"] == "update" and edit["source"] == "mcp" and len(archive.audit(pid)) == 2
+    assert edit["detail"]["before"]["name"] == "Main" and edit["detail"]["after"]["color"] == "#00ff00"
+    archive.undo(pid, edit["id"])
+    back = archive.get_tag(pid, tag)
+    assert (back["name"], back["color"]) == ("Main", "#ff0000")
+    assert archive.audit(pid)[0]["source"] == "undo" and archive.audit(pid)[1]["undone_at"]
+    create = next(a for a in archive.audit(pid) if a["action"] == "create")
+    archive.undo(pid, create["id"])
+    assert archive.list_tags(pid) == []
+
+
+def test_tag_history_undo_delete_restores_members_place_and_older_rows(settings, transport):
+    archive, _, profile = refreshed(settings, transport)
+    pid = profile["id"]
+    first = archive.create_tag(pid, "First")
+    middle = archive.create_tag(pid, "Middle", "#123456", "keep me")
+    archive.create_tag(pid, "Last")
+    archive.set_tag(pid, "10000046", middle, True, "ui")
+    added = archive.audit(pid)[0]
+    deleted = archive.delete_tag(pid, middle, "mcp")
+    assert deleted["members"] == ["10000046"] and deleted["position"] == 1
+    row = archive.audit(pid)[0]
+    assert row["action"] == "delete" and row["source"] == "mcp"
+    archive.undo(pid, row["id"])
+    tags = archive.list_tags(pid)
+    assert [t["name"] for t in tags] == ["First", "Middle", "Last"]
+    restored = tags[1]
+    assert (restored["color"], restored["description"]) == ("#123456", "keep me")
+    assert keys(archive, pid, restored["id"]) == ["10000046"]
+    archive.undo(pid, added["id"])  # the older "add" row now points at the restored tag
+    assert keys(archive, pid, restored["id"]) == []
+    assert archive.get_tag(pid, first)
+
+
+def test_tag_history_undo_delete_when_the_name_is_taken(settings, transport):
+    archive, _, profile = refreshed(settings, transport)
+    pid = profile["id"]
+    tag = archive.create_tag(pid, "Team")
+    archive.delete_tag(pid, tag)
+    row = archive.audit(pid)[0]
+    archive.create_tag(pid, "team")
+    with pytest.raises(ArchiveError, match="tag_exists"):
+        archive.undo(pid, row["id"])
+    assert not archive.audit(pid)[0]["undone_at"] and archive.audit(pid)[0]["action"] == "create"
 
 
 def test_tag_order(settings, transport):
@@ -315,3 +372,26 @@ def test_upgrades_on_page_and_mcp(settings, transport):
                 return json.loads((await c.call_tool("get_build", {"character": "Venti"})).content[0].text)
         flower = next(a for a in asyncio.run(call())["artifacts"] if a["slot"] == "flower")
         assert [s["upgrades"] for s in flower["subs"]] == [1, 0, 2, 1]
+
+
+def test_tag_history_migration_keeps_old_rows(tmp_path):
+    import sqlite3
+
+    from genshin_archive.db import MIGRATIONS, Database
+
+    path = tmp_path / "old.db"
+    conn = sqlite3.connect(path)
+    for index, step in enumerate(MIGRATIONS[:7], start=1):
+        for part in step if isinstance(step, list) else [step]:
+            part(conn) if callable(part) else conn.executescript(part)
+        conn.execute(f"PRAGMA user_version = {index}")
+    conn.execute("INSERT INTO profiles (uid, created_at) VALUES ('800000001', '2026-12-01T00:00:00+00:00')")
+    conn.execute("""INSERT INTO tag_audit (at, source, action, profile_id, char_key, tag_id, tag_name)
+                    VALUES ('2026-12-01T00:00:00+00:00', 'mcp', 'add', 1, '10000046', 3, 'Main')""")
+    conn.commit()
+    conn.close()
+    db = Database(path)
+    with db.connect() as c:
+        row = dict(c.execute("SELECT * FROM tag_audit").fetchone())
+        assert c.execute("PRAGMA user_version").fetchone()[0] == len(MIGRATIONS)
+    assert row["char_key"] == "10000046" and row["detail"] is None and row["tag_name"] == "Main"

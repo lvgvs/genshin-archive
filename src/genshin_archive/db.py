@@ -237,8 +237,29 @@ SCHEMA_V7 = """
 ALTER TABLE profiles ADD COLUMN profile_picture INTEGER;
 """
 
+SCHEMA_V8 = """
+-- Tag history also records creating, editing and deleting tags. Those rows have no character, and
+-- `detail` (JSON) keeps what undo needs: the tag before and after an edit, or the deleted tag and its members.
+CREATE TABLE tag_audit_new (
+    id INTEGER PRIMARY KEY,
+    at TEXT NOT NULL,
+    source TEXT NOT NULL,
+    action TEXT NOT NULL,
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    char_key TEXT,
+    tag_id INTEGER,
+    tag_name TEXT NOT NULL,
+    detail TEXT,
+    undone_at TEXT
+);
+INSERT INTO tag_audit_new (id, at, source, action, profile_id, char_key, tag_id, tag_name, undone_at)
+    SELECT id, at, source, action, profile_id, char_key, tag_id, tag_name, undone_at FROM tag_audit;
+DROP TABLE tag_audit;
+ALTER TABLE tag_audit_new RENAME TO tag_audit;
+"""
+
 MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6,
-                    SCHEMA_V7]
+                    SCHEMA_V7, SCHEMA_V8]
 
 
 def now_iso() -> str:

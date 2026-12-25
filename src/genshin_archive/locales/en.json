@@ -104,7 +104,7 @@
   "diff.artifact_replaced": "{slot} replaced",
   "diff.crit_value": "Crit value",
   "tags.title": "Tags",
-  "tags.intro": "Tags are your own groups: teams, \"to build\", favourites, anything. A character can have as many as you like. An AI assistant connected over MCP can manage them too. When it adds a tag to a character or removes one, the change shows up in the log below.",
+  "tags.intro": "Tags are your own groups: teams, \"to build\", favourites, anything. A character can have as many as you like. An AI assistant connected over MCP can manage them too. Every change, yours or the assistant's, shows up in the history below with an undo button.",
   "tags.create": "New tag",
   "tags.create_button": "Create",
   "tags.name": "Name",
@@ -406,5 +406,11 @@
   "desktop.already_running": "Another copy of Genshin Archive is running on this computer. Use that one.",
   "desktop.update_blocked_title": "Version {version} is available",
   "desktop.update_blocked_move": "This copy can't update itself because macOS runs it from a temporary place. Move Genshin Archive to the Applications folder and open it from there.",
-  "desktop.update_blocked_folder": "This copy can't update itself because its folder isn't writable. Move Genshin Archive to a folder you can write to, or download the new version yourself."
+  "desktop.update_blocked_folder": "This copy can't update itself because its folder isn't writable. Move Genshin Archive to a folder you can write to, or download the new version yourself.",
+  "tags.action.create": "Created {tag}",
+  "tags.action.update": "{tag}: {changes}",
+  "tags.action.delete": "Deleted {tag} ({n} characters)",
+  "tags.change.name": "renamed from {old}",
+  "tags.change.color": "colour changed",
+  "tags.change.description": "description changed"
 }

@@ -104,7 +104,7 @@
   "diff.artifact_replaced": "{slot} değişti",
   "diff.crit_value": "Kritik değeri",
   "tags.title": "Etiketler",
-  "tags.intro": "Etiketler senin grupların: takımlar, \"build'lenecek\", favoriler, ne istersen. Bir karaktere istediğin kadar etiket verebilirsin. MCP ile bağlanan bir yapay zeka asistanı da etiketleri yönetebilir. Bir karaktere etiket ekleyip kaldırdığında değişiklik aşağıdaki kayıtta görünür.",
+  "tags.intro": "Etiketler senin grupların: takımlar, \"build'lenecek\", favoriler, ne istersen. Bir karaktere istediğin kadar etiket verebilirsin. MCP ile bağlanan bir yapay zeka asistanı da etiketleri yönetebilir. Senin ya da asistanın yaptığı her değişiklik aşağıdaki geçmişte geri alma düğmesiyle görünür.",
   "tags.create": "Yeni etiket",
   "tags.create_button": "Oluştur",
   "tags.name": "İsim",
@@ -406,5 +406,11 @@
   "desktop.already_running": "Bu bilgisayarda Genshin Archive'ın başka bir kopyası çalışıyor. Onu kullan.",
   "desktop.update_blocked_title": "{version} sürümü çıktı",
   "desktop.update_blocked_move": "macOS bu kopyayı geçici bir yerden çalıştırdığı için kendini güncelleyemiyor. Genshin Archive'ı Uygulamalar klasörüne taşı ve oradan aç.",
-  "desktop.update_blocked_folder": "Bu kopya bulunduğu klasöre yazamadığı için kendini güncelleyemiyor. Genshin Archive'ı yazabildiğin bir klasöre taşı ya da yeni sürümü kendin indir."
+  "desktop.update_blocked_folder": "Bu kopya bulunduğu klasöre yazamadığı için kendini güncelleyemiyor. Genshin Archive'ı yazabildiğin bir klasöre taşı ya da yeni sürümü kendin indir.",
+  "tags.action.create": "{tag} oluşturuldu",
+  "tags.action.update": "{tag}: {changes}",
+  "tags.action.delete": "{tag} silindi ({n} karakter)",
+  "tags.change.name": "eski adı {old}",
+  "tags.change.color": "rengi değişti",
+  "tags.change.description": "açıklaması değişti"
 }

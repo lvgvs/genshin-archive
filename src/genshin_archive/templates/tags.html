@@ -48,7 +48,7 @@
   <tr class="{% if a.undone_at %}undone{% endif %}">
     <td>{{ a.at|localtime }}</td>
     <td><span class="source {{ a.source }}">{{ t('tags.source.' ~ a.source) }}</span></td>
-    <td>{{ t('tags.action.' ~ a.action, tag=a.tag_name, character=names.get(a.char_key, '#' ~ a.char_key)) }}</td>
+    <td>{{ a.text }}</td>
     <td>
       {% if a.undone_at %}<span class="muted small">{{ t('tags.undone') }}</span>
       {% elif a.source != 'undo' %}<form method="post" action="/p/{{ profile.uid }}/audit/{{ a.id }}/undo"><button class="small-btn ghost">{{ t('tags.undo') }}</button></form>{% endif %}

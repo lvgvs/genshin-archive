@@ -499,8 +499,32 @@ async def tags_page(request: Request, uid: str) -> HTMLResponse:
     archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
     profile = profile_or_404(request, uid)
     names = {c["char_key"]: presenter.char_name(c["data"], lang)[0] for c in archive.list_characters(profile["id"])}
+    audit = archive.audit(profile["id"])
+    for a in audit:
+        a["text"] = audit_text(a, names, lang)
     return render(request, "tags.html", profile=profile, tags=archive.list_tags(profile["id"]),
-                  audit=archive.audit(profile["id"]), names=names, section="tags")
+                  audit=audit, names=names, section="tags")
+
+
+def audit_text(row: dict, names: dict[str, str], lang: str) -> str:
+    """One line of the tag history: who did what to which tag (and character)."""
+    action, tag, detail = row["action"], row["tag_name"], row.get("detail") or {}
+    if action in ("add", "remove"):
+        return translate(lang, f"tags.action.{action}", tag=tag,
+                         character=names.get(row["char_key"], "#" + str(row["char_key"])))
+    if action == "delete":
+        return translate(lang, "tags.action.delete", tag=tag, n=len(detail.get("members", [])))
+    if action == "update":
+        before, after = detail.get("before", {}), detail.get("after", {})
+        parts = []
+        if before.get("name") != after.get("name"):
+            parts.append(translate(lang, "tags.change.name", old=before.get("name"), new=after.get("name")))
+        if before.get("color") != after.get("color"):
+            parts.append(translate(lang, "tags.change.color"))
+        if before.get("description") != after.get("description"):
+            parts.append(translate(lang, "tags.change.description"))
+        return translate(lang, "tags.action.update", tag=tag, changes=", ".join(parts))
+    return translate(lang, f"tags.action.{action}", tag=tag)
 
 
 @router.post("/p/{uid}/tags")
@@ -542,7 +566,10 @@ async def move_tag(request: Request, uid: str, tag_id: int, direction: str = For
 @router.post("/p/{uid}/audit/{audit_id}/undo")
 async def undo(request: Request, uid: str, audit_id: int) -> RedirectResponse:
     profile = profile_or_404(request, uid)
-    archive_of(request).undo(profile["id"], audit_id)
+    try:
+        archive_of(request).undo(profile["id"], audit_id)
+    except ArchiveError as exc:
+        return redirect(f"/p/{uid}/tags", err=exc.code)
     return redirect(f"/p/{uid}/tags", ok="undone")
 
 

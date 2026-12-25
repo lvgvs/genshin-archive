@@ -29,7 +29,8 @@ the showcase; `last_snapshot` is when its build last changed. Neither proves the
 
 You can read builds, history and tags, start a refresh, and manage tags: create, rename, recolour,
 describe and delete them, and add or remove characters (several in one call). You cannot edit notes or
-change build data. Deleting a tag can't be undone; confirm with the user first.
+change build data. Every tag change shows in the tag history of the web interface, where the user can undo
+it. Confirm with the user before deleting a tag.
 `stats_note` in get_build says exactly what the stat values include.
 The Traveler has one record per element ("Traveler (Anemo)"). Weapon and artifacts are shared between
 elements; `latest_element: true` marks the element seen in the most recent Traveler snapshot.
@@ -409,33 +410,35 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     def create_tag(name: str, color: str | None = None, description: str = "",
                    profile: str | None = None) -> dict[str, Any]:
         """Create a tag. `color` is #rrggbb; left out, the app picks the next colour of its palette. Names are
-        unique per profile, ignoring case; at most 40 characters, descriptions at most 200."""
+        unique per profile, ignoring case; at most 40 characters, descriptions at most 200. Logged and undoable
+        in the web UI."""
         profile = profile_for(profile)
-        return tag_info(profile, explained(lambda: archive.create_tag(profile["id"], name, color, description)))
+        return tag_info(profile, explained(lambda: archive.create_tag(profile["id"], name, color, description, "mcp")))
 
     @mcp.tool(annotations=tag_write)
     @_friendly
     def update_tag(tag: str, name: str | None = None, color: str | None = None, description: str | None = None,
                    profile: str | None = None) -> dict[str, Any]:
         """Rename a tag or change its colour (#rrggbb) or description. Only the fields you give change; an empty
-        description clears it. Members stay as they are."""
+        description clears it. Members stay as they are. Logged and undoable in the web UI."""
         profile = profile_for(profile)
         current = tag_for(profile, tag)
         explained(lambda: archive.update_tag(profile["id"], current["id"], current["name"] if name is None else name,
                                              current["color"] if color is None else color,
-                                             current["description"] if description is None else description))
+                                             current["description"] if description is None else description,
+                                             "mcp"))
         return tag_info(profile, current["id"])
 
     @mcp.tool(annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True, idempotent_hint=True,
                                           open_world_hint=False))
     @_friendly
     def delete_tag(tag: str, profile: str | None = None) -> dict[str, Any]:
-        """Delete a tag and remove it from every character. This can't be undone, so confirm with the user
-        first. Returns the deleted tag with its members, enough to create it again."""
+        """Delete a tag and remove it from every character. Confirm with the user first. The user can undo it
+        from the tag history in the web interface, which brings the tag back with its members."""
         profile = profile_for(profile)
         current = tag_for(profile, tag)
         deleted = tag_info(profile, current["id"])
-        archive.delete_tag(profile["id"], current["id"])
+        archive.delete_tag(profile["id"], current["id"], "mcp")
         return {"deleted": deleted}
 
     @mcp.tool(annotations=read_only)

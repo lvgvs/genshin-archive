@@ -457,7 +457,21 @@ class Archive:
             raise ArchiveError("tag_color_invalid")
         return name, color.lower(), (description or "").strip()[:MAX_TAG_DESC]
 
-    def create_tag(self, profile_id: int, name: str, color: str | None = None, description: str = "") -> int:
+    def _log(self, conn: Any, source: str, action: str, profile_id: int, tag_id: int | None, tag_name: str,
+             char_key: str | None = None, detail: dict[str, Any] | None = None) -> None:
+        conn.execute(
+            """INSERT INTO tag_audit (at, source, action, profile_id, char_key, tag_id, tag_name, detail)
+               VALUES (?,?,?,?,?,?,?,?)""",
+            (now_iso(), source, action, profile_id, char_key, tag_id, tag_name,
+             json.dumps(detail, ensure_ascii=False) if detail is not None else None),
+        )
+
+    @staticmethod
+    def _fields(tag: dict[str, Any]) -> dict[str, Any]:
+        return {"name": tag["name"], "color": tag["color"], "description": tag["description"]}
+
+    def create_tag(self, profile_id: int, name: str, color: str | None = None, description: str = "",
+                   source: str = "ui") -> int:
         with self.db.connect() as conn:
             count, top = conn.execute(
                 "SELECT COUNT(*), COALESCE(MAX(position), -1) FROM tags WHERE profile_id = ?", (profile_id,)
@@ -471,22 +485,45 @@ class Archive:
                 "INSERT INTO tags (profile_id, name, color, description, position) VALUES (?,?,?,?,?)",
                 (profile_id, name, color, description, top + 1),
             )
-            return int(cur.lastrowid)
+            tag_id = int(cur.lastrowid)
+            self._log(conn, source, "create", profile_id, tag_id, name,
+                      detail={"name": name, "color": color, "description": description})
+            return tag_id
 
-    def update_tag(self, profile_id: int, tag_id: int, name: str, color: str, description: str) -> None:
+    def update_tag(self, profile_id: int, tag_id: int, name: str, color: str, description: str,
+                   source: str = "ui") -> None:
+        before = self.get_tag(profile_id, tag_id)
+        if not before:
+            raise ArchiveError("tag_not_found")
         name, color, description = self._clean_tag(name, color, description)
         other = self.find_tag(profile_id, name)
         if other and other["id"] != tag_id:
             raise ArchiveError("tag_exists")
+        after = {"name": name, "color": color, "description": description}
+        if after == self._fields(before):
+            return  # nothing changed, nothing logged
         with self.db.connect() as conn:
             conn.execute(
                 "UPDATE tags SET name = ?, color = ?, description = ? WHERE profile_id = ? AND id = ?",
                 (name, color, description, profile_id, tag_id),
             )
+            self._log(conn, source, "update", profile_id, tag_id, name,
+                      detail={"before": self._fields(before), "after": after})
 
-    def delete_tag(self, profile_id: int, tag_id: int) -> None:
+    def delete_tag(self, profile_id: int, tag_id: int, source: str = "ui") -> dict[str, Any] | None:
+        """Delete a tag. Returns what was deleted (with member keys), which the history keeps for undo."""
+        tag = self.get_tag(profile_id, tag_id)
+        if not tag:
+            return None
+        position = [t["id"] for t in self.list_tags(profile_id)].index(tag_id)
         with self.db.connect() as conn:
+            members = [r[0] for r in conn.execute(
+                "SELECT char_key FROM character_tags WHERE profile_id = ? AND tag_id = ? ORDER BY char_key",
+                (profile_id, tag_id))]
+            deleted = {**self._fields(tag), "position": position, "members": members}
             conn.execute("DELETE FROM tags WHERE profile_id = ? AND id = ?", (profile_id, tag_id))
+            self._log(conn, source, "delete", profile_id, tag_id, tag["name"], detail=deleted)
+        return deleted
 
     def move_tag(self, profile_id: int, tag_id: int, direction: int) -> None:
         tags = self.list_tags(profile_id)
@@ -520,11 +557,7 @@ class Archive:
                     (profile_id, char_key, tag_id),
                 )
             if cur.rowcount:
-                conn.execute(
-                    """INSERT INTO tag_audit (at, source, action, profile_id, char_key, tag_id, tag_name)
-                       VALUES (?,?,?,?,?,?,?)""",
-                    (now_iso(), source, "add" if on else "remove", profile_id, char_key, tag_id, tag["name"]),
-                )
+                self._log(conn, source, "add" if on else "remove", profile_id, tag_id, tag["name"], char_key)
             return bool(cur.rowcount)
 
     def audit(self, profile_id: int, limit: int = 50) -> list[dict[str, Any]]:
@@ -532,19 +565,58 @@ class Archive:
             rows = conn.execute(
                 "SELECT * FROM tag_audit WHERE profile_id = ? ORDER BY id DESC LIMIT ?", (profile_id, limit)
             ).fetchall()
-        return [dict(r) for r in rows]
+        out = []
+        for r in rows:
+            item = dict(r)
+            item["detail"] = json.loads(item["detail"]) if item["detail"] else None
+            out.append(item)
+        return out
 
     def undo(self, profile_id: int, audit_id: int) -> None:
+        """Reverse one history row. Undoing a deletion brings the tag back where it was, with its members;
+        undoing an edit restores the old name, colour and description. Raises tag_exists when another tag
+        took the name in the meantime."""
         with self.db.connect() as conn:
             row = conn.execute(
                 "SELECT * FROM tag_audit WHERE profile_id = ? AND id = ?", (profile_id, audit_id)
             ).fetchone()
         if not row or row["undone_at"]:
             return
-        if row["tag_id"] is not None and self.get_tag(profile_id, row["tag_id"]):
-            self.set_tag(profile_id, row["char_key"], row["tag_id"], row["action"] == "remove", "undo")
+        action, tag_id = row["action"], row["tag_id"]
+        detail = json.loads(row["detail"]) if row["detail"] else {}
+        current = self.get_tag(profile_id, tag_id) if tag_id is not None else None
+        if action in ("add", "remove"):
+            if current:
+                self.set_tag(profile_id, row["char_key"], tag_id, action == "remove", "undo")
+        elif action == "create":
+            if current:
+                self.delete_tag(profile_id, tag_id, "undo")
+        elif action == "update":
+            if current:
+                old = detail["before"]
+                self.update_tag(profile_id, tag_id, old["name"], old["color"], old["description"], "undo")
+        elif action == "delete":
+            self._restore_tag(profile_id, tag_id, detail)
         with self.db.connect() as conn:
             conn.execute("UPDATE tag_audit SET undone_at = ? WHERE id = ?", (now_iso(), audit_id))
+
+    def _restore_tag(self, profile_id: int, old_id: int, deleted: dict[str, Any]) -> None:
+        new_id = self.create_tag(profile_id, deleted["name"], deleted["color"], deleted["description"], "undo")
+        with self.db.connect() as conn:
+            # Older history rows point at the deleted id; repoint them so their undo works again.
+            conn.execute("UPDATE tag_audit SET tag_id = ? WHERE profile_id = ? AND tag_id = ?",
+                         (new_id, profile_id, old_id))
+            known = {r[0] for r in conn.execute("SELECT char_key FROM characters WHERE profile_id = ?",
+                                                (profile_id,))}
+            for key in deleted.get("members", []):
+                if key in known:
+                    conn.execute("INSERT OR IGNORE INTO character_tags (profile_id, char_key, tag_id) VALUES (?,?,?)",
+                                 (profile_id, key, new_id))
+        ids = [t["id"] for t in self.list_tags(profile_id) if t["id"] != new_id]
+        ids.insert(min(deleted.get("position", len(ids)), len(ids)), new_id)
+        with self.db.connect() as conn:
+            for pos, tid in enumerate(ids):
+                conn.execute("UPDATE tags SET position = ? WHERE id = ?", (pos, tid))
 
     # --------------------------------------------------------------- notes
 
