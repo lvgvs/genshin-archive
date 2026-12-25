@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "genshin-archive"
-version = "1.3.0"
+version = "1.4.0"
 description = "Self-hosted archive of Genshin Impact showcase builds with dated history and MCP access."
 readme = "README.md"
 license = "MIT"

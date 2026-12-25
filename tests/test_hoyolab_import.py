@@ -124,7 +124,7 @@ def test_import_route(settings, transport, monkeypatch):
         cookie = "ltuid_v2=1234567; ltoken_v2=v2_bogus"
         assert "Import" in tc.post("/hoyolab", data={"cookie": cookie}).text
         r = tc.post("/hoyolab/import", data={"cookie": cookie, "uid": UID})
-        assert r.headers["cache-control"] == "no-store" and "New entry for 7 characters" in r.text
+        assert r.headers["cache-control"] == "no-store" and "New snapshot for 7 characters" in r.text
         # The cookie stays only in the hidden form field so other accounts can be imported without pasting again.
         assert r.text.count("v2_bogus") == r.text.count("v2_bogus</textarea>") and "In the archive: " in r.text
         assert "Unknown account" not in r.text
@@ -198,7 +198,7 @@ def test_good_import_round_trip(settings, transport, monkeypatch):
             assert any(abs(w["main"]["value"] - g["main"]["value"]) < 0.05 for w in match)
         page = tc.get(f"/p/{UID}/artifacts").text
         assert f"{len(worn_snap) + 2} pieces" in page and "Bag (GOOD file)" in page
-        assert "2 pieces" in tc.get(f"/p/{UID}/artifacts?where=good").text
+        assert "2 pieces" in tc.get(f"/p/{UID}/artifacts?where=bag").text
         again = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
         assert len(again["artifacts"]) == worn + 2
         assert [a["location"] for a in again["artifacts"][-2:]] == ["", ""]

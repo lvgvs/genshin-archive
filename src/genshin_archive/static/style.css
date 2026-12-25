@@ -87,6 +87,8 @@ textarea { width: 100%; resize: vertical; margin-bottom: .5rem; }
 .flash.ok { border-color: #3b6b3e; background: #1c2b1e; }
 .flash.error { border-color: #7a3a33; background: #2e1b19; }
 .flash.info { border-color: var(--line); background: var(--panel); }
+.flash.warn-box { border-color: #8a6d2b; background: #2b2415; }
+.flash.warn-box p { margin: .25rem 0; }
 
 .hero { padding: 1rem 0 1.5rem; }
 .inline-form { display: flex; gap: .6rem; margin: 1rem 0; flex-wrap: wrap; }

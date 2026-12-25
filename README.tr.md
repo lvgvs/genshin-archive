@@ -16,11 +16,11 @@ Genshin Archive, Genshin Impact profil vitrinindeki karakterlerin build'lerini k
 
 UID'ni eklediğinde uygulama oyundaki vitrininde duran karakterleri (en fazla 12) [Enka.Network](https://enka.network) üzerinden okur. Uygulamaya hiçbir şifre vermezsin. HoYoLAB'e giriş yalnızca aşağıda anlatılan isteğe bağlı içe aktarma için gerekir.
 
-Bir karakterin silahı, artifact'ları, statları, yetenekleri ya da constellation'ı her değiştiğinde uygulama tarihli bir snapshot kaydeder. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece karakterleri sırayla vitrine koyarak zamanla bütün kadronu arşivleyebilirsin. Her karakter sayfası snapshot'ları ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah, hangi artifact'ı değiştirdiğin ya da geliştirdiğin.
+Bir karakterin silahı, artifactları, statları, yetenekleri ya da constellation'ı her değiştiğinde uygulama tarihli bir snapshot kaydeder. Vitrinden çıkardığın karakterlerin son snapshot'ı kalır. Böylece karakterleri sırayla vitrine koyarak zamanla bütün kadronu arşivleyebilirsin. Her karakter sayfası snapshot'ları ve aralarında neyin değiştiğini gösterir: seviye, yetenekler, silah, hangi artifactı değiştirdiğin ya da geliştirdiğin.
 
-Bir build'de splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifact'ın kritik değeri görünür. "Tüm istatistikler"i açınca oyundaki karakter ayrıntıları ekranında gördüğün listenin tamamı gelir: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler.
+Bir build'de splash art, silah ve artifact ikonları, ana istatistikler, set bonusları ve her artifactın kritik değeri görünür. "Tüm istatistikler"i açınca oyundaki karakter ayrıntıları ekranında gördüğün listenin tamamı gelir: temel ve bonus olarak ayrılmış Can, Saldırı ve Savunma, iyileştirme, kalkan gücü, BS azaltımı, bütün hasar bonusları ve bütün dirençler.
 
-Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifact'lar ise ortak. Bu yüzden güncel ekipmanını yalnızca son yenilemedeki element gösterir. Diğer elementlerin sayfası son yenilemede hangi elementin olduğunu yazar ve kendi ekipmanının hangi tarihten kaldığını gösterir.
+Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve constellation'lar her elementte ayrıdır. Silah ve artifactlar ise ortak. Bu yüzden güncel ekipmanını yalnızca son yenilemedeki element gösterir. Diğer elementlerin sayfası son yenilemede hangi elementin olduğunu yazar ve kendi ekipmanının hangi tarihten kaldığını gösterir.
 
 Her profil bir özetle açılır. En üstte oyunda seçtiğin profil resmiyle birlikte oyundaki adın, UID'in, sunucun, Macera ve Dünya Seviyen durur. Altında karakter, silah ve artifact sayıların, etiketlerin ve en son güncellenen karakterler var. Ad, seviye ve resim son yenilemeye göre güncellenir. Listelerin tamamı Karakterler, Silahlar, Artifactlar ve Etiketler sayfalarında.
 
@@ -30,13 +30,13 @@ Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde dur
 
 ![Silahlar](docs/screenshots/weapons.webp)
 
-Artifactlar sayfası karakterlerinin son snapshot'larında taktığı bütün artifact'ları ve kimde olduklarını listeler. Yuvaya, sete ve ana stata göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Her sayfada 50 parça gösterilir.
+Artifactlar sayfası karakterlerinin son snapshot'larında taktığı bütün artifactları ve kimde olduklarını listeler. Yuvaya, sete, ana stata, karaktere ve parçanın takılı olup olmadığına göre süzebilir, kritik değerine, seviyeye, sete ya da karaktere göre sıralayabilirsin. Her sayfada 50 parça gösterilir.
 
-Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifactlar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Dosyada yalnızca artifact'lar ya da yalnızca silahlar varsa sadece o liste değişir. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz.
+Enka ve HoYoLAB yalnızca takılı artifact ve silahları gösterir. Çantanı da görmek istersen Artifactlar ya da Silahlar sayfasından bir GOOD dosyası yükle. [Irminsul](https://github.com/konkers/irminsul), başka envanter tarayıcıları ve Genshin Optimizer (Database → Export) bu dosyayı üretir. Dosyayı bu iki sayfadan hangisine yüklersen yükle, iki envanter de güncellenir. Her yükleme öncekinin yerine geçer. Dosyada yalnızca artifactlar ya da yalnızca silahlar varsa sadece o liste değişir. Asistanın da aynı verileri okuyabilir, GOOD olarak dışa aktardığında da bu veriler dosyaya eklenir. Arşivdeki takılı bir parçayla eşleşen artifact yalnızca bir kez gösterilir. Karakter seviyeleri, yetenekler ve build'ler yine Enka ve HoYoLAB'den gelir. Dosyanın karakter ve malzeme bölümleri okunmaz. Dosya bir karakterde son kaydından farklı artifactlar gösteriyorsa karakter sayfası hangi yuvaların farklı olduğunu ve karakteri nasıl güncelleyeceğini yazar.
 
-Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin.
+Vitrinin ne zaman okunacağına sen karar verirsin: "Vitrinden yenile"ye basarsın ya da profil sayfasından otomatik yenilemeyi açıp ne sıklıkla çalışacağını seçersin. Elle ya da otomatik, her yenileme yalnızca o an vitrinde olan karakterleri okur.
 
-Build'lerini [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a aktarabilir (GOOD formatı) ya da bütün istatistikleriyle JSON olarak indirebilirsin. Yüklediğin GOOD dosyasından hiçbir kayıtta görünmeyen silah ve artifact'lar GOOD dosyasına kuşanılmamış olarak girer, böylece Genshin Optimizer onları da kullanabilir. Genshin Optimizer yeni bir karakteri, silahı ya da artifact setini henüz tanımıyorsa dosya onu dışarıda bırakır ve sana söyler, çünkü Optimizer onu reddeder ya da artifact'ı başka bir set olarak alır. Dışarıda kalan bir karakterin silahı ve artifact'ları dosyada kuşanılmamış olarak durur. Optimizer eklediğinde bir sonraki dışa aktarmada dosyaya girer.
+Build'lerini [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/)'a aktarabilir (GOOD formatı) ya da bütün istatistikleriyle JSON olarak indirebilirsin. Yüklediğin GOOD dosyasından hiçbir kayıtta görünmeyen silah ve artifactlar GOOD dosyasına kuşanılmamış olarak girer, böylece Genshin Optimizer onları da kullanabilir. Genshin Optimizer yeni bir karakteri, silahı ya da artifact setini henüz tanımıyorsa dosya onu dışarıda bırakır ve sana söyler, çünkü Optimizer onu reddeder ya da artifactı başka bir set olarak alır. Dışarıda kalan bir karakterin silahı ve artifactları dosyada kuşanılmamış olarak durur. Optimizer eklediğinde bir sonraki dışa aktarmada dosyaya girer.
 
 Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünden değiştirebilirsin. Karakter, silah, set ve istatistik isimleri de seçtiğin dilde gelir.
 
@@ -46,7 +46,7 @@ Arayüz Türkçe ve İngilizce. Tarayıcının dilini izler, sayfanın üstünde
 
 ## Ne yapmaz
 
-Genshin Archive karakterleri izler. Enka ve HoYoLAB yalnızca karakterlerinin üstündekini görür; çantan ancak bir GOOD dosyası yüklersen bilinir ve uygulama oradaki bir artifact'ın daha iyi olup olmadığını söyleyemez. Hasar hesaplayıcısı ya da artifact optimizasyonu da yok. Bunlar için Genshin Optimizer'a aktar.
+Genshin Archive karakterleri izler. Enka ve HoYoLAB yalnızca karakterlerinin üstündekini görür; çantan ancak bir GOOD dosyası yüklersen bilinir ve uygulama oradaki bir artifactın daha iyi olup olmadığını söyleyemez. Hasar hesaplayıcısı ya da artifact optimizasyonu da yok. Bunlar için Genshin Optimizer'a aktar.
 
 ## Kurulum
 
@@ -70,7 +70,7 @@ ZimaOS ya da CasaOS kullanıyorsan aynı dosyayı Custom Install → Import → 
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:1.3.0
+  ghcr.io/lvgvs/genshin-archive:1.4.0
 ```
 
 ### Docker olmadan
@@ -78,7 +78,7 @@ docker run -d --name genshin-archive -p 8780:8080 \
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v1.3.0
+pip install git+https://github.com/lvgvs/genshin-archive@v1.4.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -96,7 +96,7 @@ DATA_DIR=./data genshin-archive
 
 ## HoYoLAB'den bütün karakterleri içe aktarma (deneysel)
 
-Vitrine 12 karakter sığar. Geri kalanları vitrinde sırayla dolaştırmadan arşivlemek istersen hesabındaki bütün karakterleri HoYoLAB'den bir kez okuyabilirsin: seviye, constellation, yetenekler, silah, artifact'lar ve statlar. Bundan sonra karakterler her zamanki gibi, vitrine koyduğunda Enka'dan güncellenir.
+Vitrine 12 karakter sığar. Geri kalanları vitrinde sırayla dolaştırmadan arşivlemek istersen hesabındaki bütün karakterleri HoYoLAB'den bir kez okuyabilirsin: seviye, constellation, yetenekler, silah, artifactlar ve statlar. Bundan sonra karakterler her zamanki gibi, vitrine koyduğunda Enka'dan güncellenir.
 
 > [!WARNING]
 > HoYoLAB'in herkese açık bir API'si yok. İçe aktarma, HoYoLAB sitesinin kendi kullandığı adresleri [genshin.py](https://github.com/thesadru/genshin.py) kütüphanesiyle çağırır ve HoYoLAB bunları değiştirdiğinde çalışmayı bırakır. HoYoLAB'in [kullanım koşulları](https://www.hoyolab.com/agreement) (madde 6 c), hizmetlerinin COGNOSPHERE'in önceden verilmiş yazılı izni olmadan indirilemeyeceğini ve kazınamayacağını ("downloaded, scraped") söylüyor. İçe aktarmayı kullanmak senin kararın, risk de sende.
@@ -144,7 +144,7 @@ Uygulama bir reverse proxy ya da Cloudflare Tunnel arkasındaysa bütün istekle
 
 ## Yapay zeka asistanı bağlama
 
-MCP destekleyen bir yapay zeka asistanı build'lerini ve geçmişlerini, notlarını, etiketlerini, silah ve artifact'larını okuyabilir, bir profili yenileyebilir, oluşturduğun etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
+MCP destekleyen bir yapay zeka asistanı build'lerini ve geçmişlerini, notlarını, etiketlerini, silah ve artifactlarını okuyabilir, bir profili yenileyebilir, oluşturduğun etiketleri karakterlere ekleyip kaldırabilir. Etiket oluşturamaz ya da silemez, not düzenleyemez, build verisini değiştiremez. Yaptığı her etiket değişikliği etiketler sayfasındaki kayıtta geri alma düğmesiyle görünür.
 
 1. Ayarlar sayfasını aç ve MCP erişimi bölümüne git.
 2. Yeni token'a bir ad ver, asistanın görebileceği profilleri işaretle ve oluştur.
@@ -174,12 +174,12 @@ Asistan şu araçları kullanır:
 |---|---|---|
 | `list_profiles` | okuma | Token'ın görebildiği profiller: UID, oyundaki ad, sunucu, Macera ve Dünya Seviyesi, imza, karakter sayısı, son yenileme ve otomatik yenileme. |
 | `list_characters` | okuma | Arşivdeki her karakter: seviye, constellation, silah, kritik değeri, etiketler, şu an vitrinde olup olmadığı, vitrinde en son ne zaman görüldüğü ve build'inin en son ne zaman değiştiği. Etikete ve yıldıza göre süzebilir. |
-| `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifact'lar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
+| `get_build` | okuma | Bir karakterin tamamı: yetenekler, silah, bütün istatistikler, yan statları ve her yan statın kaç kez yükseldiğiyle artifactlar, set bonusları, etiketler ve not. Eski bir snapshot'ı da okuyabilir. |
 | `get_build_history` | okuma | Bir karakterin bütün snapshot'ları ve aralarında neyin değiştiği. |
 | `list_tags` | okuma | Etiketlerin: açıklama, renk ve üyeler. |
-| `list_artifacts` | okuma | Karakterlerinin taktığı artifact'lar ile GOOD dosyandaki parçalar arasında arama yapar. Yuvaya, sete, ana stata, zorunlu ve işe yarar yan statlara, seviyeye ve parçayı birinin giyip giymediğine göre süzer. Her parçanın işe yarar yan statlarını atış cinsinden sayar ve bu sayıya göre sıralar. Bir karakterin şu anki parçalarıyla karşılaştırabilir. Eşleşen en iyi 50 parçayı toplam sayıyla birlikte verir. Hiç filtre verilmezse set başına sayım döner. |
+| `list_artifacts` | okuma | Karakterlerinin taktığı artifactlar ile GOOD dosyandaki parçalar arasında arama yapar. Yuvaya, sete, ana stata, zorunlu ve işe yarar yan statlara, seviyeye ve parçayı birinin giyip giymediğine göre süzer. Her parçanın işe yarar yan statlarını atış cinsinden sayar ve bu sayıya göre sıralar. Bir karakterin şu anki parçalarıyla karşılaştırabilir. Eşleşen en iyi 50 parçayı toplam sayıyla birlikte verir. Hiç filtre verilmezse set başına sayım döner. |
 | `list_weapons` | okuma | Silahların. GOOD yüklemesi varsa çanta dahil her kopya arıtması, seviyesi ve o dosyaya göre kimde olduğuyla. Yoksa karakterlerinin taktığı silahlar ve kimde oldukları. |
-| `export_good` | okuma | En son build'lerinden bir GOOD dosyası hazırlar. GOOD yüklemesinden hiçbir kayıtta görünmeyen silah ve artifact'lar da dosyaya girer. Dosyada ne olduğunu, neyin dışarıda kaldığını ve dosyayı web arayüzünden indirme bağlantısını döner. |
+| `export_good` | okuma | En son build'lerinden bir GOOD dosyası hazırlar. GOOD yüklemesinden hiçbir kayıtta görünmeyen silah ve artifactlar da dosyaya girer. Dosyada ne olduğunu, neyin dışarıda kaldığını ve dosyayı web arayüzünden indirme bağlantısını döner. |
 | `refresh_profile` | yenileme başlatır | Uygulamadan vitrini yeniden okumasını ister. Veriyi uygulama kaydeder, asistan build yazamaz. |
 | `tag_character` | etiket değişikliği | Etiketlerinden birini bir karaktere ekler. Kayda geçer, geri alınabilir. |
 | `untag_character` | etiket değişikliği | Bir karakterden etiketi kaldırır. Kayda geçer, geri alınabilir. |

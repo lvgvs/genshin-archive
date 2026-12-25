@@ -15,8 +15,8 @@
 
 <section class="toolbar">
   <div class="chips">
-    <a class="chip {% if not slot %}active{% endif %}" href="?set={{ set_id }}&main={{ main }}&sort={{ sort }}&where={{ where }}">{{ t('art.all_slots') }}</a>
-    {% for s in slots %}<a class="chip {% if s == slot %}active{% endif %}" href="?slot={{ s }}&set={{ set_id }}&main={{ main }}&sort={{ sort }}&where={{ where }}">{{ t('slot.' ~ s) }}</a>{% endfor %}
+    <a class="chip {% if not slot %}active{% endif %}" href="?set={{ set_id }}&main={{ main }}&sort={{ sort }}&where={{ where }}&char={{ char }}">{{ t('art.all_slots') }}</a>
+    {% for s in slots %}<a class="chip {% if s == slot %}active{% endif %}" href="?slot={{ s }}&set={{ set_id }}&main={{ main }}&sort={{ sort }}&where={{ where }}&char={{ char }}">{{ t('slot.' ~ s) }}</a>{% endfor %}
   </div>
   <form method="get" class="filters">
     {% if slot %}<input type="hidden" name="slot" value="{{ slot }}">{% endif %}
@@ -24,7 +24,13 @@
     <select name="where" onchange="this.form.submit()" aria-label="{{ t('art.where') }}">
       <option value="">{{ t('art.where_all') }}</option>
       <option value="worn" {% if where == 'worn' %}selected{% endif %}>{{ t('art.where_worn') }}</option>
-      <option value="good" {% if where == 'good' %}selected{% endif %}>{{ t('art.where_good') }}</option>
+      <option value="bag" {% if where == 'bag' %}selected{% endif %}>{{ t('art.where_bag') }}</option>
+    </select>
+    {% endif %}
+    {% if chars %}
+    <select name="char" onchange="this.form.submit()" aria-label="{{ t('art.char') }}">
+      <option value="">{{ t('art.all_chars') }}</option>
+      {% for k, name in chars %}<option value="{{ k }}" {% if k == char %}selected{% endif %}>{{ name }}</option>{% endfor %}
     </select>
     {% endif %}
     <select name="set" onchange="this.form.submit()" aria-label="{{ t('art.set') }}">

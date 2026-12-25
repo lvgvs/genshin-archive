@@ -16,7 +16,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
 from . import __version__
-from .artifacts import unmatched, worn_pieces
+from .artifacts import same_artifact, unmatched, worn_pieces
 from .auth import COOKIE, SESSION_DAYS, WARN_AT, credentials_ok, make_session, minutes, safe_next, session_ok
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
 from .enka import server_of
@@ -268,7 +268,7 @@ ARTIFACTS_PER_PAGE = 50
 
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
 async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
-                         sort: str = "cv", where: str = "", page: str = "1") -> HTMLResponse:
+                         sort: str = "cv", where: str = "", char: str = "", page: str = "1") -> HTMLResponse:
     profile = profile_or_404(request, uid)
     lang = lang_of(request)
     archive = archive_of(request)
@@ -279,10 +279,23 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
         s = sets.setdefault(str(a.get("set_id")), {"id": a.get("set_id"), "name": a["set_name"], "count": 0})
         s["count"] += 1
     mains = sorted({a["main_key"] for a in every if a["main_key"]})
-    where = where if where in ("worn", "good") else ""
+    where = where if where in ("worn", "bag") else ""
+
+    def wearer(a: dict[str, Any]) -> str | None:
+        """Who wears the piece: the character's latest entry, else the GOOD file."""
+        return a["holder"]["key"] if a.get("holder") else (a.get("good") or {}).get("key")
+
+    wearers: dict[str, str] = {}
+    for a in every:
+        if a.get("holder"):
+            wearers.setdefault(a["holder"]["key"], a["holder"]["character"])
+        elif (a.get("good") or {}).get("key"):
+            wearers.setdefault(a["good"]["key"], a["good"]["location"])
+    char = char if char in wearers else ""
     shown = [a for a in every if (not slot or a["slot"] == slot) and (not set or str(a.get("set_id")) == set)
              and (not main or a["main_key"] == main)
-             and (not where or (where == "worn") == bool(a.get("holder")))]
+             and (not where or (where == "worn") == bool(wearer(a)))
+             and (not char or wearer(a) == char)]
     sort = sort if sort in ARTIFACT_SORTS else "cv"
 
     def owner(a: dict[str, Any]) -> str:
@@ -302,7 +315,8 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
     shown.sort(key=order)
     pages = max(1, -(-len(shown) // ARTIFACTS_PER_PAGE))
     page = min(max(int_param(page) or 1, 1), pages)
-    keep = {k: v for k, v in (("slot", slot), ("set", set), ("main", main), ("sort", sort), ("where", where)) if v}
+    keep = {k: v for k, v in (("slot", slot), ("set", set), ("main", main), ("sort", sort), ("where", where),
+                              ("char", char)) if v}
 
     def page_url(n: int) -> str:
         return "?" + urlencode({**keep, "page": n} if n > 1 else keep)
@@ -316,7 +330,8 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
                   total=len(shown), pager=pager, slots=SLOT_KEYS, slot=slot, section="artifacts",
                   sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
                   sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS},
-                  where=where, good_count=len(good), good_at=good[0]["imported_at"] if good else None,
+                  where=where, char=char, chars=sorted(wearers.items(), key=lambda c: c[1].casefold()),
+                  good_count=len(good), good_at=good[0]["imported_at"] if good else None,
                   bag_count=sum(1 for a in every if not a.get("holder")))
 
 
@@ -371,6 +386,25 @@ async def delete_profile(request: Request, uid: str) -> RedirectResponse:
     return redirect("/", ok="profile_deleted")
 
 
+def good_mismatch(good: list[dict[str, Any]], worn: list[dict[str, Any]],
+                  names: dict[str, tuple[str, str]], key: str) -> dict[str, Any] | None:
+    """Slots where the GOOD file puts other pieces on this character than its latest entry shows.
+
+    None when the GOOD file shows nothing on the character (not in the file, or nothing imported): then
+    there is nothing to compare with. Character data never comes from the GOOD file, so this page keeps
+    showing the entry until a refresh or a HoYoLAB import brings a newer one.
+    """
+    keys = {g for g, (_, ck) in names.items() if ck == key}
+    on_char = {a["slot"]: a for a in good
+               if ("Traveler" if (a.get("location") or "").startswith("Traveler") else a.get("location")) in keys}
+    if not on_char:
+        return None
+    worn_by_slot = {a["slot"]: a for a in worn}
+    slots = [s for s in SLOT_KEYS if (s in on_char) != (s in worn_by_slot)
+             or (s in on_char and not same_artifact(on_char[s], worn_by_slot[s]))]
+    return {"slots": slots, "imported_at": good[0]["imported_at"]} if slots else None
+
+
 @router.get("/p/{uid}/c/{key}", response_class=HTMLResponse)
 async def character_page(request: Request, uid: str, key: str, snapshot: str | None = None) -> HTMLResponse:
     archive, presenter, lang = archive_of(request), presenter_of(request), lang_of(request)
@@ -406,8 +440,15 @@ async def character_page(request: Request, uid: str, key: str, snapshot: str | N
         known = element_key(None, {"picked_element": archive.known_element(profile["id"], key)})
         if known:
             view.update(element=known, element_unknown=False)
+    good_differs = None
+    if current["id"] == snaps[0]["id"] and not (this and this["traveler_active"] is False):
+        good_differs = good_mismatch(archive.good_artifacts(profile["id"]), current["data"].get("artifacts", []),
+                                     presenter.good_names(archive.list_characters(profile["id"]), lang), key)
+        if good_differs:
+            good_differs["slot_names"] = [translate(lang, f"slot.{s}") for s in good_differs["slots"]]
     return render(
         request, "character.html", profile=profile, char=char, key=key, traveler=traveler,
+        good_differs=good_differs,
         view=view, snapshot=current, latest=current["id"] == snaps[0]["id"],
         history=history, tags=archive.list_tags(profile["id"]), char_tags=char_tags,
         note=archive.get_note(profile["id"], key),

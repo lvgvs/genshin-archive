@@ -137,3 +137,31 @@ def test_mcp_list_artifacts_end_to_end(settings, transport):
     err, text = asyncio.run(call(main_stat=["cr"], required=["cr"]))
     assert err and "impossible" in text
     tc.__exit__(None, None, None)
+
+
+def test_character_page_says_when_good_file_differs(settings, transport):
+    """The GOOD file never changes character data; the character page says so when they disagree."""
+    from .test_weapons import UID, client, upload
+
+    app, tc, archive, pid = client(settings, transport)
+    exported = json.loads(tc.get(f"/p/{UID}/export/good.json").text)
+    exported["weapons"] = []
+    upload(tc, exported, back="artifacts")
+    page = tc.get(f"/p/{UID}/c/10000046").text
+    assert "different artifacts" not in page  # the GOOD file matches the latest entry
+
+    sands = next(a for a in exported["artifacts"] if a["location"] == "HuTao" and a["slotKey"] == "sands")
+    sands["substats"][0]["value"] = round(sands["substats"][0]["value"] + 5, 1)
+    upload(tc, exported, back="artifacts")
+    page = tc.get(f"/p/{UID}/c/10000046").text
+    assert "Your GOOD file shows different artifacts on this character" in page and "Slots: Sands of Eon." in page
+    assert f'href="/p/{UID}/artifacts?char=10000046"' in page
+    tc.cookies.set("lang", "tr")
+    assert "GOOD dosyan bu karakterde farklı artifactlar gösteriyor" in tc.get(f"/p/{UID}/c/10000046").text
+
+    # The Artifacts page filtered by character shows both: the entry's sands and the GOOD file's sands.
+    listed = tc.get(f"/p/{UID}/artifacts?char=10000046&slot=sands").text
+    assert listed.count('class="artifact ') == 2
+    assert 'name="char"' in listed and 'value="10000046" selected' in listed
+    assert tc.get(f"/p/{UID}/artifacts?char=nobody").status_code == 200
+    tc.__exit__(None, None, None)
