@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import contextlib
 import dataclasses
+import ipaddress
 import logging
 import os
 import socket
@@ -15,7 +16,7 @@ import uvicorn
 
 from ..app import create_app
 from ..config import load_settings
-from .state import data_dir
+from .state import DEFAULT_PORT, data_dir
 
 log = logging.getLogger("genshin_archive.desktop")
 
@@ -32,7 +33,12 @@ def port_free(port: int) -> bool:
     return True
 
 
-def free_port() -> int:
+def free_port(start: int = DEFAULT_PORT + 1, tries: int = 20) -> int:
+    """The first free port after the default (8781, 8782, ...), so the new address stays easy to remember;
+    any free port if all of those are taken."""
+    for port in range(start, start + tries):
+        if port_free(port):
+            return port
     with contextlib.closing(socket.socket(socket.AF_INET, socket.SOCK_STREAM)) as sock:
         sock.bind(("0.0.0.0", 0))
         return sock.getsockname()[1]
@@ -46,14 +52,36 @@ def already_running(port: int) -> bool:
         return False
 
 
+def _rank(address: str) -> int | None:
+    """Lower is a better guess for the home network. VPN and link-local ranges are skipped: Tailscale uses
+    100.64.0.0/10, and Windows gives unconnected adapters 169.254.x.x."""
+    try:
+        ip = ipaddress.IPv4Address(address)
+    except ValueError:
+        return None
+    if ip.is_loopback or ip.is_link_local or ip in ipaddress.IPv4Network("100.64.0.0/10"):
+        return None
+    for rank, net in enumerate(("192.168.0.0/16", "10.0.0.0/8", "172.16.0.0/12")):
+        if ip in ipaddress.IPv4Network(net):
+            return rank
+    return 3
+
+
+def pick_lan_address(candidates: list[str]) -> str:
+    ranked = sorted((r, i, a) for i, a in enumerate(candidates) if (r := _rank(a)) is not None)
+    return ranked[0][2] if ranked else "127.0.0.1"
+
+
 def lan_address() -> str:
-    """This computer's address on the local network, for the MCP address shown to the user."""
-    with contextlib.closing(socket.socket(socket.AF_INET, socket.SOCK_DGRAM)) as sock:
-        try:
-            sock.connect(("192.0.2.1", 9))  # no packet is sent; this only picks the outgoing interface
-            return sock.getsockname()[0]
-        except OSError:
-            return "127.0.0.1"
+    """This computer's address on the home network, for the MCP address shown to the user. A guess: a PC
+    can have several adapters (VPN, virtual switches), so private home ranges win over the rest."""
+    candidates = []
+    with contextlib.suppress(OSError):
+        candidates += [info[4][0] for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET)]
+    with contextlib.closing(socket.socket(socket.AF_INET, socket.SOCK_DGRAM)) as sock, contextlib.suppress(OSError):
+        sock.connect(("192.0.2.1", 9))  # no packet is sent; this only picks the outgoing interface
+        candidates.append(sock.getsockname()[0])
+    return pick_lan_address(candidates)
 
 
 class Server:

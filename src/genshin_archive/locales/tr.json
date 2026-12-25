@@ -397,7 +397,7 @@
   "desktop.port_busy_title": "{port} portu kullanımda",
   "desktop.port_busy": "{port} portunu başka bir program kullanıyor, Genshin Archive bu yüzden başlayamıyor. O programı kapat ya da Genshin Archive bundan sonra boş bir port kullansın.",
   "desktop.use_other_port": "Başka port kullan",
-  "desktop.quit": "Kapat",
+  "desktop.quit": "Genshin Archive'ı kapat",
   "desktop.port_changed_title": "Genshin Archive artık {port} portunu kullanıyor",
   "desktop.port_changed": "Sonraki açılışlarda da bu port kullanılacak. Bağlı bir yapay zeka asistanı varsa adresini {mcp} olarak değiştir.",
   "desktop.start_failed_title": "Genshin Archive başlatılamadı",

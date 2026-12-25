@@ -53,6 +53,26 @@ def test_web_interface_answers_only_this_computer(tmp_path, transport):
         assert docker.get("/").status_code == 200  # the Docker image keeps serving its network
 
 
+def test_lan_address_prefers_the_home_network():
+    pick = server_mod.pick_lan_address
+    # the adapters on a real Windows PC: ZeroTier, Hyper-V switch, Tailscale, link-local, home network
+    assert pick(["10.240.37.77", "172.24.144.1", "100.108.106.106", "169.254.95.119", "192.168.1.37"]) \
+        == "192.168.1.37"
+    assert pick(["100.108.106.106", "10.0.0.5"]) == "10.0.0.5"
+    assert pick(["100.108.106.106", "127.0.0.1"]) == "127.0.0.1"
+
+
+def test_other_port_is_the_next_free_one():
+    blocker = socket.socket()
+    blocker.bind(("0.0.0.0", 0))
+    blocker.listen()
+    taken = blocker.getsockname()[1]
+    try:
+        assert server_mod.free_port(start=taken, tries=2) == taken + 1 or not server_mod.port_free(taken + 1)
+    finally:
+        blocker.close()
+
+
 # --- update check --------------------------------------------------------------------------------------------
 
 def release(version="9.0.0", name="genshin-archive-desktop-linux-x64.AppImage", digest="sha256:" + "a" * 64, **extra):
