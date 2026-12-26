@@ -37,7 +37,7 @@ The Traveler gets a separate page for each element, because talents and constell
 
 Each profile opens on a summary: your in-game name with the profile picture you picked in game, UID, server, Adventure Rank and World Level, then counts for your characters, weapons and artifacts, your tags and the characters updated most recently. The name, rank and picture follow your latest refresh. From there the Characters, Weapons, Artifacts and Tags pages hold the full lists.
 
-You can tag characters with your own labels, such as "main team" or "to build", each with its own colour, and write a note on any character. The Characters page filters by tag, star rating or element and sorts by level, constellation, crit value or last update. A character without art in the name lists, such as one just added to the game, gets a placeholder picture until the lists catch up.
+You can tag characters with your own labels, such as "main team" or "to build", each with its own colour and a short description, and write a note on any character. A connected assistant learns what a tag means from its description, so it's worth writing one. The Characters page filters by tag, star rating or element and sorts by level, constellation, crit value or last update. A character without art in the name lists, such as one just added to the game, gets a placeholder picture until the lists catch up.
 
 The weapons page lists the weapons your characters hold and who holds each one. To see your whole inventory there, bag included, upload a GOOD file (see below). The page then lists every copy from that file with its refinement, level and who holds it in the file. Upload a new file when your inventory changes.
 
@@ -328,7 +328,7 @@ Most assistants that support remote MCP servers take a config like this:
 
 ### Companion skill
 
-[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion) is a separate skill that teaches an assistant how to use this data for advice on teams, builds, weapons, artifacts and investment. It checks the date of every record it reads, compares the gear you already own before suggesting a farm, and has the assistant run all calculations in code. With your permission it saves preferences such as spending limits and favorite characters to a private file, so new conversations can use them too. It doesn't install or change Genshin Archive.
+[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion) is a separate skill that teaches an assistant how to use this data for advice on teams, builds, weapons, artifacts and investment. It checks the date of every record it reads, compares the gear you already own before suggesting a farm, and has the assistant run all calculations in code. It reads character groups such as favorites from your tags and, when you mention a new one, offers to add a tag for it. With your permission it saves preferences such as language, spoiler limits and spending approach to a private file, so new conversations can use them too. It doesn't install or change Genshin Archive.
 
 Connect the MCP server first. The assistant also needs a code execution tool for calculations and web access for game mechanics. The [skill's setup steps](https://github.com/lvgvs/genshin-archive-companion#setup) cover Codex, Claude Code, Antigravity and Hermes.
 

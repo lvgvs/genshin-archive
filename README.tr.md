@@ -37,7 +37,7 @@ Gezgin'in her elementi ayrı sayfada durur, çünkü oyunda yetenekler ve conste
 
 Her profil bir özetle açılır. En üstte oyunda seçtiğin profil resmiyle birlikte oyundaki adın, UID'in, sunucun, Macera ve Dünya Seviyen durur. Altında karakter, silah ve artifact sayıların, etiketlerin ve en son güncellenen karakterler var. Ad, seviye ve resim son yenilemeye göre güncellenir. Listelerin tamamı Karakterler, Silahlar, Artifactlar ve Etiketler sayfalarında.
 
-Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengiyle verebilir, istediğin karaktere not yazabilirsin. Karakterler sayfası etikete, yıldıza ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. İsim listelerinde görseli olmayan bir karakter, örneğin oyuna yeni gelmiş biri, listeler güncellenene kadar ortak bir yer tutucu resimle görünür.
+Karakterlere "ana takım", "build'lenecek" gibi kendi etiketlerini her biri kendi rengi ve kısa açıklamasıyla verebilir, istediğin karaktere not yazabilirsin. Bağlı bir asistan etiketin ne anlama geldiğini açıklamasından anlar, bu yüzden açıklama yazmak işe yarar. Karakterler sayfası etikete, yıldıza ya da elemente göre süzülür, seviyeye, constellation'a, kritik değerine ya da son güncellemeye göre sıralanır. İsim listelerinde görseli olmayan bir karakter, örneğin oyuna yeni gelmiş biri, listeler güncellenene kadar ortak bir yer tutucu resimle görünür.
 
 Silahlar sayfası karakterlerinin taktığı silahları ve her birinin kimde durduğunu listeler. Orada çanta dahil bütün envanterini görmek için bir GOOD dosyası yükle (aşağıya bak). Sayfa o zaman dosyadaki her kopyayı arıtması, seviyesi ve dosyaya göre kimde olduğuyla listeler. Envanterin değişince yeni bir dosya yükle.
 
@@ -328,7 +328,7 @@ Uzak MCP sunucusu destekleyen asistanların çoğu şuna benzer bir ayar alır:
 
 ### Tamamlayıcı skill
 
-[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion/blob/main/README.tr.md) ayrı bir skill. Asistana bu verileri takım, build, silah, artifact ve yatırım önerilerinde nasıl kullanacağını anlatır. Okuduğu her kaydın tarihine bakar, farm önermeden önce elindeki ekipmanı karşılaştırır ve asistana bütün hesapları kodla yaptırır. İzin verirsen harcama sınırı ve sevdiğin karakterler gibi tercihlerini özel bir dosyaya kaydeder, yeni sohbetler de bunları kullanabilir. Genshin Archive'ı kurmaz ya da değiştirmez.
+[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion/blob/main/README.tr.md) ayrı bir skill. Asistana bu verileri takım, build, silah, artifact ve yatırım önerilerinde nasıl kullanacağını anlatır. Okuduğu her kaydın tarihine bakar, farm önermeden önce elindeki ekipmanı karşılaştırır ve asistana bütün hesapları kodla yaptırır. Favoriler gibi karakter gruplarını etiketlerinden okur, yeni bir gruptan söz edersen onun için etiket açmayı önerir. İzin verirsen dil, spoiler sınırı ve harcama yaklaşımı gibi tercihlerini özel bir dosyaya kaydeder, yeni sohbetler de bunları kullanabilir. Genshin Archive'ı kurmaz ya da değiştirmez.
 
 Önce MCP sunucusunu bağla. Asistanın hesaplar için kod çalıştırabilmesi, oyun mekanikleri için de web erişimi olması gerekir. Codex, Claude Code, Antigravity ve Hermes için adımlar skill'in [kurulum bölümünde](https://github.com/lvgvs/genshin-archive-companion/blob/main/README.tr.md#kurulum).
 

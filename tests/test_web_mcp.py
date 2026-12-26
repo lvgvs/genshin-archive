@@ -229,3 +229,11 @@ def test_tag_history_page_shows_every_change_with_undo(settings, transport):
         assert "Main team silindi (1 karakter)" in tr and "Main oluşturuldu" in tr
         assert "Main team geri getirildi" in tr
         assert re.search(r"geri alındı", tr)
+
+
+def test_instructions_keep_character_groups_in_tags():
+    from genshin_archive.mcp_server import INSTRUCTIONS
+    text = " ".join(INSTRUCTIONS.split())
+    assert "Tags are the user's groups of characters" in text
+    assert "change tags only after the user agrees" in text
+    assert "Never create a tag without a description" in text
