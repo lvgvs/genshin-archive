@@ -328,9 +328,9 @@ Uzak MCP sunucusu destekleyen asistanların çoğu şuna benzer bir ayar alır:
 
 ### Tamamlayıcı skill
 
-[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion) ayrı bir skill. Asistana bu verileri takım, build, silah, artifact ve yatırım önerilerinde nasıl kullanacağını anlatır. Okuduğu her kaydın tarihine bakar, farm önermeden önce elindeki ekipmanı karşılaştırır ve asistana bütün hesapları kodla yaptırır. İzin verirsen harcama sınırı ve sevdiğin karakterler gibi tercihlerini özel bir dosyaya kaydeder, yeni sohbetler de bunları kullanabilir. Genshin Archive'ı kurmaz ya da değiştirmez.
+[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion/blob/main/README.tr.md) ayrı bir skill. Asistana bu verileri takım, build, silah, artifact ve yatırım önerilerinde nasıl kullanacağını anlatır. Okuduğu her kaydın tarihine bakar, farm önermeden önce elindeki ekipmanı karşılaştırır ve asistana bütün hesapları kodla yaptırır. İzin verirsen harcama sınırı ve sevdiğin karakterler gibi tercihlerini özel bir dosyaya kaydeder, yeni sohbetler de bunları kullanabilir. Genshin Archive'ı kurmaz ya da değiştirmez.
 
-Önce MCP sunucusunu bağla. Asistanın hesaplar için kod çalıştırabilmesi, oyun mekanikleri için de web erişimi olması gerekir. Codex, Claude Code, Antigravity ve Hermes için adımlar skill'in [kurulum bölümünde](https://github.com/lvgvs/genshin-archive-companion#setup). Türkçesini sayfanın başındaki bağlantıdan açabilirsin.
+Önce MCP sunucusunu bağla. Asistanın hesaplar için kod çalıştırabilmesi, oyun mekanikleri için de web erişimi olması gerekir. Codex, Claude Code, Antigravity ve Hermes için adımlar skill'in [kurulum bölümünde](https://github.com/lvgvs/genshin-archive-companion/blob/main/README.tr.md#kurulum).
 
 ## Yedek ve taşıma
 

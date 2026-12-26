@@ -47,8 +47,14 @@ def readme_shape(text: str) -> dict[str, object]:
         "list_items": len(re.findall(r"^(?:- |\d+\. )", text, re.M)),
         "callouts": re.findall(r"^> \[!(\w+)\]", text, re.M),
         "code_blocks": code,
-        "links": sorted(re.findall(r"\]\((https?://[^)]+)\)", text)),
+        "links": sorted(readme_link(u) for u in re.findall(r"\]\((https?://[^)]+)\)", text)),
     }
+
+
+def readme_link(url: str) -> str:
+    """A README link may point to the same page in its own language: .../README.tr.md#kurulum in the
+    Turkish file matches ...#setup in the English one."""
+    return re.sub(r"(/blob/[^/]+/README(\.tr)?\.md)?(#.*)?$", "", url)
 
 
 def test_readmes_match():
