@@ -17,7 +17,7 @@ jobs:
         include:
           - { os: windows-latest, asset: genshin-archive-desktop-windows-x64.exe }
           - { os: windows-11-arm, asset: genshin-archive-desktop-windows-arm64.exe }
-          - { os: macos-15, asset: genshin-archive-desktop-macos-arm64.zip }
+          - { os: macos-14, asset: genshin-archive-desktop-macos-arm64.zip }
           # Built on the oldest supported Ubuntu so the AppImage runs on older glibc too.
           - { os: ubuntu-22.04, asset: genshin-archive-desktop-linux-x64.AppImage, arch: x86_64 }
           - { os: ubuntu-22.04-arm, asset: genshin-archive-desktop-linux-arm64.AppImage, arch: aarch64 }
