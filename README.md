@@ -326,6 +326,12 @@ Most assistants that support remote MCP servers take a config like this:
 }
 ```
 
+### Companion skill
+
+[Genshin Archive Companion](https://github.com/lvgvs/genshin-archive-companion) is a separate skill that teaches an assistant how to use this data for advice on teams, builds, weapons, artifacts and investment. It checks the date of every record it reads, compares the gear you already own before suggesting a farm, and has the assistant run all calculations in code. With your permission it saves preferences such as spending limits and favorite characters to a private file, so new conversations can use them too. It doesn't install or change Genshin Archive.
+
+Connect the MCP server first. The assistant also needs a code execution tool for calculations and web access for game mechanics. The [skill's setup steps](https://github.com/lvgvs/genshin-archive-companion#setup) cover Codex, Claude Code, Antigravity and Hermes.
+
 ## Backup and moving
 
 The settings page downloads your whole archive as one backup file: profiles, snapshots, tags, notes, MCP tokens and the artifacts and weapons read from your GOOD upload. To move to another machine, or between Docker and the desktop app, install the app there, open the settings page and restore the file. Images and name lists aren't in the backup; the app downloads them again.
