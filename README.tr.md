@@ -87,7 +87,7 @@ Docker `port is already allocated` derse o makinede 8780'i başka bir program ku
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:2.0.1
+  ghcr.io/lvgvs/genshin-archive:2.0.2
 ```
 
 #### Docker'ı güncelleme
@@ -142,7 +142,7 @@ Her indirmede `LICENSE` ile içindeki kütüphanelerin lisanslarını listeleyen
 Python 3.12 ya da üstüyle:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v2.0.1
+pip install git+https://github.com/lvgvs/genshin-archive@v2.0.2
 DATA_DIR=./data genshin-archive
 ```
 

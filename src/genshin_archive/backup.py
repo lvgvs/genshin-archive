@@ -81,13 +81,38 @@ def reset_archive(db: Database) -> None:
 
 
 def restore_backup(db: Database, path: Path) -> None:
-    """Replace the live database with the uploaded one, then bring it to the current schema."""
+    """Replace the live database with the uploaded one, brought to the current schema. The upgrade runs on a
+    copy first, so a file that passes the checks but can't be used (missing tables, wrong columns) is refused
+    before it touches the live archive."""
     check_backup(path)
-    src = sqlite3.connect(path)
-    dst = sqlite3.connect(db.path, timeout=30)
+    staged = tmp_dir(db) / f"restore-{secrets.token_hex(8)}.db"
+    fresh = tmp_dir(db) / f"schema-{secrets.token_hex(8)}.db"
+    try:
+        _copy(path, staged)
+        try:
+            want, have = _columns(Database(fresh)), _columns(Database(staged))
+            if any(not cols <= have.get(table, frozenset()) for table, cols in want.items()):
+                raise BackupError("backup_invalid")
+        except sqlite3.Error as exc:
+            raise BackupError("backup_invalid") from exc
+        _copy(staged, db.path)
+    finally:
+        staged.unlink(missing_ok=True)
+        fresh.unlink(missing_ok=True)
+
+
+def _columns(db: Database) -> dict[str, frozenset[str]]:
+    """Every table with its column names."""
+    with db.connect() as conn:
+        tables = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")]
+        return {t: frozenset(r[1] for r in conn.execute(f"PRAGMA table_info({t})")) for t in tables}
+
+
+def _copy(source: Path, target: Path) -> None:
+    src = sqlite3.connect(source)
+    dst = sqlite3.connect(target, timeout=30)
     try:
         src.backup(dst)
     finally:
         dst.close()
         src.close()
-    db.migrate()

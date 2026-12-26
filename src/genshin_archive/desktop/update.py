@@ -43,7 +43,7 @@ ENV_FROM = "GA_UPDATED_FROM"
 
 def parse_version(text: str) -> tuple[int, ...] | None:
     parts = text.strip().lstrip("v").split(".")
-    if len(parts) != 3 or not all(p.isdigit() for p in parts):
+    if len(parts) != 3 or not all(p.isascii() and p.isdigit() for p in parts):
         return None  # pre-releases (2.1.0-rc.1) and anything odd are never offered
     return tuple(int(p) for p in parts)
 
@@ -125,15 +125,24 @@ def download(update: Update, dest: Path, progress: Callable[[int, int], None]) -
 # --- database copy --------------------------------------------------------------------------------------------
 
 def backup_database(version: str) -> Path | None:
-    """Copy archive.db to archive.db.bak-<version>; only the newest copy is kept."""
+    """Copy archive.db to archive.db.bak-<version>; only the newest copy is kept. The copy is written under a
+    temporary name first, so a failed copy doesn't cost the previous one."""
     db = data_dir() / "archive.db"
     if not db.exists():
         return None
-    for old in data_dir().glob("archive.db.bak-*"):
-        old.unlink(missing_ok=True)
     target = data_dir() / f"archive.db.bak-{version}"
-    with contextlib.closing(sqlite3.connect(db)) as src, contextlib.closing(sqlite3.connect(target)) as dst:
-        src.backup(dst)  # consistent even with a write-ahead log next to the file
+    partial = data_dir() / f"archive.db.bak-{version}.partial"
+    partial.unlink(missing_ok=True)
+    try:
+        with contextlib.closing(sqlite3.connect(db)) as src, contextlib.closing(sqlite3.connect(partial)) as dst:
+            src.backup(dst)  # consistent even with a write-ahead log next to the file
+    except BaseException:
+        partial.unlink(missing_ok=True)
+        raise
+    for old in data_dir().glob("archive.db.bak-*"):
+        if old != partial:
+            old.unlink(missing_ok=True)
+    os.replace(partial, target)
     return target
 
 
@@ -154,6 +163,15 @@ class Blocked(Exception):
     def __init__(self, key: str):
         super().__init__(key)
         self.key = key
+
+
+def _writable(folder: Path) -> bool:
+    """Try to create a file. os.access ignores Windows ACLs, so it says yes for Program Files."""
+    try:
+        with tempfile.TemporaryFile(dir=folder):
+            return True
+    except OSError:
+        return False
 
 
 @dataclass
@@ -184,7 +202,7 @@ class Install:
                 raise Blocked("not_appimage")
             image = Path(os.environ["APPIMAGE"]).resolve()
             inst = cls(image, image)
-        if not os.access(inst.target.parent, os.W_OK):
+        if not _writable(inst.target.parent):
             raise Blocked("desktop.update_blocked_folder")
         return inst
 
@@ -208,32 +226,42 @@ class Install:
         if self.old.exists():
             raise OSError(f"{self.old} is still there")
         staging = None
-        if self.target.is_dir():  # macOS .app bundle; the download is a zip of it
-            staging = Path(tempfile.mkdtemp(prefix=".ga-update-", dir=self.target.parent))
-            subprocess.run(["ditto", "-x", "-k", str(downloaded), str(staging)], check=True)
-            new = next(staging.glob("*.app"))
-        else:
-            os.chmod(downloaded, 0o755)
-            new = downloaded
-        os.replace(self.target, self.old)
         try:
-            os.replace(new, self.target)
-        except OSError:
-            os.replace(self.old, self.target)
-            raise
+            if self.target.is_dir():  # macOS .app bundle; the download is a zip of it
+                staging = Path(tempfile.mkdtemp(prefix=".ga-update-", dir=self.target.parent))
+                subprocess.run(["ditto", "-x", "-k", str(downloaded), str(staging)], check=True)
+                new = next(staging.glob("*.app"))
+            else:
+                os.chmod(downloaded, 0o755)
+                new = downloaded
+            os.replace(self.target, self.old)
+            try:
+                os.replace(new, self.target)
+            except OSError:
+                os.replace(self.old, self.target)
+                raise
         finally:
             if staging:
                 shutil.rmtree(staging, ignore_errors=True)
                 downloaded.unlink(missing_ok=True)
 
-    def restore(self) -> None:
-        if not self.old.exists():
-            return
-        if self.target.is_dir():
-            shutil.rmtree(self.target, ignore_errors=True)
-        else:
-            self.target.unlink(missing_ok=True)
-        os.replace(self.old, self.target)
+    def restore(self, attempts: int = 15) -> None:
+        """Put the old copy back. On Windows the new .exe can stay locked for a moment after it exits
+        (antivirus, a child process), so this retries before giving up."""
+        for i in range(attempts):
+            if not self.old.exists():
+                return
+            try:
+                if self.target.is_dir():
+                    shutil.rmtree(self.target)
+                elif self.target.exists():
+                    self.target.unlink()
+                os.replace(self.old, self.target)
+                return
+            except OSError:
+                if i + 1 == attempts:
+                    raise
+                time.sleep(2)
 
 
 def child_env(marker: Path) -> dict[str, str]:
@@ -291,7 +319,12 @@ def apply(update: Update, progress: Callable[[int, int], None], hide: Callable[[
         log.warning("update download failed", exc_info=True)
         downloaded.unlink(missing_ok=True)
         return "skipped"
-    copy = backup_database(__version__)
+    try:
+        copy = backup_database(__version__)
+    except Exception:
+        log.warning("could not back up the database before updating; update skipped", exc_info=True)
+        downloaded.unlink(missing_ok=True)
+        return "skipped"
     marker = data_dir() / "update-ready"
     marker.unlink(missing_ok=True)
     inst.remove_old(attempts=1)
@@ -314,8 +347,10 @@ def apply(update: Update, progress: Callable[[int, int], None], hide: Callable[[
         return "updated"
     log.warning("update to %s did not start; rolling back", update.version)
     try:
-        inst.restore()
-        restore_database(copy)
+        try:
+            inst.restore()
+        finally:
+            restore_database(copy)
     finally:
         downloaded.unlink(missing_ok=True)
     return "rolled_back"

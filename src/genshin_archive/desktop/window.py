@@ -113,14 +113,16 @@ def run() -> None:
     webview.settings["OPEN_EXTERNAL_LINKS_IN_BROWSER"] = True
     ui = WindowUI()
     flow = Flow(ui)
+    failed: list[BaseException] = []
 
     def start() -> None:
         try:
             flow.run()
         except Quit:
             ui.window.destroy()
-        except Exception:
+        except Exception as exc:
             log.exception("start-up failed")
+            failed.append(exc)
             ui.window.destroy()
 
     storage = data_dir() / "webview"
@@ -128,4 +130,6 @@ def run() -> None:
     # Not private: the web interface's language choice is a cookie and should survive a restart.
     webview.start(start, private_mode=False, storage_path=str(storage))
     flow.stop()
+    if failed:
+        raise RuntimeError("start-up failed") from failed[0]  # main() shows the error dialog
     os._exit(0)

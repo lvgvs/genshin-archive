@@ -104,7 +104,7 @@ def session_ok(cookie: str | None, user: str, password: str, now: float | None =
     if not cookie or "." not in cookie:
         return False
     expires, _, sig = cookie.partition(".")
-    if not expires.isdigit() or int(expires) < (now or time.time()):
+    if not (expires.isascii() and expires.isdigit()) or int(expires) < (now or time.time()):
         return False
     good = hmac.new(_key(user, password), expires.encode(), hashlib.sha256).hexdigest()
     return secrets.compare_digest(sig, good)

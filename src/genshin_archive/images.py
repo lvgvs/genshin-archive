@@ -11,7 +11,7 @@ import httpx
 
 from .config import Settings
 
-NAME_RE = re.compile(r"^UI_[A-Za-z0-9_]{1,100}$")
+NAME_RE = re.compile(r"^UI_[A-Za-z0-9_]{1,100}\Z")  # \Z, not $: $ also matches before a trailing newline
 MAX_BYTES = 5 * 1024 * 1024
 MISS_TTL = 3600
 

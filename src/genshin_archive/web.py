@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 from datetime import datetime
 from importlib import resources
 from typing import Any
@@ -16,7 +17,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.background import BackgroundTask
 
 from . import __version__
-from .artifacts import same_artifact, unmatched, worn_pieces
+from .artifacts import match_artifacts, same_artifact, worn_pieces
 from .auth import COOKIE, SESSION_DAYS, WARN_AT, credentials_ok, make_session, minutes, safe_next, session_ok
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
 from .enka import server_of
@@ -189,7 +190,7 @@ async def profile_page(request: Request, uid: str) -> HTMLResponse:
 def int_param(value: str | None) -> int | None:
     """A whole number from a query string; anything else counts as not given (a typo in a link shouldn't
     end in a raw validation error)."""
-    return int(value) if value and value.lstrip("-").isdigit() else None
+    return int(value) if value and re.fullmatch(r"-?[0-9]+", value) else None
 
 
 @router.get("/p/{uid}/characters", response_class=HTMLResponse)
@@ -233,7 +234,7 @@ async def characters_page(request: Request, uid: str, tag: str | None = None, el
 @router.post("/p/{uid}/auto-refresh")
 async def auto_refresh(request: Request, uid: str, on: str = Form("0"), minutes: str = Form("")) -> RedirectResponse:
     profile_or_404(request, uid)
-    value = int(minutes) if minutes.strip().isdigit() else None
+    value = int(minutes) if re.fullmatch(r"[0-9]+", minutes.strip()) else None
     if minutes.strip() and value is None:
         return redirect(f"/p/{uid}", err="auto_minutes_invalid")
     try:
@@ -481,7 +482,7 @@ async def character_tags(request: Request, uid: str, key: str) -> RedirectRespon
     archive = archive_of(request)
     profile = profile_or_404(request, uid)
     form = await request.form()
-    wanted = {int(v) for v in form.getlist("tag") if str(v).isdigit()}
+    wanted = {int(v) for v in form.getlist("tag") if re.fullmatch(r"[0-9]+", str(v))}
     for tag in archive.list_tags(profile["id"]):
         archive.set_tag(profile["id"], key, tag["id"], tag["id"] in wanted, "ui")
     return redirect(f"/p/{uid}/c/{key}", ok="tags_saved")
@@ -581,9 +582,9 @@ async def good_json(request: Request, uid: str) -> Response:
     archive = archive_of(request)
     items = archive.list_characters(profile["id"])
     free, matched = match_weapons(archive.good_weapons(profile["id"]), items)
-    bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(items))
+    bag, locked = match_artifacts(archive.good_artifacts(profile["id"]), worn_pieces(items))
     good, _ = export_good(presenter_of(request).meta, items, free, bag,
-                          {k: bool(w.get("lock")) for k, w in matched.items()})
+                          {k: bool(w.get("lock")) for k, w in matched.items()}, locked)
     return Response(
         json.dumps(good, ensure_ascii=False, indent=1),
         media_type="application/json",
@@ -618,7 +619,7 @@ def settings_view(request: Request, **extra: Any) -> HTMLResponse:
 
 
 def _profile_ids(form: Any) -> set[int]:
-    return {int(v) for v in form.getlist("profile") if str(v).isdigit()}
+    return {int(v) for v in form.getlist("profile") if re.fullmatch(r"[0-9]+", str(v))}
 
 
 @router.post("/settings/tokens", response_class=HTMLResponse)
@@ -862,7 +863,7 @@ async def hoyolab_import(request: Request) -> Response:
 
     form = await request.form()
     text = str(form.get("cookie", ""))
-    uids = [str(u) for u in form.getlist("uid") if str(u).isdigit()]
+    uids = [str(u) for u in form.getlist("uid") if re.fullmatch(r"[0-9]+", str(u))]
     archive = archive_of(request)
     results = []
     try:
@@ -898,7 +899,7 @@ async def hoyolab_diagnostic(request: Request) -> Response:
     form = await request.form()
     text, uid = str(form.get("cookie", "")), str(form.get("uid", ""))
     try:
-        if not uid.isdigit():
+        if not re.fullmatch(r"[0-9]+", uid):
             raise HoyolabError("no_account")
         body = await hoyolab.characters(parse_cookie(text), uid)
     except HoyolabError as exc:

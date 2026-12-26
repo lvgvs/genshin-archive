@@ -14,7 +14,7 @@ from typing import Any
 
 import httpx
 
-UID_RE = re.compile(r"^[0-9]{9,10}$")
+UID_RE = re.compile(r"^[0-9]{9,10}\Z")
 
 # fightPropMap id -> panel key
 PANEL_PROPS = {

@@ -287,12 +287,40 @@ class Database:
             conn.close()
 
     def migrate(self) -> None:
-        with self.connect() as conn:
+        """Bring the schema up to date. Each step runs in one transaction with its user_version bump, so a crash
+        halfway leaves the previous version intact instead of a half-applied schema that fails on every start.
+        (executescript() would commit before and between its statements.)"""
+        conn = sqlite3.connect(self.path, timeout=30, isolation_level=None)
+        conn.row_factory = sqlite3.Row
+        try:
+            conn.execute("PRAGMA foreign_keys = ON")
             version = conn.execute("PRAGMA user_version").fetchone()[0]
             for index, step in enumerate(MIGRATIONS[version:], start=version + 1):
-                for part in step if isinstance(step, list) else [step]:
-                    if callable(part):
-                        part(conn)
-                    else:
-                        conn.executescript(part)
-                conn.execute(f"PRAGMA user_version = {index}")
+                conn.execute("BEGIN IMMEDIATE")
+                try:
+                    for part in step if isinstance(step, list) else [step]:
+                        if callable(part):
+                            part(conn)
+                        else:
+                            for statement in _statements(part):
+                                conn.execute(statement)
+                    conn.execute(f"PRAGMA user_version = {index}")
+                    conn.execute("COMMIT")
+                except BaseException:
+                    conn.execute("ROLLBACK")
+                    raise
+        finally:
+            conn.close()
+
+
+def _statements(script: str) -> Iterator[str]:
+    """Split a migration script into single statements (sqlite3.complete_statement knows about triggers)."""
+    buffer = ""
+    for line in script.splitlines(keepends=True):
+        buffer += line
+        if sqlite3.complete_statement(buffer):
+            if buffer.strip():
+                yield buffer
+            buffer = ""
+    if buffer.strip():
+        yield buffer

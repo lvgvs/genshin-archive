@@ -48,7 +48,7 @@ def parse_cookie(text: str) -> dict[str, str]:
     missing = [k for k in REQUIRED if not found.get(k)]
     if missing:
         raise HoyolabError("cookie_missing", ", ".join(missing))
-    if not found["ltuid_v2"].isdigit():
+    if not (found["ltuid_v2"].isascii() and found["ltuid_v2"].isdigit()):
         raise HoyolabError("cookie_missing", "ltuid_v2")
     return found
 

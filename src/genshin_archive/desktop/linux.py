@@ -178,17 +178,21 @@ def run() -> None:
     state = DesktopState.load()
     ui = StatusUI(state)
     flow = Flow(ui, state)
+    failed: list[BaseException] = []
 
     def start() -> None:
         try:
             flow.run()
         except Quit:
             ui._later(ui.root.destroy)
-        except Exception:
+        except Exception as exc:
             log.exception("start-up failed")
+            failed.append(exc)
             ui._later(ui.root.destroy)
 
     threading.Thread(target=start, name="startup", daemon=True).start()
     ui.mainloop()
     flow.stop()
+    if failed:
+        raise RuntimeError("start-up failed") from failed[0]  # main() shows the error dialog
     os._exit(0)

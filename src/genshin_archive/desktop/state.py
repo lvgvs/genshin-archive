@@ -60,12 +60,23 @@ class DesktopState:
 
     @classmethod
     def load(cls) -> DesktopState:
+        """Read desktop.json. A field with the wrong type or an impossible value falls back to its default, so
+        a hand-edited or damaged file can't stop the app from starting."""
         try:
             raw = json.loads((data_dir() / "desktop.json").read_text(encoding="utf-8"))
-            known = {k: raw[k] for k in cls.__dataclass_fields__ if k in raw}
-            return cls(**known)
-        except (OSError, ValueError, TypeError):
+        except (OSError, ValueError):
             return cls()
+        if not isinstance(raw, dict):
+            return cls()
+        state = cls()
+        port = raw.get("port")
+        if isinstance(port, int) and not isinstance(port, bool) and 1 <= port <= 65535:
+            state.port = port
+        if raw.get("lang") in ("en", "tr"):
+            state.lang = raw["lang"]
+        if isinstance(raw.get("failed_version"), str):
+            state.failed_version = raw["failed_version"]
+        return state
 
     def save(self) -> None:
         path = data_dir() / "desktop.json"

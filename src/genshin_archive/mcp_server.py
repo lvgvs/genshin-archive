@@ -13,7 +13,7 @@ from mcp.types import ToolAnnotations
 
 from . import __version__
 from .artifact_search import SearchError, search
-from .artifacts import unmatched, worn_pieces
+from .artifacts import match_artifacts, worn_pieces
 from .enka import server_of
 from .good import export_good as good_export
 from .presenter import Presenter, element_key
@@ -455,9 +455,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
         free, matched = match_weapons(archive.good_weapons(profile["id"]), chars)
-        bag = unmatched(archive.good_artifacts(profile["id"]), worn_pieces(chars))
+        bag, locked = match_artifacts(archive.good_artifacts(profile["id"]), worn_pieces(chars))
         good, skipped = good_export(presenter.meta, chars, free, bag,
-                                    {k: bool(w.get("lock")) for k, w in matched.items()})
+                                    {k: bool(w.get("lock")) for k, w in matched.items()}, locked)
         return {"characters": len(good["characters"]), "weapons": len(good["weapons"]),
                 "artifacts": len(good["artifacts"]), "skipped": skipped,
                 "download": f"/p/{profile['uid']}/export/good.json",

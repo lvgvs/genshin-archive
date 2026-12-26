@@ -18,7 +18,7 @@ from .hoyolab_convert import convert as convert_hoyolab
 from .hoyolab_convert import is_hoyolab, picked_element, same_build
 from .meta import MetaStore
 
-COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
+COLOR_RE = re.compile(r"^#[0-9a-fA-F]{6}\Z")
 DEFAULT_COLORS = ["#e0b04a", "#5fb3d9", "#8fc97a", "#c78ae0", "#e07a6a", "#7a8fe0", "#d9a35f", "#6ad0b8"]
 MAX_TAG_NAME = 40
 MAX_TAG_DESC = 200

@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from .artifacts import unmatched, worn_pieces
+from .artifacts import TOLERANCE, unmatched, worn_pieces
 from .enka import char_key, substat_upgrades
 from .hoyolab_convert import is_hoyolab, picked_element
 from .meta import TRAVELER_IDS, MetaStore
@@ -58,7 +58,7 @@ STATS_NOTE = (
     "Keys ending in _percent, cr, cd, er, heal, incoming_heal, *_dmg, *_res, shield_strength and "
     "cd_reduction are percents."
 )
-ICON_RE = re.compile(r"^UI_[A-Za-z0-9_]{1,100}$")
+ICON_RE = re.compile(r"^UI_[A-Za-z0-9_]{1,100}\Z")  # \Z, not $: $ also matches before a trailing newline
 
 
 def safe_icon(name: str | None) -> str | None:
@@ -119,6 +119,19 @@ def crit_value(artifacts: list[dict[str, Any]]) -> float:
             elif sub["prop"] == "FIGHT_PROP_CRITICAL_HURT":
                 total += float(sub["value"])
     return round(total, 1)
+
+
+def _same_piece_levelled(a: dict[str, Any], b: dict[str, Any]) -> bool:
+    """True when b is a (possibly levelled) a: same set, rarity and main stat, at least the same level, and
+    every old substat still there with at least its old value. The main stat value grows with the level, so it
+    can't be compared."""
+    if (a.get("set_id"), a.get("rarity"), a["main"]["prop"]) != (b.get("set_id"), b.get("rarity"), b["main"]["prop"]):
+        return False
+    if int(b.get("level") or 0) < int(a.get("level") or 0):
+        return False
+    new = {s["prop"]: float(s.get("value") or 0) for s in b.get("subs") or []}
+    return all(s["prop"] in new and new[s["prop"]] + TOLERANCE.get(s["prop"], 0.05) >= float(s.get("value") or 0)
+               for s in a.get("subs") or [])
 
 
 def piece_cv(art: dict[str, Any]) -> float:
@@ -497,7 +510,7 @@ class Presenter:
             a, b = oa.get(slot), na.get(slot)
             if a == b:
                 continue
-            if a and b and a.get("set_id") == b.get("set_id") and a["main"] == b["main"]:
+            if a and b and _same_piece_levelled(a, b):
                 changes.append({"field": "artifact_upgraded", "slot": slot, "from": piece_cv(a), "to": piece_cv(b)})
             else:
                 changes.append({"field": "artifact_replaced", "slot": slot})

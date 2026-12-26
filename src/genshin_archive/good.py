@@ -84,11 +84,14 @@ def _add_artifact(meta: MetaStore, keys: GoodKeys, art: dict[str, Any], location
 def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 free_weapons: list[dict[str, Any]] | None = None,
                 bag: list[dict[str, Any]] | None = None,
-                held_locks: dict[str, bool] | None = None) -> tuple[dict[str, Any], list[str]]:
+                held_locks: dict[str, bool] | None = None,
+                locked_worn: set[int] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
 
     `held_locks` is the lock flag of the GOOD copy each character's weapon was matched to
-    (weapons.match_weapons), so a round trip through Genshin Optimizer keeps weapons locked.
+    (weapons.match_weapons), so a round trip through Genshin Optimizer keeps weapons locked. `locked_worn` does
+    the same for worn artifacts: the id() of each worn piece whose GOOD copy is locked
+    (artifacts.match_artifacts).
 
     When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
     character is left out (its gear is exported unequipped), an unknown weapon or artifact set is left out.
@@ -159,7 +162,8 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                     "lock": bool((held_locks or {}).get(item["char_key"])),
                 })
         for art in data.get("artifacts", []):
-            _add_artifact(meta, keys, art, location, f"on {key}", out_arts, skipped)
+            worn = {**art, "lock": id(art) in (locked_worn or set())}
+            _add_artifact(meta, keys, worn, location, f"on {key}", out_arts, skipped)
     for copy in free_weapons or []:
         # Weapons from the last GOOD import that no snapshot shows (see weapons.spare_weapons): unequipped.
         wname = meta.weapon_name(copy["weapon_id"], None, "en")
@@ -243,7 +247,7 @@ def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]
         main = PROP_OF_GOOD.get(str(art.get("mainStatKey")))
         try:
             rarity, level = int(art.get("rarity")), int(art.get("level"))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):  # OverflowError: JSON allows Infinity
             rarity = level = -1
         if set_id is None or slot not in SLOT_KEYS or not main or not (1 <= rarity <= 5) or not (0 <= level <= 20):
             skipped.append(f"artifact {i}: {art.get('setKey')} {slot} (unknown set, slot, main stat, rarity or level)")
@@ -255,7 +259,7 @@ def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]
                 value = float((s or {}).get("value"))
             except (TypeError, ValueError):
                 continue
-            if prop and value:
+            if prop and value and math.isfinite(value):
                 subs.append({"prop": prop, "value": value})
         out.append({
             "slot": slot,
@@ -291,7 +295,7 @@ def parse_good_weapons(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]],
         try:
             level, refinement = int(w.get("level")), int(w.get("refinement"))
             ascension = int(w["ascension"]) if w.get("ascension") is not None else ascension_for(level)
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):  # OverflowError: JSON allows Infinity
             level = refinement = ascension = -1
         if weapon_id is None or not (1 <= level <= 90) or not (1 <= refinement <= 5) or not (0 <= ascension <= 6):
             skipped.append(f"weapon {i}: {w.get('key')} (unknown weapon, level, refinement or ascension)")

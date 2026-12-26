@@ -23,15 +23,24 @@ def same_artifact(a: dict[str, Any], b: dict[str, Any]) -> bool:
 
 def unmatched(good: list[dict[str, Any]], worn: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """GOOD pieces that are not one of the worn pieces. Each worn piece absorbs at most one GOOD piece."""
+    return match_artifacts(good, worn)[0]
+
+
+def match_artifacts(good: list[dict[str, Any]], worn: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], set[int]]:
+    """Pair GOOD pieces with worn pieces. Returns the GOOD pieces left over (the bag) and the id() of every worn
+    piece whose GOOD copy is locked: snapshots carry no lock flag, so the export takes it from GOOD."""
     left = list(worn)
-    out = []
+    bag: list[dict[str, Any]] = []
+    locked: set[int] = set()
     for piece in good:
         hit = next((i for i, w in enumerate(left) if same_artifact(piece, w)), None)
         if hit is None:
-            out.append(piece)
+            bag.append(piece)
         else:
-            left.pop(hit)
-    return out
+            worn_piece = left.pop(hit)
+            if piece.get("lock"):
+                locked.add(id(worn_piece))
+    return bag, locked
 
 
 def worn_pieces(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

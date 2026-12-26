@@ -47,6 +47,21 @@ def _loopback(scope: dict[str, Any]) -> bool:
     return host in ("127.0.0.1", "::1", "localhost") or host.startswith("127.") or host == "::ffff:127.0.0.1"
 
 
+LOCAL_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+
+def _local_host(scope: dict[str, Any]) -> bool:
+    """True when the Host header names this machine. Blocks DNS rebinding, where another site's name resolves
+    to 127.0.0.1 and its page talks to the app as if it were local."""
+    headers = dict(scope.get("headers") or [])
+    host = headers.get(b"host", b"").decode("latin-1").strip().lower()
+    if host.startswith("["):
+        host = host[1:host.find("]")] if "]" in host else host
+    elif host.count(":") == 1:
+        host = host.rsplit(":", 1)[0]
+    return host in LOCAL_HOSTS
+
+
 class Dispatcher:
     """Routes /mcp to the MCP app (bearer token from Settings) and everything else to the web app."""
 
@@ -60,7 +75,7 @@ class Dispatcher:
         path = scope.get("path", "")
         is_mcp = path == "/mcp" or path.startswith("/mcp/")
         if scope["type"] in ("http", "websocket") and not is_mcp and self.state.settings.web_local_only \
-                and not _loopback(scope):
+                and not (_loopback(scope) and _local_host(scope)):
             if scope["type"] == "http":
                 await _send_json(send, 403, {"error": "local_only",
                                              "hint": "The desktop app answers only /mcp from other computers."})
@@ -199,9 +214,16 @@ def _login_required(request: Request, settings: Settings, limiter: LoginLimiter)
 
 
 def _same_origin(request: Request) -> bool:
-    """Reject form posts coming from another site (simple CSRF guard)."""
-    source = request.headers.get("origin") or request.headers.get("referer")
-    if not source or source == "null":
+    """Reject form posts coming from another site (simple CSRF guard). Browsers send `Origin: null` from
+    sandboxed frames and data: pages, so that counts as another site. A request with neither header comes from
+    a script, not a browser form."""
+    if request.headers.get("sec-fetch-site") == "cross-site":
+        return False
+    origin = request.headers.get("origin")
+    if origin == "null":
+        return False
+    source = origin or request.headers.get("referer")
+    if not source:
         return True
     return urlparse(source).netloc == request.headers.get("host", "")
 

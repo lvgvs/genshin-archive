@@ -58,7 +58,14 @@ class Flow:
 
     def run(self) -> None:
         """Up to the web interface. Raises Quit; on a successful update this process exits here."""
+        if not port_free(self.state.port) and already_running(self.state.port):
+            # Before the update check: a second copy must not replace the files of the one that is running.
+            self._ask(self.t("already_running_title"), self.t("already_running"), None, ["quit"])
         rolled_back = self._update()
+        if not port_free(self.state.port):
+            # The port dialogs wait for the user; a fresh update reports now so the old version's watchdog
+            # doesn't take the wait for a failed start and roll back.
+            update.report_ready()
         self._ensure_port()
         self.server = Server(self.state.port)
         self.server.start()

@@ -47,8 +47,13 @@ def test_web_interface_answers_only_this_computer(tmp_path, transport):
         assert remote.get("/").status_code == 403
         assert remote.get("/static/style.css").status_code == 403
         assert remote.post("/mcp", json={}).status_code == 401  # /mcp is reachable, with a token
-    with TestClient(app(), client=("127.0.0.1", 50000)) as local:
+    with TestClient(app(), client=("127.0.0.1", 50000), base_url="http://127.0.0.1:8780") as local:
         assert local.get("/healthz").status_code == 200 and local.get("/").status_code == 200
+        assert local.get("/", headers={"host": "localhost:8780"}).status_code == 200
+        assert local.get("/", headers={"host": "[::1]:8780"}).status_code == 200
+        # DNS rebinding: another site's name pointed at 127.0.0.1 must not reach the interface
+        assert local.get("/", headers={"host": "evil.example:8780"}).status_code == 403
+        assert local.get("/settings/backup", headers={"host": "evil.example"}).status_code == 403
     with TestClient(create_app(Settings(data_dir=tmp_path / "e"), transport), client=("192.168.1.50", 1)) as docker:
         assert docker.get("/").status_code == 200  # the Docker image keeps serving its network
 
