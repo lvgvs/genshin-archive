@@ -445,7 +445,7 @@
   "inv.type_fixed": "Level-up items",
   "inv.type_localSpecialty": "Local specialties",
   "calc.title": "Calculator",
-  "calc.intro": "Pick a character, then slide to the level and talents you want. The list shows what you have and what you need; red means even crafting lower tiers isn't enough. Nothing is saved.",
+  "calc.intro": "Pick a character. On each slider the hollow handle is where you start, the character's current state by default, and the filled one the target. The list shows what you have and what you need. Items that crafting lower tiers can't cover turn red.",
   "calc.your_chars": "Your characters",
   "calc.all_chars": "All characters",
   "calc.filter": "Filter",
@@ -469,10 +469,12 @@
   "calc.nothing": "Nothing to upgrade at these targets.",
   "calc.from_char": "Upgrade costs",
   "calc_err.character_not_found": "Character not found.",
-  "calc_err.costs_unavailable": "Project Amber has no upgrade costs for this one yet.",
+  "calc_err.costs_unavailable": "Project Amber has no upgrade costs for this yet.",
   "calc_err.invalid_target": "That target can't be reached from where the character is now.",
   "calc_err.character_required": "Pick a character.",
   "calc.talent_max": "highest",
   "calc.inventory_unknown": "Inventory unknown",
-  "calc.some_unknown": "Items unknown: {n}"
+  "calc.some_unknown": "Items unknown: {n}",
+  "calc.from": "start",
+  "calc.to": "target"
 }

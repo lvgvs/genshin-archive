@@ -436,7 +436,7 @@
   "inv.section.development": "Karakter Geliştirme",
   "inv.section.materials": "Malzemeler",
   "inv.search": "Adla ara",
-  "inv.max_hint": "3'e 1 üretilen kademeler birlikte durur. Gri sayı, alt kademelerin hepsini üretirsen o kademede en fazla kaç tanen olacağını gösterir. Her biri ayrı bir seçenek, toplanmaz.",
+  "inv.max_hint": "3'e 1 üretilen kademeler birlikte durur. Gri sayı, alt kademelerin hepsini o kademeye kadar üretirsen en fazla kaç tanen olacağını gösterir. Her biri ayrı bir seçenek, toplanmaz.",
   "inv.max_title": "Alt kademeleri üretirsen ulaşabileceğin en fazla miktar",
   "inv.max": "en fazla {n}",
   "inv.no_match": "Eşleşen eşya yok.",
@@ -445,7 +445,7 @@
   "inv.type_fixed": "Seviye eşyaları",
   "inv.type_localSpecialty": "Bölge ürünleri",
   "calc.title": "Hesaplayıcı",
-  "calc.intro": "Bir karakter seç, sonra istediğin seviyeye ve yeteneklere kaydır. Liste sendeki ve gereken miktarı gösterir. Kırmızı, alt kademeleri üretsen bile yetmediği anlamına gelir. Hiçbir şey kaydedilmez.",
+  "calc.intro": "Bir karakter seç. Her kaydırıcıda boş tutamaç başlangıcı, dolu tutamaç hedefi gösterir. Başlangıç, karakterin şu anki durumudur. Liste sendeki ve gereken miktarı gösterir. Alt kademeleri üretsen bile yetmeyen malzemeler kırmızı görünür.",
   "calc.your_chars": "Karakterlerin",
   "calc.all_chars": "Bütün karakterler",
   "calc.filter": "Süz",
@@ -469,10 +469,12 @@
   "calc.nothing": "Bu hedeflerde yükseltilecek bir şey yok.",
   "calc.from_char": "Yükseltme maliyeti",
   "calc_err.character_not_found": "Karakter bulunamadı.",
-  "calc_err.costs_unavailable": "Project Amber'da bunun yükseltme maliyetleri henüz yok.",
+  "calc_err.costs_unavailable": "Project Amber'da bunun için henüz yükseltme maliyeti yok.",
   "calc_err.invalid_target": "Bu hedefe karakterin şu anki durumundan ulaşılamaz.",
   "calc_err.character_required": "Bir karakter seç.",
   "calc.talent_max": "en yüksek",
   "calc.inventory_unknown": "Envanter bilinmiyor",
-  "calc.some_unknown": "{n} eşya bilinmiyor"
+  "calc.some_unknown": "{n} eşya bilinmiyor",
+  "calc.from": "başlangıç",
+  "calc.to": "hedef"
 }

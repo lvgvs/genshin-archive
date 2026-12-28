@@ -6,9 +6,10 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .i18n import translate
 from .materials import TYPE_ORDER, section_of, shortfall, type_group
 from .meta import MORA_ICON, MetaStore
-from .presenter import Presenter, talents
+from .presenter import MANNEQUIN_IDS, Presenter, element_key, talents
 from .upgrade import CostError, calculate, targets
 
 
@@ -52,12 +53,9 @@ def avatar_catalog(meta: MetaStore, lang: str) -> list[dict[str, Any]]:
             continue
         name = (local.get(str(aid)) or {}).get("name") or a["name"]
         if "-" in str(aid):
-            from .i18n import translate
-            from .presenter import element_key
-
             name = f"{name} ({translate(lang, 'el.' + (element_key(a.get('element')) or aid.split('-', 1)[1]))})"
         out.append({"id": str(aid), "name": name, "rarity": a.get("rank"), "icon": a.get("icon"),
-                    "element": a.get("element")})
+                    "element": element_key(a.get("element")), "special": str(aid) in MANNEQUIN_IDS})
     return sorted(out, key=lambda a: a["name"].casefold())
 
 

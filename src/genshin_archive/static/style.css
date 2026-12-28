@@ -441,3 +441,21 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 
 .calc-link { display: inline-flex; align-items: center; gap: .45rem; margin: .2rem 0 .6rem; }
 .calc-link svg { width: 16px; height: 16px; }
+.pick.special img, .calc-face.special { background: linear-gradient(160deg, #b8504a, #5c2329); }
+
+/* Two-thumb slider: where to start and the target */
+.dual { position: relative; height: 24px; margin: .1rem 0 .2rem; --a: 0%; --b: 100%; }
+.dual::before, .dual::after { content: ""; position: absolute; top: 10px; height: 4px; border-radius: 2px; }
+.dual::before { left: 0; right: 0; background: var(--line); }
+.dual::after { left: var(--a); right: calc(100% - var(--b)); background: var(--gold); }
+.dual input { position: absolute; inset: 0; width: 100%; margin: 0; padding: 0; border: 0; background: none;
+  appearance: none; -webkit-appearance: none; pointer-events: none; z-index: 1; }
+.dual input::-webkit-slider-thumb { -webkit-appearance: none; pointer-events: auto; width: 16px; height: 16px;
+  border-radius: 50%; background: var(--gold); border: 2px solid var(--panel); cursor: grab; }
+.dual input::-moz-range-thumb { pointer-events: auto; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--gold); border: 2px solid var(--panel); cursor: grab; }
+.dual input.lo::-webkit-slider-thumb { background: var(--panel); border-color: var(--gold); }
+.dual input.lo::-moz-range-thumb { background: var(--panel); border-color: var(--gold); }
+.dual input::-webkit-slider-runnable-track { background: none; }
+.dual input::-moz-range-track { background: none; }
+.dual > i { position: absolute; top: 4px; width: 2px; height: 16px; margin-left: -1px; background: var(--muted); opacity: .6; }

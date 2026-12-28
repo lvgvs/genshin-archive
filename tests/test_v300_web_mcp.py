@@ -83,6 +83,22 @@ def test_hoyolab_link_in_both_languages(settings, transport):
         assert f'<a href="https://www.hoyolab.com" target="_blank" rel="noopener">www.hoyolab.com{rest}' in page
 
 
+def test_all_characters_pick_uses_the_archived_state(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    page = tc.get(f"/p/{UID}/calculator?c=a:10000046").text
+    assert "Not in your archive" not in page and "Now Lv. 90" in page and "No weapon picked" not in page
+
+
+def test_calculator_start_can_move(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    base = tc.get(f"/p/{UID}/calculator?c=10000022&t=6-9-10&lv=90-6&part=1").text
+    earlier = tc.get(f"/p/{UID}/calculator?c=10000022&tf=4-9-10&t=6-9-10&lf=80-6&lv=90-6&part=1").text
+    mora = lambda html: int(html.split('class="big">')[1].split("<")[0].replace(" ", ""))  # noqa: E731
+    assert mora(base) == 37500 and mora(earlier) > mora(base)
+    for bad in ("tf=7-9-10&t=6-9-10", "lf=90-6&lv=80-5"):
+        assert "be reached from where" in tc.get(f"/p/{UID}/calculator?c=10000022&{bad}&part=1").text
+
+
 def test_calculator_says_when_counts_are_unknown(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     blind = tc.get(f"/p/{UID}/calculator?c=10000022&t=6-9-10&lv=90-6&part=1").text

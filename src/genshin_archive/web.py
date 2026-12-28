@@ -29,6 +29,7 @@ from .planner import PlanError, Planner, avatar_catalog
 from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import TokenError
+from .upgrade import targets
 from .weapons import match_weapons
 
 templates = Jinja2Templates(directory=str(resources.files("genshin_archive").joinpath("templates")))
@@ -300,30 +301,57 @@ def _pair(value: str, size: int) -> list[int] | None:
     return parts if len(parts) == size else None
 
 
-def current_option(state: dict[str, Any]) -> dict[str, Any]:
-    """The slider's first stop: stay where you are."""
+def level_stops(state: dict[str, Any], kind: str) -> tuple[list[dict[str, Any]], int]:
+    """Every level a slider can stop at, from 1 to the top, and the index of where the character is now."""
     caps = [p["cap"] for p in state["info"]["promote"]]
+    stops = [{"level": 1, "phase": 0, "cap": caps[0]}, *targets(state["info"], kind, 1, 0)]
     level, phase = state["level"], state["phase"]
-    return {"level": level, "phase": phase, "cap": caps[phase] if level <= 90 and phase < len(caps) else level}
+    now = next((i for i, s in enumerate(stops) if (s["level"], s["phase"]) == (level, phase)), None)
+    if now is None:  # a state the stops don't list; keep it as its own stop
+        cap = caps[phase] if level <= 90 and phase < len(caps) else level
+        now = next((i for i, s in enumerate(stops) if (s["level"], s["phase"]) > (level, phase)), len(stops))
+        stops.insert(now, {"level": level, "phase": phase, "cap": cap})
+    return stops, now
 
 
-def _goal(options: list[dict[str, Any]], value: str) -> dict[str, Any] | None:
-    """The target picked in the URL (level-phase), or the highest one. None when already at the top."""
+def _stop(stops: list[dict[str, Any]], value: str, default: int) -> int:
+    """Index of the stop picked in the URL (level-phase), or the default."""
     pair = _pair(value, 2)
-    if pair:
-        found = next((o for o in options if [o["level"], o["phase"]] == pair), None)
-        if not found:
-            raise PlanError("invalid_target")
-        return found
-    # Default: the highest level without Masterless Stella Fortuna; 95 and 100 are an explicit choice.
-    return next((o for o in reversed(options) if o["level"] <= 90), options[-1]) if options else None
+    if not pair:
+        return default
+    found = next((i for i, s in enumerate(stops) if [s["level"], s["phase"]] == pair), None)
+    if found is None:
+        raise PlanError("invalid_target")
+    return found
+
+
+def level_range(state: dict[str, Any], kind: str, start: str, goal: str) -> dict[str, Any]:
+    """From and to stops of a level slider. From defaults to now; to defaults to the highest level below 95,
+    since 95 and 100 are an explicit choice."""
+    stops, now = level_stops(state, kind)
+    lo = _stop(stops, start, now)
+    top = max((i for i, s in enumerate(stops) if s["level"] <= 90), default=len(stops) - 1)
+    hi = _stop(stops, goal, max(top, lo))
+    if hi < lo:
+        raise PlanError("invalid_target")
+    return {"stops": stops, "now": now, "lo": lo, "hi": hi, "from": stops[lo], "to": stops[hi]}
+
+
+def talent_range(now: list[int], start: str, goal: str) -> tuple[list[int], list[int]]:
+    lo = _pair(start, 3) or now
+    hi = _pair(goal, 3) or lo
+    if any(not 1 <= a <= b <= 10 for a, b in zip(lo, hi, strict=True)):
+        raise PlanError("invalid_target")
+    return lo, hi
 
 
 @router.get("/p/{uid}/calculator", response_class=HTMLResponse)
 async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", lv: str = "", t: str = "",
-                          wl: str = "", pick: str = "", part: str = "") -> HTMLResponse:
+                          wl: str = "", lf: str = "", tf: str = "", wf: str = "", pick: str = "",
+                          part: str = "") -> HTMLResponse:
     """Upgrade costs of one character and its weapon. `c` is an archived character key or `a:<Project Amber
-    ID>` for one not in the archive; `w` a weapon ID. Targets: `lv`/`wl` as level-phase, `t` as 3 talents."""
+    ID>` for one not in the archive; `w` a weapon ID. Targets: `lv`/`wl` as level-phase, `t` as 3 talents;
+    `lf`/`wf`/`tf` the same for where to start, by default where the character and weapon are now."""
     profile = profile_or_404(request, uid)
     presenter, lang, archive = presenter_of(request), lang_of(request), archive_of(request)
     meta = presenter.meta
@@ -331,7 +359,12 @@ async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", 
     owned_chars = [presenter.card(c_, lang) | {"char_key": c_["char_key"]} for c_ in archive.list_characters(profile["id"])
                    if c_.get("traveler_active") is not False]
     owned_chars.sort(key=lambda x: (-(x.get("rarity") or 0), x["name"].casefold()))
-    ctx: dict[str, Any] = {"profile": profile, "section": "calculator", "owned": owned_chars, "pick": pick,
+    # Project Amber ID -> archive key, so a pick from "All characters" opens an archived character's state.
+    archived = {meta.avatar_yatta_id(x["data"]["avatar_id"], x["data"].get("depot")): x["char_key"]
+                for x in archive.list_characters(profile["id"]) if x.get("traveler_active") is not False}
+    if c.startswith("a:") and c[2:] in archived:
+        c = archived[c[2:]]
+    ctx: dict[str, Any] = {"archived": archived, "profile": profile, "section": "calculator", "owned": owned_chars, "pick": pick,
                            "c": c, "w": w, "state": None, "weapon": None, "result": None, "error": None}
     if pick == "all":
         ctx["catalog"] = avatar_catalog(meta, lang)
@@ -344,19 +377,18 @@ async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", 
                 if not found:
                     raise PlanError("character_not_found")
                 ctx["char_view"] = {"name": found["name"], "icon": found["icon"], "rarity": found["rarity"],
-                                    "element": element_key(found["element"])}
+                                    "element": found["element"], "special": found["special"]}
             else:
                 state = await planner.character_state(profile["id"], char_key=c)
                 ctx["char_view"] = next(x for x in owned_chars if x["char_key"] == c)
             ctx["state"] = state
-            options = [current_option(state)] + planner.options(state, "avatar")
-            ctx["options"] = options
-            goal = _goal(options, lv)
-            ctx["goal"] = goal
-            talents_goal = _pair(t, 3) or state["talents"]
-            ctx["talents_goal"] = talents_goal
-            parts = [planner.cost(state, "avatar", goal["level"] if goal else state["level"],
-                                  goal["phase"] if goal else state["phase"], talents_goal)]
+            levels = level_range(state, "avatar", lf, lv)
+            ctx["levels"] = levels
+            talents_from, talents_goal = talent_range(state["talents"], tf, t)
+            ctx["talents_from"], ctx["talents_goal"] = talents_from, talents_goal
+            start = {**state, "level": levels["from"]["level"], "phase": levels["from"]["phase"],
+                     "talents": talents_from}
+            parts = [planner.cost(start, "avatar", levels["to"]["level"], levels["to"]["phase"], talents_goal)]
             weapon_id = w or ((state.get("weapon") or {}).get("id") if state["owned"] else "")
             wstate = None
             if weapon_id:
@@ -368,14 +400,13 @@ async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", 
                 except PlanError:
                     ctx["weapon_error"] = True
             if wstate:
-                wopts = [current_option(wstate)] + planner.options(wstate, "weapon")
-                wgoal = _goal(wopts, wl)
+                wlevels = level_range(wstate, "weapon", wf, wl)
                 winfo = meta.weapon_info(weapon_id) or {}
-                ctx["weapon"] = {"state": wstate, "options": wopts, "goal": wgoal, "held": same,
+                ctx["weapon"] = {"state": wstate, "levels": wlevels, "held": same,
                                  "name": meta.weapon_name(weapon_id, None, lang).text or f"#{weapon_id}",
                                  "icon": winfo.get("icon"), "rarity": wstate["rarity"]}
-                if wgoal:
-                    parts.append(planner.cost(wstate, "weapon", wgoal["level"], wgoal["phase"]))
+                wstart = {**wstate, "level": wlevels["from"]["level"], "phase": wlevels["from"]["phase"]}
+                parts.append(planner.cost(wstart, "weapon", wlevels["to"]["level"], wlevels["to"]["phase"]))
             if state["owned"]:
                 weapon_type = meta.character(state["avatar_id"], state["depot"]).weapon_type
             else:
