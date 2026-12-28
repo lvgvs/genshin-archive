@@ -75,6 +75,13 @@ def test_inventory_page_groups_families_and_hides_gadgets(settings, transport):
     assert f"/p/{UID}/inventory" in summary and f"/p/{UID}/calculator" in summary
 
 
+def test_hoyolab_link_in_both_languages(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    for lang, rest in (("en", "</a> in your browser"), ("tr", "</a>&#39;u aç")):
+        tc.get(f"/lang/{lang}")
+        assert f'<a href="https://www.hoyolab.com" target="_blank" rel="noopener">www.hoyolab.com{rest}' in tc.get("/hoyolab").text
+
+
 def test_calculator_says_when_counts_are_unknown(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     blind = tc.get(f"/p/{UID}/calculator?c=10000022&t=6-9-10&lv=90-6&part=1").text

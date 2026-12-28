@@ -263,7 +263,7 @@
   "hoyolab.title": "HoYoLAB'den içe aktar",
   "hoyolab.warning": "HoYoLAB'in herkese açık bir API'si yok: bu özellik HoYoLAB sitesinin kendi kullandığı adresleri genshin.py kütüphanesiyle çağırır ve HoYoLAB bunları değiştirdiğinde çalışmayı bırakabilir. HoYoLAB'in kullanım koşulları otomatik erişimi kısıtlayabilir. Sorumluluk sende.",
   "hoyolab.step_cookie": "HoYoLAB çereziyle bağlan",
-  "hoyolab.how_1": "Tarayıcında www.hoyolab.com'u aç ve giriş yap.",
+  "hoyolab.how_1": "Tarayıcında {site}'u aç ve giriş yap.",
   "hoyolab.how_2": "F12'ye bas, Ağ (Network) sekmesini aç ve sayfayı yenile (F5).",
   "hoyolab.how_3": "Type sütununda document yazan ilk satıra tıkla (adı açtığın sayfaya göre değişir, örneğin official?page_type=…). Headers sekmesinde Request Headers başlığına in, cookie satırına sağ tıkla, Copy value'yu seç ve aşağıya yapıştır. \"Provisional headers are shown\" yazıyorsa F5 ile yenileyip satıra tekrar tıkla.",
   "hoyolab.cookie": "HoYoLAB çerezi",

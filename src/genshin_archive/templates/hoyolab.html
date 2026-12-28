@@ -23,7 +23,8 @@
 <section class="panel">
   <h2><span class="step">1</span> {{ t('hoyolab.step_cookie') }}</h2>
   <ol class="small steps">
-    <li>{{ t('hoyolab.how_1') }}</li>
+    {% set how1 = t('hoyolab.how_1', site='\x00').split('\x00') %}
+    <li>{{ how1[0] }}<a href="https://www.hoyolab.com" target="_blank" rel="noopener">www.hoyolab.com</a>{{ how1[1] }}</li>
     <li>{{ t('hoyolab.how_2') }}</li>
     <li>{{ t('hoyolab.how_3') }}</li>
   </ol>

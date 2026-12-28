@@ -263,7 +263,7 @@
   "hoyolab.title": "Import from HoYoLAB",
   "hoyolab.warning": "HoYoLAB has no public API: this uses the addresses the HoYoLAB website itself uses, through the genshin.py library, and can stop working whenever HoYoLAB changes them. HoYoLAB's terms may restrict automated access; you use it at your own risk.",
   "hoyolab.step_cookie": "Connect with your HoYoLAB cookie",
-  "hoyolab.how_1": "Open www.hoyolab.com in your browser and log in.",
+  "hoyolab.how_1": "Open {site} in your browser and log in.",
   "hoyolab.how_2": "Press F12, open the Network tab and reload the page (F5).",
   "hoyolab.how_3": "Click the first row whose Type is document (its name depends on the page, e.g. official?page_type=…). In the Headers tab, scroll to Request Headers, right-click the cookie line, choose Copy value and paste it below. If you see \"Provisional headers are shown\", reload with F5 and click the row again.",
   "hoyolab.cookie": "HoYoLAB cookie",
