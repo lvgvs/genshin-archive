@@ -292,3 +292,21 @@ def test_traveler_calculator_page(settings, transport, upstream):
         assert mine.count('href="?c=traveler"') == 1 and "10000005-504" not in mine
         hydro = tc.get(f"/p/{UID}/calculator?c=traveler&el=hydro").text
         assert "No Hydro Traveler in your archive" in hydro and 'data-dual="lv"' in hydro
+
+
+def test_traveler_holder_face_follows_the_archive(settings, transport, upstream):
+    async def scenario():
+        archive, presenter, client = await two_elements(settings, transport, upstream)
+        items = archive.list_characters(archive.require_profile(UID)["id"])
+        faces = presenter.faces(items)
+        for subset in (items, [i for i in items if i.get("traveler_active") is False]):
+            name, key = presenter.good_holder(presenter.good_names(subset, "en"), "Traveler")
+            assert key and key.startswith("10000005-")
+            face = presenter.holder_face(faces, name, key)
+            assert face["icon"] == faces[key]["icon"] and not face.get("icons")
+        name, key = presenter.good_holder(presenter.good_names([], "tr"), "Traveler")
+        assert key is None and presenter.holder_face({}, name, None)["icons"] == ["UI_AvatarIcon_PlayerBoy",
+                                                                                 "UI_AvatarIcon_PlayerGirl"]
+        await client.aclose()
+
+    asyncio.run(scenario())

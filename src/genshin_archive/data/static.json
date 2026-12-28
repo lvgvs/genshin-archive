@@ -755,6 +755,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111023",
    "name": {
     "en": "Fruit Paste Bait",
     "tr": "Meyve Ezmesi Yemi"
@@ -766,6 +767,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111024",
    "name": {
     "en": "Redrot Bait",
     "tr": "Kan Çiçeği Yemi"
@@ -777,6 +779,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111025",
    "name": {
     "en": "False Worm Bait",
     "tr": "Sahte Solucan Yemi"
@@ -788,6 +791,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111026",
    "name": {
     "en": "Fake Fly Bait",
     "tr": "Sahte Sinek Yemi"
@@ -799,6 +803,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111027",
    "name": {
     "en": "Glowgrass Bait",
     "tr": "Parlak Yosun Yemi"
@@ -810,6 +815,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111028",
    "name": {
     "en": "Sugardew Bait",
     "tr": "Şeker Özü Yemi"
@@ -821,6 +827,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111030",
    "name": {
     "en": "Sour Bait",
     "tr": "Ekşi Yem"
@@ -832,6 +839,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111031",
    "name": {
     "en": "Flashing Maintenance Mek Bait",
     "tr": "Parlayan Teknisyen Meka Yemi"
@@ -843,6 +851,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111033",
    "name": {
     "en": "Spinelgrain Bait",
     "tr": "Spinel ve Tahıl Meyvesi Yemi"
@@ -854,6 +863,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111034",
    "name": {
     "en": "Emberglow Bait",
     "tr": "Akkor Yem"
@@ -865,6 +875,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111035",
    "name": {
     "en": "Berry Bait",
     "tr": "Böğürtlen Yemi"
@@ -876,6 +887,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111036",
    "name": {
     "en": "Refreshing Lakka Bait",
     "tr": "Ferahlatıcı Lakka Yemi"
@@ -887,6 +899,7 @@
    "kind": "bait",
    "rarity": 2,
    "sort": 340,
+   "icon": "UI_ItemIcon_111037",
    "name": {
     "en": "Glimmering Bait",
     "tr": "Pırıltılı Yem"
@@ -898,6 +911,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131000",
    "name": {
     "en": "Medaka",
     "tr": "Lepistes"
@@ -909,6 +923,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131001",
    "name": {
     "en": "Glaze Medaka",
     "tr": "Parlak Lepistes"
@@ -920,6 +935,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131002",
    "name": {
     "en": "Sweet-Flower Medaka",
     "tr": "Sevimli Lepistes"
@@ -931,6 +947,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131003",
    "name": {
     "en": "Aizen Medaka",
     "tr": "Mavimsi Lepistes"
@@ -942,6 +959,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131004",
    "name": {
     "en": "Dawncatcher",
     "tr": "Şafak Avcısı"
@@ -953,6 +971,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131005",
    "name": {
     "en": "Crystalfish",
     "tr": "Kristal Balığı"
@@ -964,6 +983,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131006",
    "name": {
     "en": "Lunged Stickleback",
     "tr": "Solungaçlı Dikence Balığı"
@@ -975,6 +995,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131007",
    "name": {
     "en": "Betta",
     "tr": "Kavgacı Dikence Balığı"
@@ -986,6 +1007,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131008",
    "name": {
     "en": "Venomspine Fish",
     "tr": "Zehirli Dikence Balığı"
@@ -997,6 +1019,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131009",
    "name": {
     "en": "Akai Maou",
     "tr": "Kızıl Şeytan"
@@ -1008,6 +1031,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131010",
    "name": {
     "en": "Snowstrider",
     "tr": "Buzgezer"
@@ -1019,6 +1043,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131011",
    "name": {
     "en": "Golden Koi",
     "tr": "Altın Ejder Balığı"
@@ -1030,6 +1055,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131012",
    "name": {
     "en": "Rusty Koi",
     "tr": "Gri Ejder Balığı"
@@ -1041,6 +1067,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 341,
+   "icon": "UI_ItemIcon_131053",
    "name": {
     "en": "Cerulean Doppeldrake",
     "tr": "Mavi Yalancı Ejder"
@@ -1052,6 +1079,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131013",
    "name": {
     "en": "Brown Shirakodai",
     "tr": "Kahverengi Kırlangıç Balığı"
@@ -1063,6 +1091,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131014",
    "name": {
     "en": "Purple Shirakodai",
     "tr": "Mor Kırlangıç Balığı"
@@ -1074,6 +1103,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131015",
    "name": {
     "en": "Tea-Colored Shirakodai",
     "tr": "Yeşil Kırlangıç Balığı"
@@ -1085,6 +1115,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131016",
    "name": {
     "en": "Abiding Angelfish",
     "tr": "Ebedi Melek Balığı"
@@ -1096,6 +1127,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131017",
    "name": {
     "en": "Raimei Angelfish",
     "tr": "Raimei Melek Balığı"
@@ -1107,6 +1139,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131019",
    "name": {
     "en": "Pufferfish",
     "tr": "Balon Balığı"
@@ -1118,6 +1151,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131020",
    "name": {
     "en": "Bitter Pufferfish",
     "tr": "Karamsar Balon Balığı"
@@ -1129,6 +1163,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131021",
    "name": {
     "en": "Divda Ray",
     "tr": "Divda Vatoz"
@@ -1140,6 +1175,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131022",
    "name": {
     "en": "Formalo Ray",
     "tr": "Formalo Vatoz"
@@ -1151,6 +1187,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131023",
    "name": {
     "en": "True Fruit Angler",
     "tr": "Gerçek Meyve Balığı"
@@ -1162,6 +1199,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131024",
    "name": {
     "en": "Peach of the Deep Waves",
     "tr": "Derin Dalga Şeftalisi"
@@ -1173,6 +1211,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131025",
    "name": {
     "en": "Sandstorm Angler",
     "tr": "Kum Fırtınası Balığı"
@@ -1184,6 +1223,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131026",
    "name": {
     "en": "Sunset Cloud Angler",
     "tr": "Gün Batımı Gölgesi Balığı"
@@ -1195,6 +1235,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131027",
    "name": {
     "en": "Lazurite Axe Marlin",
     "tr": "Lazurit Balta Balığı"
@@ -1206,6 +1247,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131028",
    "name": {
     "en": "Halcyon Jade Axe Marlin",
     "tr": "Dingin Yeşim Balta Balığı"
@@ -1217,6 +1259,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131029",
    "name": {
     "en": "Streaming Axe Marlin",
     "tr": "Dalgacı Balta Balığı"
@@ -1228,6 +1271,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131030",
    "name": {
     "en": "Rippling Heartfeather Bass",
     "tr": "Dalgalı Kalp Tüylü Levrek"
@@ -1239,6 +1283,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131031",
    "name": {
     "en": "Blazing Heartfeather Bass",
     "tr": "Alevli Kalp Tüylü Levrek"
@@ -1250,6 +1295,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 342,
+   "icon": "UI_ItemIcon_131037",
    "name": {
     "en": "Jade Heartfeather Bass",
     "tr": "Yeşim Kalp Tüylü Levrek"
@@ -1261,6 +1307,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 343,
+   "icon": "UI_ItemIcon_131032",
    "name": {
     "en": "Maintenance Mek: Initial Configuration",
     "tr": "Teknisyen Meka: İlk Ayarlama"
@@ -1272,6 +1319,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 343,
+   "icon": "UI_ItemIcon_131033",
    "name": {
     "en": "Maintenance Mek: Water Body Cleaner",
     "tr": "Teknisyen Meka: Su Temizlikçisi"
@@ -1283,6 +1331,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 343,
+   "icon": "UI_ItemIcon_131034",
    "name": {
     "en": "Maintenance Mek: Situation Controller",
     "tr": "Teknisyen Meka: Durum Kontrolcüsü"
@@ -1294,6 +1343,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 343,
+   "icon": "UI_ItemIcon_131035",
    "name": {
     "en": "Maintenance Mek: Platinum Collection",
     "tr": "Teknisyen Meka: Platin Koleksiyon"
@@ -1305,6 +1355,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 343,
+   "icon": "UI_ItemIcon_131036",
    "name": {
     "en": "Maintenance Mek: Gold Leader",
     "tr": "Teknisyen Meka: Altın Lider"
@@ -1316,6 +1367,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131038",
    "name": {
     "en": "Floral Rapidfighting Fish",
     "tr": "Çiçekli Hızlı Dövüş Balığı"
@@ -1327,6 +1379,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131039",
    "name": {
     "en": "Diving Rapidfighting Fish",
     "tr": "Dalışçı Hızlı Dövüş Balığı"
@@ -1338,6 +1391,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131040",
    "name": {
     "en": "Magma Rapidfighting Fish",
     "tr": "Magma Hızlı Dövüş Balığı"
@@ -1349,6 +1403,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131041",
    "name": {
     "en": "Greenwave Sunfish",
     "tr": "Yeşil Dalgalı Güneş Balığı"
@@ -1360,6 +1415,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131042",
    "name": {
     "en": "Dusk Sunfish",
     "tr": "Alacakaranlık Güneş Balığı"
@@ -1371,6 +1427,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131043",
    "name": {
     "en": "Phony Phlogiston Unihornfish",
     "tr": "Yalancı Filojiston Boynuz Balığı"
@@ -1382,6 +1439,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131044",
    "name": {
     "en": "Pseudoshark Unihornfish",
     "tr": "Yalancı Camgöz Boynuz Balığı"
@@ -1393,6 +1451,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 344,
+   "icon": "UI_ItemIcon_131045",
    "name": {
     "en": "Secret Source Scout Sweeper",
     "tr": "Gizli Kaynak Gözcüsü"
@@ -1404,6 +1463,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131046",
    "name": {
     "en": "Common Axehead Fish",
     "tr": "Bayağı Balta Kafalı Balık"
@@ -1415,6 +1475,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131047",
    "name": {
     "en": "Frosted Axehead Fish",
     "tr": "Donmuş Balta Kafalı Balık"
@@ -1426,6 +1487,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131048",
    "name": {
     "en": "Blazing Axehead Fish",
     "tr": "Alevli Balta Kafalı Balık"
@@ -1437,6 +1499,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131049",
    "name": {
     "en": "Veggie Mauler Shark",
     "tr": "Otobur Vahşi Köpek Balığı"
@@ -1448,6 +1511,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131050",
    "name": {
     "en": "Neon Mauler Shark",
     "tr": "Neon Vahşi Köpek Balığı"
@@ -1459,6 +1523,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131051",
    "name": {
     "en": "Azuregaze Crystal-Eye",
     "tr": "Kristal Gökgöz"
@@ -1470,6 +1535,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 345,
+   "icon": "UI_ItemIcon_131052",
    "name": {
     "en": "Nightgaze Crystal-Eye",
     "tr": "Kristal Gecegöz"
@@ -1481,6 +1547,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 346,
+   "icon": "UI_ItemIcon_131054",
    "name": {
     "en": "Charcoal Snowfin",
     "tr": "Kömür Karyüzgeç"
@@ -1492,6 +1559,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 346,
+   "icon": "UI_ItemIcon_131055",
    "name": {
     "en": "Cream Snowfin",
     "tr": "Krem Karyüzgeç"
@@ -1503,6 +1571,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 346,
+   "icon": "UI_ItemIcon_131056",
    "name": {
     "en": "Moonlight Snowfin",
     "tr": "Ay Işığı Karyüzgeç"
@@ -1514,6 +1583,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 346,
+   "icon": "UI_ItemIcon_131057",
    "name": {
     "en": "Ruby Starbloom Fish",
     "tr": "Yakut Yıldız Çiçeği Balığı"
@@ -1525,6 +1595,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 346,
+   "icon": "UI_ItemIcon_131058",
    "name": {
     "en": "Frostpetal Starbloom Fish",
     "tr": "Buzyaprak Yıldız Çiçeği Balığı"
@@ -1536,6 +1607,7 @@
    "kind": "fish",
    "rarity": 3,
    "sort": 346,
+   "icon": "UI_ItemIcon_131059",
    "name": {
     "en": "Iridescent Starbloom Fish",
     "tr": "Sedefli Yıldız Çiçeği Balığı"
@@ -1547,6 +1619,7 @@
    "kind": "material",
    "rarity": 5,
    "sort": 410006,
+   "icon": "UI_ItemIcon_TrainingIteration",
    "name": {
     "en": "Dust of Enlightenment",
     "tr": "Aydınlanma Tozu"

@@ -3,7 +3,8 @@
 {% block title %}{{ t('calc.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
 {% macro thumb(href, icon, rarity, element, name, active, special=False, sub=None, icons=None, face=None, who=None) %}
 <a class="pick r{{ rarity or 0 }} el-{{ element or 'none' }}{% if special %} special{% endif %}{% if active %} active{% endif %}" href="{{ href }}" title="{{ name }}{% if sub %} · {{ sub|join(' · ') }}{% endif %}{% if who %} · {{ who }}{% endif %}" data-name="{{ name|lower }}">
-  {% if face %}<img class="pick-face r{{ face.rarity or 0 }}{% if face.special %} special{% endif %}" src="/img/{{ face.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}
+  {% if face and face.icons %}<span class="pick-face split r{{ face.rarity or 0 }}">{% for i in face.icons %}<img src="/img/{{ i }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endfor %}</span>
+  {% elif face %}<img class="pick-face r{{ face.rarity or 0 }}{% if face.special %} special{% endif %}" src="/img/{{ face.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}
   {% if icons %}<span class="split">{% for i in icons %}<img src="/img/{{ i }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endfor %}</span>
   {% else %}<img src="{% if icon %}/img/{{ icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ placeholder }}'">{% endif %}
   <span>{{ name }}</span>

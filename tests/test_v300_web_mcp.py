@@ -156,6 +156,16 @@ def test_good_holders_outside_the_archive_get_names(settings, transport):
     tc.get("/lang/tr")
     page = tc.get(f"/p/{UID}/weapons").text
     assert "Gezgin" in page and ">Traveler<" not in page
+    # No Traveler in the archive, so the holder shows both looks
+    assert page.count('holder-face split') == 1 and "UI_AvatarIcon_PlayerBoy" in page and "UI_AvatarIcon_PlayerGirl" in page
+    calc = tc.get(f"/p/{UID}/calculator?c=10000046").text
+    assert 'class="pick-face split r5"' in calc
+
+
+def test_dust_of_enlightenment_uses_its_real_icon(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    dust = app.state.meta.material_by_id("en")["105006"]
+    assert dust["icon"] == "UI_ItemIcon_TrainingIteration"
 
 
 def test_manekin_is_left_out(settings, transport):

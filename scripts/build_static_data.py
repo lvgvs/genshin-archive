@@ -7,7 +7,8 @@ The app never downloads these sources at runtime. Run this script again when a g
 Sources:
 - Level EXP tables: DimbreathBot/AnimeGameData, ExcelBinOutput/AvatarLevelExcelConfigData.json and
   WeaponLevelExcelConfigData.json (https://github.com/DimbreathBot/AnimeGameData).
-- Fish, bait and Dust of Enlightenment names in English and Turkish: genshin-db by theBowja, MIT License
+- Fish, bait and Dust of Enlightenment names in English and Turkish, and their icon file names: genshin-db by
+  theBowja, MIT License
   (https://github.com/theBowja/genshin-db). The license text is copied into the generated file.
 - EXP given by character EXP books and weapon enhancement ores: Project Amber item descriptions
   (https://gi.yatta.moe).
@@ -62,6 +63,7 @@ def main() -> int:
 
         index = get(f"{GDB}/src/data/index/English/materials.json")["categories"]
         groups = {"fish": index["Fish"], "bait": index["FISH_BAIT"], "material": EXTRA_SLUGS}
+        icons = get(f"{GDB}/src/data/image/materials.json")
         items = []
         for kind, slugs in groups.items():
             for slug in sorted(slugs):
@@ -69,6 +71,7 @@ def main() -> int:
                 tr = get(f"{GDB}/src/data/Turkish/materials/{slug}.json")
                 items.append({"id": str(en["id"]), "key": good_key(en["name"]), "kind": kind,
                               "rarity": en.get("rarity"), "sort": en.get("sortRank"),
+                              "icon": (icons.get(slug) or {}).get("filename_icon") or f"UI_ItemIcon_{en['id']}",
                               "name": {"en": en["name"], "tr": tr["name"]}})
         license_text = client.get(f"{GDB}/LICENSE").text.strip()
 

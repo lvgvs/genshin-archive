@@ -93,7 +93,7 @@ If Docker reports `port is already allocated`, another program uses 8780 on that
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:3.0.1
+  ghcr.io/lvgvs/genshin-archive:3.0.2
 ```
 
 #### Updating Docker
@@ -148,7 +148,7 @@ Each download includes `LICENSE` and `THIRD-PARTY-NOTICES.txt` with the licenses
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v3.0.1
+pip install git+https://github.com/lvgvs/genshin-archive@v3.0.2
 DATA_DIR=./data genshin-archive
 ```
 

@@ -18,7 +18,7 @@
     <div>
       <div class="item-name">{{ wname(g) }}{% if g.count > 1 %} <span class="badge">×{{ g.count }}</span>{% endif %}</div>
       <div class="small">
-        {% for c in g.copies %}{% if c.holder %}{% if c.holder.icon %}<img class="holder-face" src="/img/{{ c.holder.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}{% if c.holder.key %}<a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a>{% else %}{{ c.holder.character }}{% endif %}{% else %}<span class="muted">{{ t('weapons.bag') }}</span>{% endif %} <span class="muted">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+        {% for c in g.copies %}{% if c.holder %}{% if c.holder.icons %}<span class="holder-face split">{% for i in c.holder.icons %}<img src="/img/{{ i }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endfor %}</span>{% elif c.holder.icon %}<img class="holder-face" src="/img/{{ c.holder.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}{% if c.holder.key %}<a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a>{% else %}{{ c.holder.character }}{% endif %}{% else %}<span class="muted">{{ t('weapons.bag') }}</span>{% endif %} <span class="muted">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
       </div>
     </div>
   </div>

@@ -46,6 +46,7 @@ def load_static() -> dict[str, Any]:
     return json.loads(STATIC.read_text(encoding="utf-8"))
 RARITY = {"QUALITY_ORANGE": 5, "QUALITY_ORANGE_SP": 5, "QUALITY_PURPLE": 4}
 TRAVELER_IDS = {"10000005", "10000007"}
+TRAVELER_ICONS = ["UI_AvatarIcon_PlayerBoy", "UI_AvatarIcon_PlayerGirl"]  # Aether, Lumine
 
 
 @dataclass(frozen=True)
@@ -327,7 +328,7 @@ class MetaStore:
         for item in extra:
             result.setdefault(item["key"], {"id": item["id"], "key": item["key"], "name": item["name"][lang],
                                             "type": item["type"], "rarity": item["rarity"],
-                                            "icon": f"UI_ItemIcon_{item['id']}"})
+                                            "icon": item.get("icon") or f"UI_ItemIcon_{item['id']}"})
         self._materials[lang] = list(result.values())
         return self._materials[lang]
 

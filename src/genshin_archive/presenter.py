@@ -9,7 +9,8 @@ from typing import Any
 from .artifacts import TOLERANCE, lock_state, match_artifacts, with_good, worn_pieces
 from .enka import char_key, substat_upgrades
 from .hoyolab_convert import is_hoyolab, picked_element
-from .meta import TRAVELER_IDS, MetaStore
+from .i18n import LANGS, translate
+from .meta import TRAVELER_ICONS, TRAVELER_IDS, MetaStore
 from .stats import GROUPS, PERCENT, base_rows, full_stats
 
 # Enka FIGHT_PROP -> (stat key, is percent)
@@ -328,11 +329,15 @@ class Presenter:
                 names[good_key(a["name"])] = ((local.get(str(aid)) or {}).get("name") or a["name"], None)
         from .i18n import translate
 
+        # A Traveler in the archive tells which one the player has (Aether or Lumine); the current element
+        # wins, any other element still beats the generic name.
         names["Traveler"] = (translate(lang, "calc.traveler"), None)
+        traveler_found = False
         for item in items:
             if item["data"]["avatar_id"] in TRAVELER_IDS:
-                if item.get("traveler_active") is not False:
+                if item.get("traveler_active") is not False or not traveler_found:
                     names["Traveler"] = (self.char_name(item["data"], lang)[0], item["char_key"])
+                    traveler_found = item.get("traveler_active") is not False
                 continue
             en = self.meta.char_name(item["data"]["avatar_id"], item["data"].get("depot"), "en")
             if en.resolved:
@@ -514,8 +519,11 @@ class Presenter:
         return None
 
     def holder_face(self, faces: dict[str, dict[str, Any]], name: str | None, key: str | None) -> dict[str, Any] | None:
+        """Portrait of a weapon's holder. A Traveler with no snapshot shows both looks, split diagonally."""
         if key:
             return faces.get(key)
+        if name and name in {translate(lang, "calc.traveler") for lang in LANGS}:
+            return {"icon": None, "icons": TRAVELER_ICONS, "rarity": 5, "special": False}
         return self.good_face(name) if name else None
 
     def good_weapons(self, good: list[dict[str, Any]], items: list[dict[str, Any]],
@@ -529,7 +537,8 @@ class Presenter:
             name, key = self.good_holder(names, w.get("location"))
             group["copies"].append({"level": w["level"], "refinement": w["refinement"], "ascension": w["ascension"],
                                     "holder": {"character": name, "key": key,
-                                               "icon": (self.holder_face(faces, name, key) or {}).get("icon")}
+                                               "icon": (self.holder_face(faces, name, key) or {}).get("icon"),
+                                               "icons": (self.holder_face(faces, name, key) or {}).get("icons")}
                                     if name else None})
         result = list(groups.values())
         for g in result:

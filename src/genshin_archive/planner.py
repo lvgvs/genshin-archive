@@ -9,7 +9,7 @@ from typing import Any
 from .enka import TRAVELER_AVATARS
 from .i18n import translate
 from .materials import TYPE_ORDER, section_of, shortfall, type_group
-from .meta import MORA_ICON, MetaStore
+from .meta import MORA_ICON, TRAVELER_ICONS, MetaStore
 from .presenter import MANNEQUIN_IDS, Presenter, element_key, talents
 from .upgrade import CostError, calculate, targets
 
@@ -64,7 +64,7 @@ def avatar_catalog(meta: MetaStore, lang: str) -> list[dict[str, Any]]:
         out.append({"id": str(aid), "name": name, "rarity": a.get("rank"), "icon": a.get("icon"),
                     "element": element_key(a.get("element")), "special": False})
     out.append({"id": "traveler", "name": translate(lang, "calc.traveler"), "rarity": 5,
-                "icon": "UI_AvatarIcon_PlayerGirl", "icons": ["UI_AvatarIcon_PlayerBoy", "UI_AvatarIcon_PlayerGirl"],
+                "icon": "UI_AvatarIcon_PlayerGirl", "icons": TRAVELER_ICONS,
                 "element": None, "special": False})
     return sorted(out, key=lambda a: a["name"].casefold())
 
