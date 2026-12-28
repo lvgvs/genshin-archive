@@ -417,7 +417,7 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
         c = archived[c[2:]]
     if c.startswith("a:10000005") or c.startswith("a:10000007") or c == "a:traveler":
         c = "traveler"
-    weapon_mode = not c and bool(w)  # a weapon on its own
+    weapon_mode = not c and bool(w) and w != "none"  # a weapon on its own
     ctx: dict[str, Any] = {"archived": archived, "profile": profile, "section": "calculator", "owned": owned_chars,
                            "pick": pick, "wpick": wpick, "weapon_mode": weapon_mode, "c": c, "el": el, "w": w, "wn": wn,
                            "state": None, "weapon": None, "result": None, "error": None,
@@ -470,7 +470,10 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
             else:
                 weapon_type = (meta.yatta.get(("en", "avatar"), {}).get(state["yatta_id"]) or {}).get("weaponType")
         held = (state or {}).get("weapon") or {}
-        weapon_id = w or (str(held.get("id")) if state and state["owned"] and held.get("id") else "")
+        if w == "none":  # weapon cleared: no weapon, not even the one the character holds
+            weapon_id = ""
+        else:
+            weapon_id = w or (str(held.get("id")) if state and state["owned"] and held.get("id") else "")
         if weapon_id and (state or weapon_mode):
             # A copy you own starts where it is now (`wn`); with no `w` that is the weapon the character holds.
             # A weapon picked from All weapons (`w` without `wn`) starts from scratch, even if you own copies.

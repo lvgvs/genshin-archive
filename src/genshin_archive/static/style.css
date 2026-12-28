@@ -477,3 +477,4 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .pick img.pick-face.special { background: linear-gradient(160deg, #b8504a, #5c2329); }
 .weapon-row img.holder-face { width: 20px; height: 20px; border-radius: 0; background: none; vertical-align: -5px;
   margin-right: .25rem; object-fit: contain; }
+.calc-head .calc-clear { display: inline-block; margin-top: .4rem; font-size: .75rem; padding: .15rem .55rem; }

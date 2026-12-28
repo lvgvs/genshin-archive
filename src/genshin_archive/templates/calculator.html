@@ -37,7 +37,6 @@
     <div class="chips">
       <a class="chip {% if pick != 'all' %}active{% endif %}" href="?c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.your_chars') }}</a>
       <a class="chip {% if pick == 'all' %}active{% endif %}" href="?pick=all&c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.all_chars') }}</a>
-      {% if c %}<a class="chip" href="?{% if pick %}pick={{ pick }}{% endif %}">✕ {{ t('calc.clear_char') }}</a>{% endif %}
     </div>
     <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
   </div>
@@ -85,6 +84,7 @@
 {% endmacro %}
 <form class="calc" id="calc" method="get" action="/p/{{ profile.uid }}/calculator">
   {% if state %}<input type="hidden" name="c" value="{{ c }}">{% if el %}<input type="hidden" name="el" value="{{ el }}">{% endif %}{% endif %}
+  {% if not weapon and w == 'none' %}<input type="hidden" name="w" value="none">{% endif %}
   {% if weapon %}<input type="hidden" name="w" value="{{ weapon.state.id }}">{% if wn %}<input type="hidden" name="wn" value="{{ wn }}">{% endif %}{% endif %}
   <div class="calc-side">
     {% if state %}
@@ -94,6 +94,7 @@
         <div>
           <div class="item-name">{{ char_view.name }}</div>
           <div class="muted small">{% if state.owned %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ levels.stops[levels.now].level }}/{{ levels.stops[levels.now].cap }}{% if state.talents_known is not defined or state.talents_known %} · {{ state.talents|join(' / ') }}{% endif %}{% else %}{{ t('calc.not_owned') }}{% endif %}</div>
+          <a class="chip calc-clear" href="?{% if pick %}pick={{ pick }}&{% endif %}{% if weapon %}w={{ weapon.state.id }}{% if wn %}&wn={{ wn }}{% endif %}&wf={{ weapon.levels.from.level }}-{{ weapon.levels.from.phase }}&wl={{ weapon.levels.to.level }}-{{ weapon.levels.to.phase }}{% endif %}">✕ {{ t('calc.clear_char') }}</a>
         </div>
       </div>
       {% if state.traveler and state.owned and not state.talents_known %}<p class="muted small">{{ t('calc.traveler_unknown', element=t('el.' ~ el)) }}</p>{% endif %}
@@ -121,6 +122,7 @@
         <div>
           <div class="item-name">{{ weapon.name }}</div>
           <div class="muted small">{% if weapon.owned %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ weapon.levels.stops[weapon.levels.now].level }}/{{ weapon.levels.stops[weapon.levels.now].cap }}{% else %}{{ t('calc.weapon_new') }}{% endif %}</div>
+          <a class="chip calc-clear" href="?{% if state %}c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}&lf={{ levels.from.level }}-{{ levels.from.phase }}&lv={{ levels.to.level }}-{{ levels.to.phase }}&tf={{ talents_from|join('-') }}&t={{ talents_goal|join('-') }}&w=none{% endif %}{% if pick %}&pick={{ pick }}{% endif %}">✕ {{ t('calc.clear_weapon') }}</a>
         </div>
       </div>
       {{ level_slider('wl', 'wf', t('calc.weapon_level'), weapon.levels) }}

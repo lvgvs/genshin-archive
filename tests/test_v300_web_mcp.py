@@ -126,6 +126,18 @@ def test_all_weapons_start_from_scratch(settings, transport):
     assert 'class="pick-face' in tc.get(f"/p/{UID}/calculator?c=10000046").text
 
 
+def test_clear_buttons_sit_on_the_cards(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    page = tc.get(f"/p/{UID}/calculator?c=10000046").text
+    assert page.count('class="chip calc-clear"') == 2 and "Clear Character" in page and "Clear Weapon" in page
+    clear_weapon = page.split("Clear Weapon")[0].rsplit('href="', 1)[1].split('"')[0].replace("&amp;", "&")
+    bare = tc.get(f"/p/{UID}/calculator{clear_weapon}").text
+    assert "w=none" in clear_weapon and 'name="w" value="none"' in bare and 'data-dual="wl"' not in bare
+    clear_char = page.split("Clear Character")[0].rsplit('href="', 1)[1].split('"')[0].replace("&amp;", "&")
+    alone = tc.get(f"/p/{UID}/calculator{clear_char}").text
+    assert 'name="c"' not in alone and 'data-dual="wl"' in alone and "Now Lv." in alone
+
+
 def test_manekin_is_left_out(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     every = tc.get(f"/p/{UID}/calculator?pick=all").text

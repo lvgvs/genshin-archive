@@ -46,7 +46,7 @@ def test_connection_test_and_diagnostic(settings, transport, fake):
     with TestClient(app, base_url="http://archive.local") as tc:
         assert "Import from HoYoLAB" in tc.get("/settings").text
         page = tc.get("/hoyolab")
-        assert page.headers["cache-control"] == "no-store" and "Test connection" in page.text
+        assert page.headers["cache-control"] == "no-store" and "Test Connection" in page.text
         r = tc.post("/hoyolab", data={"cookie": HEADER})
         assert "Lumine" in r.text and "2 characters" in r.text and r.headers["cache-control"] == "no-store"
         assert fake["cookies"]["ltoken_v2"] == "v2_abc=="
@@ -59,4 +59,4 @@ def test_connection_test_and_diagnostic(settings, transport, fake):
         # Nothing was written.
         assert app.state.archive.list_profiles() == []
         tc.cookies.set("lang", "tr")
-        assert "Bağlantıyı dene" in tc.get("/hoyolab").text
+        assert "Bağlantıyı Dene" in tc.get("/hoyolab").text

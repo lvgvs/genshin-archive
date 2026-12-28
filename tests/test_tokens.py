@@ -109,7 +109,7 @@ def test_token_ui(settings, upstream):
     assert page.status_code == 200 and page.headers["cache-control"] == "no-store"
     secret = page.text.split('<code class="secret" id="new-secret">')[1].split("<")[0]
     assert secret.startswith("ga_")
-    assert 'id="copy-secret"' in page.text and "Copy token" in page.text
+    assert 'id="copy-secret"' in page.text and "Copy Token" in page.text
     assert secret not in tc.get("/settings").text  # shown once
     token = app.state.tokens.list()[0]
     assert token["name"] == "Claude" and token["profiles"] == {ids[UID]}

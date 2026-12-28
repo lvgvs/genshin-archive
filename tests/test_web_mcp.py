@@ -45,7 +45,7 @@ def test_pages_render(settings, transport):
         assert len(api) == 3 and all("shield_strength" in b["stats"] and "base_atk" in b["stats"] for b in api)
         exported = tc.get(f"/p/{UID}/export/builds.json")
         assert exported.json() == api and "attachment" in exported.headers["content-disposition"]
-        assert "All stats" in char.text and "Shield Strength" in char.text and "Pyro RES" in char.text
+        assert "All Stats" in char.text and "Shield Strength" in char.text and "Pyro RES" in char.text
 
 
 def test_turkish_interface(settings, transport):
@@ -54,7 +54,7 @@ def test_turkish_interface(settings, transport):
         tc.cookies.set("lang", "tr")
         page = tc.get(f"/p/{UID}/c/10000046")
         assert "Yetenekler" in page.text and "Kritik Oranı" in page.text
-        assert "İstatistikler" in page.text and "Tüm istatistikler" in page.text and "Kalkan Gücü" in page.text
+        assert "İstatistikler" in page.text and "Tüm İstatistikler" in page.text and "Kalkan Gücü" in page.text
         for target in ("//evil.example", "/\\evil.example", "https://evil.example"):
             r = tc.get("/lang/en", params={"next": target}, follow_redirects=False)
             assert r.headers["location"] == "/"

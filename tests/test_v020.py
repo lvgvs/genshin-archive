@@ -217,7 +217,7 @@ def test_new_pages(settings, transport, upstream):
         tc.cookies.set("lang", "tr")
         tr = tc.get(f"/p/{UID}")
         assert "Otomatik yenileme" in tr.text and "dakikada bir" in tr.text
-        assert "Yedeği indir" in tc.get("/settings").text
+        assert "Yedeği İndir" in tc.get("/settings").text
 
 
 def test_traveler_inactive_page_names_latest_element(settings, transport, upstream):
