@@ -11,7 +11,7 @@ venv/
 htmlcov/
 
 # App data (never commit real profiles or cached images)
-data/
+/data/
 *.db
 *.sqlite
 *.sqlite3
