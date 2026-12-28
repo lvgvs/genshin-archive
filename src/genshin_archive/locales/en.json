@@ -461,7 +461,7 @@
   "calc.update": "Calculate",
   "calc.pick": "Pick a character to start.",
   "calc.mora": "Mora needed",
-  "calc.short": "{n} items short",
+  "calc.short": "Items short: {n}",
   "calc.enough": "You have everything",
   "calc.no_inventory": "No GOOD material scan yet, so only the needed amounts are shown.",
   "calc.crafted": "{n} crafted from lower tiers",
@@ -472,5 +472,8 @@
   "calc_err.costs_unavailable": "Project Amber has no upgrade costs for this one yet.",
   "calc_err.invalid_target": "That target can't be reached from where the character is now.",
   "calc_err.character_required": "Pick a character.",
-  "calc.talent_max": "highest"
+  "calc.talent_max": "highest",
+  "calc.inventory_unknown": "Inventory unknown",
+  "calc.some_unknown": "Items unknown: {n}",
+  "calc.unknown_note": "Items without a count aren't in your GOOD file, so how many you have is unknown."
 }

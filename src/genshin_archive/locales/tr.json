@@ -472,5 +472,8 @@
   "calc_err.costs_unavailable": "Project Amber'da bunun yükseltme maliyetleri henüz yok.",
   "calc_err.invalid_target": "Bu hedefe karakterin şu anki durumundan ulaşılamaz.",
   "calc_err.character_required": "Bir karakter seç.",
-  "calc.talent_max": "en yüksek"
+  "calc.talent_max": "en yüksek",
+  "calc.inventory_unknown": "Envanter bilinmiyor",
+  "calc.some_unknown": "{n} eşya bilinmiyor",
+  "calc.unknown_note": "Sayısı yazmayan eşyalar GOOD dosyanda yok, bu yüzden sende kaç tane olduğu bilinmiyor."
 }

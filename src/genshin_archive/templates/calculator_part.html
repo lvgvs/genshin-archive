@@ -9,9 +9,15 @@
       <div class="big">{{ '{:,}'.format(result.mora).replace(',', ' ') }}</div>
       <div class="muted small">{{ t('calc.mora') }}</div>
     </div>
-    {% if result.rows %}<div class="calc-short {% if result.short %}bad{% else %}good{% endif %} small">{% if result.short %}{{ t('calc.short', n=result.short) }}{% else %}{{ t('calc.enough') }}{% endif %}</div>{% endif %}
+    {% if result.rows %}
+      {% if not result.inventory_at %}<div class="calc-short small">{{ t('calc.inventory_unknown') }}</div>
+      {% elif result.short %}<div class="calc-short bad small">{{ t('calc.short', n=result.short) }}</div>
+      {% elif result.unknown %}<div class="calc-short small">{{ t('calc.some_unknown', n=result.unknown) }}</div>
+      {% else %}<div class="calc-short good small">{{ t('calc.enough') }}</div>{% endif %}
+    {% endif %}
   </div>
-  {% if not result.inventory_at %}<p class="muted small">{{ t('calc.no_inventory') }}</p>{% endif %}
+  {% if not result.inventory_at %}<p class="muted small">{{ t('calc.no_inventory') }}</p>
+  {% elif result.unknown %}<p class="muted small">{{ t('calc.unknown_note') }}</p>{% endif %}
   {% if result.rows %}
   <div class="calc-items">
     {% for r in result.rows %}

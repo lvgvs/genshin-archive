@@ -149,4 +149,5 @@ class Planner:
                                                                  or item["key"] != "MasterlessStellaFortuna")})
         rows.sort(key=lambda r: (order.get(r["type"], 99), r["rarity"] or 0, r["id"]))
         return {"rows": rows, "mora": mora, "mora_icon": MORA_ICON, "inventory_at": info["uploaded_at"],
-                "short": sum(1 for r in rows if r["known"] and r["missing"])}
+                "short": sum(1 for r in rows if r["known"] and r["missing"]),
+                "unknown": sum(1 for r in rows if not r["known"])}
