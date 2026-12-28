@@ -280,3 +280,15 @@ def test_traveler_calculator_shares_level_but_not_talents(settings, transport, u
         assert hydro["yatta_id"] == "10000005-hydro" and hydro["char_key"] is None
         assert "10000005-hydro" in seen
     asyncio.run(scenario())
+
+
+def test_traveler_calculator_page(settings, transport, upstream):
+    upstream.profile = traveler_payload(upstream, 504)
+    with client_for(settings, transport) as tc:
+        add_profile(tc)
+        every = tc.get(f"/p/{UID}/calculator?pick=all").text
+        assert every.count("c=traveler") == 1 and "a:10000005" not in every
+        mine = tc.get(f"/p/{UID}/calculator").text
+        assert mine.count('href="?c=traveler"') == 1 and "10000005-504" not in mine
+        hydro = tc.get(f"/p/{UID}/calculator?c=traveler&el=hydro").text
+        assert "No Hydro Traveler in your archive" in hydro and 'data-dual="lv"' in hydro

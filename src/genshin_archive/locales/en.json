@@ -468,7 +468,7 @@
   "calc.from_char": "Upgrade Costs",
   "calc_err.character_not_found": "Character not found.",
   "calc_err.costs_unavailable": "Project Amber has no upgrade costs for this yet.",
-  "calc_err.invalid_target": "That target can't be reached from where the character is now.",
+  "calc_err.invalid_target": "That target can't be reached from that start.",
   "calc_err.character_required": "Pick a character.",
   "calc.talent_max": "highest",
   "calc.inventory_unknown": "Inventory unknown",
@@ -486,5 +486,6 @@
   "calc_err.free_upgrades": "Manekin and Manekina level up for free, so there is nothing to calculate.",
   "calc.pick_char_title": "Pick a Character",
   "calc.clear_char": "Clear Character",
-  "calc.clear_weapon": "Clear Weapon"
+  "calc.clear_weapon": "Clear Weapon",
+  "calc_err.weapon_not_found": "Weapon not found."
 }

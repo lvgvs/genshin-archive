@@ -96,7 +96,7 @@ def test_calculator_start_can_move(settings, transport):
     mora = lambda html: int(html.split('class="big">')[1].split("<")[0].replace(" ", ""))  # noqa: E731
     assert mora(base) == 37500 and mora(earlier) > mora(base)
     for bad in ("tf=7-9-10&t=6-9-10", "lf=90-6&lv=80-5"):
-        assert "be reached from where" in tc.get(f"/p/{UID}/calculator?c=10000022&{bad}&part=1").text
+        assert "be reached from that start" in tc.get(f"/p/{UID}/calculator?c=10000022&{bad}&part=1").text
 
 
 def test_weapon_without_character(settings, transport):
@@ -139,6 +139,25 @@ def test_clear_buttons_sit_on_the_cards(settings, transport):
     assert 'name="c"' not in alone and 'data-dual="wl"' in alone and "Now Lv." in alone
 
 
+def test_calculator_edge_links(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    assert "Weapon not found." in tc.get(f"/p/{UID}/calculator?w=abc").text
+    old = tc.get(f"/p/{UID}/calculator?c=a:10000005-anemo").text
+    assert 'chip el-anemo active" href="?c=traveler&el=anemo' in old
+    cleared = tc.get(f"/p/{UID}/calculator?c=10000046&w=none").text
+    assert "&amp;w=none&amp;" in cleared and "&wpick=all" in cleared  # switching weapon tabs keeps the weapon cleared
+
+
+def test_good_holders_outside_the_archive_get_names(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    upload(tc, {"format": "GOOD", "version": 2, "weapons": [
+        {"key": "StaffOfHoma", "level": 90, "ascension": 6, "refinement": 1, "location": "Traveler", "lock": True}]},
+        "weapons")
+    tc.get("/lang/tr")
+    page = tc.get(f"/p/{UID}/weapons").text
+    assert "Gezgin" in page and ">Traveler<" not in page
+
+
 def test_manekin_is_left_out(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     every = tc.get(f"/p/{UID}/calculator?pick=all").text
@@ -166,7 +185,7 @@ def test_calculator_page_and_mcp_costs(settings, transport):
     assert part.strip().startswith('<div id="calc-result"') and "UI_ItemIcon_104314" in part
     assert "invalid_target" not in part
     bad = tc.get(f"/p/{UID}/calculator?c=10000046&lv=93-6").text
-    assert "be reached from where" in bad
+    assert "be reached from that start" in bad
     err, cost = tool(app, pid, "upgrade_cost", {"character": "Venti", "target_talents": [6, 9, 10]})
     assert not err and cost["mora"] == 37500
     rows = {r["item"]: r for r in cost["items"]}

@@ -1,0 +1,420 @@
+{
+ "response": 200,
+ "data": {
+  "id": 10000022,
+  "rank": 5,
+  "upgrade": {
+   "promote": [
+    {
+     "unlockMaxLevel": 20,
+     "promoteLevel": 0
+    },
+    {
+     "promoteLevel": 1,
+     "costItems": {
+      "100029": 3,
+      "104111": 1,
+      "112038": 3
+     },
+     "unlockMaxLevel": 40,
+     "requiredPlayerLevel": 15,
+     "addProps": {
+      "FIGHT_PROP_BASE_HP": 1038.0798,
+      "FIGHT_PROP_BASE_DEFENSE": 58.482,
+      "FIGHT_PROP_BASE_ATTACK": 7.103891
+     },
+     "coinCost": 20000
+    },
+    {
+     "promoteLevel": 2,
+     "costItems": {
+      "100029": 10,
+      "104112": 3,
+      "112038": 15,
+      "113016": 2
+     },
+     "unlockMaxLevel": 50,
+     "requiredPlayerLevel": 25,
+     "addProps": {
+      "FIGHT_PROP_BASE_HP": 1775.6628,
+      "FIGHT_PROP_BASE_DEFENSE": 100.035,
+      "FIGHT_PROP_BASE_ATTACK": 12.151393,
+      "FIGHT_PROP_CRITICAL_HURT": 0.096
+     },
+     "coinCost": 40000
+    },
+    {
+     "promoteLevel": 3,
+     "costItems": {
+      "100029": 20,
+      "104112": 6,
+      "112039": 12,
+      "113016": 4
+     },
+     "unlockMaxLevel": 60,
+     "requiredPlayerLevel": 30,
+     "addProps": {
+      "FIGHT_PROP_BASE_HP": 2759.107,
+      "FIGHT_PROP_BASE_DEFENSE": 155.439,
+      "FIGHT_PROP_BASE_ATTACK": 18.881393,
+      "FIGHT_PROP_CRITICAL_HURT": 0.192
+     },
+     "coinCost": 60000
+    },
+    {
+     "promoteLevel": 4,
+     "costItems": {
+      "100029": 30,
+      "104113": 3,
+      "112039": 18,
+      "113016": 8
+     },
+     "unlockMaxLevel": 70,
+     "requiredPlayerLevel": 35,
+     "addProps": {
+      "FIGHT_PROP_BASE_HP": 3496.69,
+      "FIGHT_PROP_BASE_DEFENSE": 196.992,
+      "FIGHT_PROP_BASE_ATTACK": 23.928896,
+      "FIGHT_PROP_CRITICAL_HURT": 0.192
+     },
+     "coinCost": 80000
+    },
+    {
+     "promoteLevel": 5,
+     "costItems": {
+      "100029": 45,
+      "104113": 6,
+      "112040": 12,
+      "113016": 12
+     },
+     "unlockMaxLevel": 80,
+     "requiredPlayerLevel": 40,
+     "addProps": {
+      "FIGHT_PROP_BASE_HP": 4234.273,
+      "FIGHT_PROP_BASE_DEFENSE": 238.545,
+      "FIGHT_PROP_BASE_ATTACK": 28.976398,
+      "FIGHT_PROP_CRITICAL_HURT": 0.288
+     },
+     "coinCost": 100000
+    },
+    {
+     "promoteLevel": 6,
+     "costItems": {
+      "100029": 60,
+      "104114": 6,
+      "112040": 24,
+      "113016": 20
+     },
+     "unlockMaxLevel": 90,
+     "requiredPlayerLevel": 50,
+     "addProps": {
+      "FIGHT_PROP_BASE_HP": 4971.856,
+      "FIGHT_PROP_BASE_DEFENSE": 280.098,
+      "FIGHT_PROP_BASE_ATTACK": 34.0239,
+      "FIGHT_PROP_CRITICAL_HURT": 0.384
+     },
+     "coinCost": 120000
+    }
+   ]
+  },
+  "talent": {
+   "0": {
+    "promote": {
+     "1": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "2": {
+      "costItems": {
+       "104313": 3,
+       "112038": 6
+      },
+      "coinCost": 12500
+     },
+     "3": {
+      "costItems": {
+       "104314": 2,
+       "112039": 3
+      },
+      "coinCost": 17500
+     },
+     "4": {
+      "costItems": {
+       "104314": 4,
+       "112039": 4
+      },
+      "coinCost": 25000
+     },
+     "5": {
+      "costItems": {
+       "104314": 6,
+       "112039": 6
+      },
+      "coinCost": 30000
+     },
+     "6": {
+      "costItems": {
+       "104314": 9,
+       "112039": 9
+      },
+      "coinCost": 37500
+     },
+     "7": {
+      "costItems": {
+       "104315": 4,
+       "112040": 4,
+       "113014": 1
+      },
+      "coinCost": 120000
+     },
+     "8": {
+      "costItems": {
+       "104315": 6,
+       "112040": 6,
+       "113014": 1
+      },
+      "coinCost": 260000
+     },
+     "9": {
+      "costItems": {
+       "104315": 12,
+       "112040": 9,
+       "113014": 2
+      },
+      "coinCost": 450000
+     },
+     "10": {
+      "costItems": {
+       "104315": 16,
+       "104319": 1,
+       "112040": 12,
+       "113014": 2
+      },
+      "coinCost": 700000
+     },
+     "11": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "12": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "13": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "14": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "15": {
+      "costItems": null,
+      "coinCost": null
+     }
+    }
+   },
+   "1": {
+    "promote": {
+     "1": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "2": {
+      "costItems": {
+       "104313": 3,
+       "112038": 6
+      },
+      "coinCost": 12500
+     },
+     "3": {
+      "costItems": {
+       "104314": 2,
+       "112039": 3
+      },
+      "coinCost": 17500
+     },
+     "4": {
+      "costItems": {
+       "104314": 4,
+       "112039": 4
+      },
+      "coinCost": 25000
+     },
+     "5": {
+      "costItems": {
+       "104314": 6,
+       "112039": 6
+      },
+      "coinCost": 30000
+     },
+     "6": {
+      "costItems": {
+       "104314": 9,
+       "112039": 9
+      },
+      "coinCost": 37500
+     },
+     "7": {
+      "costItems": {
+       "104315": 4,
+       "112040": 4,
+       "113014": 1
+      },
+      "coinCost": 120000
+     },
+     "8": {
+      "costItems": {
+       "104315": 6,
+       "112040": 6,
+       "113014": 1
+      },
+      "coinCost": 260000
+     },
+     "9": {
+      "costItems": {
+       "104315": 12,
+       "112040": 9,
+       "113014": 2
+      },
+      "coinCost": 450000
+     },
+     "10": {
+      "costItems": {
+       "104315": 16,
+       "104319": 1,
+       "112040": 12,
+       "113014": 2
+      },
+      "coinCost": 700000
+     },
+     "11": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "12": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "13": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "14": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "15": {
+      "costItems": null,
+      "coinCost": null
+     }
+    }
+   },
+   "3": {
+    "promote": {
+     "1": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "2": {
+      "costItems": {
+       "104313": 3,
+       "112038": 6
+      },
+      "coinCost": 12500
+     },
+     "3": {
+      "costItems": {
+       "104314": 2,
+       "112039": 3
+      },
+      "coinCost": 17500
+     },
+     "4": {
+      "costItems": {
+       "104314": 4,
+       "112039": 4
+      },
+      "coinCost": 25000
+     },
+     "5": {
+      "costItems": {
+       "104314": 6,
+       "112039": 6
+      },
+      "coinCost": 30000
+     },
+     "6": {
+      "costItems": {
+       "104314": 9,
+       "112039": 9
+      },
+      "coinCost": 37500
+     },
+     "7": {
+      "costItems": {
+       "104315": 4,
+       "112040": 4,
+       "113014": 1
+      },
+      "coinCost": 120000
+     },
+     "8": {
+      "costItems": {
+       "104315": 6,
+       "112040": 6,
+       "113014": 1
+      },
+      "coinCost": 260000
+     },
+     "9": {
+      "costItems": {
+       "104315": 12,
+       "112040": 9,
+       "113014": 2
+      },
+      "coinCost": 450000
+     },
+     "10": {
+      "costItems": {
+       "104315": 16,
+       "104319": 1,
+       "112040": 12,
+       "113014": 2
+      },
+      "coinCost": 700000
+     },
+     "11": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "12": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "13": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "14": {
+      "costItems": null,
+      "coinCost": null
+     },
+     "15": {
+      "costItems": null,
+      "coinCost": null
+     }
+    }
+   },
+   "4": {
+    "promote": {}
+   },
+   "5": {
+    "promote": {}
+   },
+   "6": {
+    "promote": {}
+   }
+  }
+ }
+}

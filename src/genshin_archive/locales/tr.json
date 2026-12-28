@@ -468,7 +468,7 @@
   "calc.from_char": "Yükseltme Maliyeti",
   "calc_err.character_not_found": "Karakter bulunamadı.",
   "calc_err.costs_unavailable": "Project Amber'da bunun için henüz yükseltme maliyeti yok.",
-  "calc_err.invalid_target": "Bu hedefe karakterin şu anki durumundan ulaşılamaz.",
+  "calc_err.invalid_target": "Bu hedefe seçilen başlangıçtan ulaşılamaz.",
   "calc_err.character_required": "Bir karakter seç.",
   "calc.talent_max": "en yüksek",
   "calc.inventory_unknown": "Envanter bilinmiyor",
@@ -486,5 +486,6 @@
   "calc_err.free_upgrades": "Manekin ve Manekina ücretsiz yükseliyor, hesaplanacak bir şey yok.",
   "calc.pick_char_title": "Karakter Seç",
   "calc.clear_char": "Karakteri Kaldır",
-  "calc.clear_weapon": "Silahı Kaldır"
+  "calc.clear_weapon": "Silahı Kaldır",
+  "calc_err.weapon_not_found": "Silah bulunamadı."
 }

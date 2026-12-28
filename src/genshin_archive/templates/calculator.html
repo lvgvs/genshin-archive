@@ -61,7 +61,7 @@
 {% if not c or (state and levels) %}
 <section class="panel calc-picker">
   <h2>{{ t('calc.pick_weapon_title') }}</h2>
-  {% if state %}{{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ ('&pick=' ~ pick if pick else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}
+  {% if state %}{{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ ('&pick=' ~ pick if pick else '') ~ ('&w=none' if w == 'none' else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}
   {% else %}{{ weapon_picker('pick=' ~ pick) }}{% endif %}
 </section>
 {% endif %}

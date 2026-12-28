@@ -415,7 +415,9 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
                 for x in archive.list_characters(profile["id"]) if x.get("traveler_active") is not False}
     if c.startswith("a:") and c[2:] in archived:
         c = archived[c[2:]]
-    if c.startswith("a:10000005") or c.startswith("a:10000007") or c == "a:traveler":
+    if c.startswith(("a:10000005", "a:10000007")) or c == "a:traveler":
+        # An older link to one Traveler element: the single Traveler entry with that element picked.
+        el = el or (c.split("-", 1)[1] if "-" in c else "")
         c = "traveler"
     weapon_mode = not c and bool(w) and w != "none"  # a weapon on its own
     ctx: dict[str, Any] = {"archived": archived, "profile": profile, "section": "calculator", "owned": owned_chars,
@@ -474,6 +476,8 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
             weapon_id = ""
         else:
             weapon_id = w or (str(held.get("id")) if state and state["owned"] and held.get("id") else "")
+        if weapon_mode and not meta.weapon_info(weapon_id):
+            raise PlanError("weapon_not_found")
         if weapon_id and (state or weapon_mode):
             # A copy you own starts where it is now (`wn`); with no `w` that is the weapon the character holds.
             # A weapon picked from All weapons (`w` without `wn`) starts from scratch, even if you own copies.
@@ -484,6 +488,8 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
             try:
                 wstate = await planner.weapon_state(str(weapon_id), start_level, start_phase)
             except PlanError:
+                if weapon_mode:  # nothing else to show
+                    raise
                 wstate = None
                 ctx["weapon_error"] = True
             if wstate:

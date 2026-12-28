@@ -321,6 +321,14 @@ class Presenter:
         from .good import good_key
 
         names = {}
+        # Characters not in the archive still get their name in `lang` (char_key None); the archive wins below.
+        local = self.meta.yatta.get((lang, "avatar"), {})
+        for aid, a in self.meta.yatta.get(("en", "avatar"), {}).items():
+            if "-" not in str(aid) and a.get("name") and str(aid) not in TRAVELER_IDS:
+                names[good_key(a["name"])] = ((local.get(str(aid)) or {}).get("name") or a["name"], None)
+        from .i18n import translate
+
+        names["Traveler"] = (translate(lang, "calc.traveler"), None)
         for item in items:
             if item["data"]["avatar_id"] in TRAVELER_IDS:
                 if item.get("traveler_active") is not False:
@@ -493,15 +501,16 @@ class Presenter:
     def faces(self, items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
         return {item["char_key"]: self.face(item) for item in items}
 
-    def good_face(self, good_key: str) -> dict[str, Any] | None:
-        """Portrait of a GOOD holder who isn't in the archive, found by name in Project Amber's list."""
-        import re
-
-        want = re.sub(r"[^a-z0-9]", "", good_key.casefold())
-        for aid, a in self.meta.yatta.get(("en", "avatar"), {}).items():
-            if "-" not in str(aid) and re.sub(r"[^a-z0-9]", "", (a.get("name") or "").casefold()) == want:
-                return {"icon": safe_icon(a.get("icon")), "rarity": a.get("rank"),
-                        "special": str(aid) in MANNEQUIN_IDS}
+    def good_face(self, name: str) -> dict[str, Any] | None:
+        """Portrait of a GOOD holder who isn't in the archive, found by name (any language) in Project Amber."""
+        for (_, kind), table in self.meta.yatta.items():
+            if kind != "avatar":
+                continue
+            for aid, a in table.items():
+                if "-" not in str(aid) and a.get("name") == name:
+                    en = self.meta.yatta.get(("en", "avatar"), {}).get(str(aid)) or a
+                    return {"icon": safe_icon(en.get("icon")), "rarity": en.get("rank"),
+                            "special": str(aid) in MANNEQUIN_IDS}
         return None
 
     def holder_face(self, faces: dict[str, dict[str, Any]], name: str | None, key: str | None) -> dict[str, Any] | None:
