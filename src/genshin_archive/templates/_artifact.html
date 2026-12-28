@@ -3,7 +3,7 @@
   <div class="art-head">
     <div class="art-icon">
       <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
-      {% if a.lock_mark == 'locked' %}<span class="lock-mark" title="{{ t('lock.locked') }}" role="img" aria-label="{{ t('lock.locked') }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg></span>{% elif a.lock_mark == 'unknown' %}<span class="lock-mark unknown" title="{{ t('art.lock_unknown_hint') }}" role="img" aria-label="{{ t('lock.unknown') }}">?</span>{% endif %}
+      {% if a.lock_mark == 'locked' %}<span class="lock-mark" title="{{ t('lock.locked') }}" role="img" aria-label="{{ t('lock.locked') }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/><path fill="currentColor" fill-rule="evenodd" d="M4.6 7h6.8A1.6 1.6 0 0 1 13 8.6v4.3a1.6 1.6 0 0 1-1.6 1.6H4.6A1.6 1.6 0 0 1 3 12.9V8.6A1.6 1.6 0 0 1 4.6 7zM8 8.9a1.35 1.35 0 0 0-.7 2.5v1.6h1.4v-1.6A1.35 1.35 0 0 0 8 8.9z"/></svg></span>{% elif a.lock_mark == 'unknown' %}<span class="lock-mark unknown" title="{{ t('art.lock_unknown_hint') }}" role="img" aria-label="{{ t('lock.unknown') }}">?</span>{% endif %}
     </div>
     <div>
       {% set words = t('slot.' ~ a.slot).split(' ') %}<div class="muted tiny">{{ words[:-1]|join(' ') }} <span class="nowrap">{{ words[-1] }} · +{{ a.level }}</span></div>

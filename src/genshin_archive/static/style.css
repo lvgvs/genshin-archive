@@ -372,7 +372,7 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
   background: rgb(0 0 0 / 62%); color: #e2735e; display: grid; place-items: center;
   font-size: 12px; font-weight: 700; line-height: 1;
 }
-.lock-mark svg { width: 12px; height: 12px; }
+.lock-mark svg { width: 13px; height: 13px; }
 .lock-mark.unknown { color: #fff; }
 .subs li.hidden-sub { opacity: .45; }
 
@@ -438,3 +438,6 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .calc-short.good { color: var(--ok); border-color: var(--ok); }
 .calc-items { display: flex; flex-wrap: wrap; gap: .5rem; }
 @media (max-width: 760px) { .calc { grid-template-columns: 1fr; } }
+
+.calc-link { display: inline-flex; align-items: center; gap: .45rem; margin: .2rem 0 .6rem; }
+.calc-link svg { width: 16px; height: 16px; }

@@ -39,6 +39,7 @@
       {% if view.friendship %}<span class="badge">♥ {{ view.friendship }}</span>{% endif %}
     </div>
     {% if view.element_unknown %}<p class="muted tiny">{{ t('char.element_unknown') }}</p>{% endif %}
+    {% if latest %}<a class="button calc-link" href="/p/{{ profile.uid }}/calculator?c={{ key|urlencode }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 9.5 8 4.5l5 5M3 13.5l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>{{ t('calc.from_char') }}</a>{% endif %}
 
     <h2>{{ t('char.talents') }}</h2>
     <div class="talents">
@@ -47,7 +48,6 @@
       {% endfor %}
     </div>
     {% if not view.talents_exact %}<p class="muted tiny">{{ t('char.talents_inexact') }}</p>{% endif %}
-    {% if latest %}<p class="small"><a class="button ghost small-btn" href="/p/{{ profile.uid }}/calculator?c={{ key|urlencode }}">{{ t('calc.from_char') }}</a></p>{% endif %}
 
     <h2>{{ t('char.stats') }}</h2>
     <dl class="stats">
