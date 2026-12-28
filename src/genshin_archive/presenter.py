@@ -6,7 +6,7 @@ import re
 from collections import Counter
 from typing import Any
 
-from .artifacts import TOLERANCE, unmatched, worn_pieces
+from .artifacts import TOLERANCE, lock_state, match_artifacts, with_good, worn_pieces
 from .enka import char_key, substat_upgrades
 from .hoyolab_convert import is_hoyolab, picked_element
 from .meta import TRAVELER_IDS, MetaStore
@@ -215,7 +215,10 @@ class Presenter:
                  "total_text": fmt_value(r["total"], False, lang)} for r in base_rows(stats)]
         return {"base": base, "groups": groups}
 
-    def detail(self, data: dict[str, Any], lang: str, raw: dict[str, Any] | None = None) -> dict[str, Any]:
+    def detail(self, data: dict[str, Any], lang: str, raw: dict[str, Any] | None = None,
+               good: list[dict[str, Any]] | None = None) -> dict[str, Any]:
+        """`good`: the GOOD import, for the lock and unactivated substat of the pieces worn now. Only for the
+        latest snapshot; an older one wore other pieces or the same ones at other levels."""
         info = self.meta.character(data["avatar_id"], data.get("depot"), data.get("costume_id"))
         name, resolved = self.char_name(data, lang)
         weapon = data.get("weapon")
@@ -235,7 +238,11 @@ class Presenter:
                 "base_atk_text": fmt_value(weapon.get("base_atk"), False, lang),
             }
         upgrades = substat_upgrades(raw)
-        arts = [self.artifact_view(art, upgrades.get(art["slot"]) or [], lang) for art in data.get("artifacts", [])]
+        worn_good = match_artifacts(good, data.get("artifacts", []))[1] if good is not None else {}
+        arts = [self.artifact_view(with_good(art, worn_good.get(id(art))) if good is not None else art,
+                                   upgrades.get(art["slot"]) or [], lang) for art in data.get("artifacts", [])]
+        for view in arts:
+            view["lock_mark"] = view["lock_state"] if good else None
         panel = panel_view(data.get("panel") or {})
         panel_text = {
             k: fmt_value(v, k in ("cr", "cd", "er", "heal", "dmg"), lang) if v is not None else None
@@ -281,6 +288,10 @@ class Presenter:
                  "upgrades": ups[i] if i < len(ups) else None}
                 for i, s in enumerate(art.get("subs", []))
             ],
+            # The unactivated fourth substat (GOOD files only): shown dimmed, not in crit value.
+            "hidden_view": [{"key": stat_info(s["prop"])[0], "text": fmt_value(s["value"], stat_info(s["prop"])[1], lang)}
+                            for s in art.get("hidden") or []],
+            "lock_state": art.get("lock_state") or "unknown",
             "cv": piece_cv(art),
         }
 
@@ -289,11 +300,15 @@ class Presenter:
         """Every artifact the archived characters wear in their latest snapshot, with who wears it, then the
         pieces of the last GOOD import that aren't among them (the bag, or gear the snapshots don't show).
         Inactive Traveler elements are skipped: their pieces are what the Traveler wore back then."""
-        result = self._worn_artifacts(items, lang)
+        bag, worn_good = match_artifacts(good or [], worn_pieces(items))
+        result = self._worn_artifacts(items, lang, worn_good)
+        for view in result:
+            view["lock_mark"] = view["lock_state"] if good else None
         if good:
             names = self.good_names(items, lang)
-            for art in unmatched(good, worn_pieces(items)):
-                view = self.artifact_view(art, [], lang)
+            for art in bag:
+                view = self.artifact_view({**art, "lock_state": lock_state(art, from_good=True)}, [], lang)
+                view["lock_mark"] = view["lock_state"]
                 name, key = self.good_holder(names, art.get("location"))
                 view["holder"] = None
                 view["good"] = {"imported_at": art.get("imported_at"), "location": name, "key": key}
@@ -326,7 +341,8 @@ class Presenter:
             return None, None
         return names.get(loc, (loc, None))
 
-    def _worn_artifacts(self, items: list[dict[str, Any]], lang: str) -> list[dict[str, Any]]:
+    def _worn_artifacts(self, items: list[dict[str, Any]], lang: str,
+                        worn_good: dict[int, dict[str, Any]]) -> list[dict[str, Any]]:
         result = []
         for item in items:
             if item.get("traveler_active") is False:
@@ -334,7 +350,7 @@ class Presenter:
             data = item["data"]
             upgrades = substat_upgrades(item.get("raw"))
             for art in data.get("artifacts", []):
-                view = self.artifact_view(art, upgrades.get(art["slot"]) or [], lang)
+                view = self.artifact_view(with_good(art, worn_good.get(id(art))), upgrades.get(art["slot"]) or [], lang)
                 view["holder"] = {"character": self.char_name(data, lang)[0], "key": item["char_key"],
                                   "in_showcase": bool(item.get("in_showcase")), "fetched_at": item.get("fetched_at")}
                 result.append(view)

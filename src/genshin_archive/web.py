@@ -21,8 +21,11 @@ from .artifacts import match_artifacts, same_artifact, worn_pieces
 from .auth import COOKIE, SESSION_DAYS, WARN_AT, credentials_ok, make_session, minutes, safe_next, session_ok
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
 from .enka import server_of
-from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts, parse_good_weapons
+from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts, parse_good_materials, parse_good_weapons
 from .i18n import LANGS, pick_lang, translate
+from .materials import SECTIONS, inventory_groups
+from .meta import MORA_ICON
+from .planner import PlanError, Planner, avatar_catalog
 from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import TokenError
@@ -94,7 +97,7 @@ def flash_message(request: Request, t: Any) -> dict[str, str] | None:
     if q.get("ok"):
         return {"kind": "ok", "text": t(f"ok.{q['ok']}", new=q.get("new", "0"), same=q.get("same", "0"),
                                         arts=q.get("arts", "0"), weapons=q.get("weapons", "0"),
-                                        left=q.get("left", "0"))}
+                                        materials=q.get("materials", "0"), left=q.get("left", "0"))}
     return None
 
 
@@ -178,7 +181,7 @@ async def profile_page(request: Request, uid: str) -> HTMLResponse:
         "characters": {"total": len(cards), "five": sum(1 for c in cards if c["rarity"] == 5),
                        "four": sum(1 for c in cards if c["rarity"] == 4),
                        "showcase": sum(1 for c in cards if c["in_showcase"])},
-        "weapons": weapons, "artifacts": artifacts,
+        "weapons": weapons, "artifacts": artifacts, "inventory": inventory_summary(presenter.meta, archive, profile, lang),
     }
     return render(
         request, "profile.html", profile=profile, summary=summary, recent=recent,
@@ -260,7 +263,135 @@ async def weapons_page(request: Request, uid: str) -> HTMLResponse:
                   good_at=None, section="weapons")
 
 
+def inventory_summary(meta: Any, archive: Archive, profile: dict[str, Any], lang: str) -> dict[str, Any]:
+    """Visible item kinds you own, per section, and when the scan was uploaded."""
+    groups = inventory_groups(meta, archive.inventory(profile["id"]), lang)
+    kinds = {s: sum(1 for g in groups if g["section"] == s for t in g["tiers"] if t["owned"]) for s in SECTIONS}
+    info = archive.inventory_info(profile["id"])
+    return {"total": sum(kinds.values()), "kinds": kinds, "uploaded_at": info["uploaded_at"]}
+
+
+def prefetch(request: Request, icons: list[str]) -> None:
+    task = asyncio.create_task(request.app.state.images.prefetch([i for i in icons if i]))
+    request.app.state.background.add(task)
+    task.add_done_callback(request.app.state.background.discard)
+
+
+@router.get("/p/{uid}/inventory", response_class=HTMLResponse)
+async def inventory_page(request: Request, uid: str, section: str = "", q: str = "") -> HTMLResponse:
+    """Materials from the last GOOD scan: Character Development and Materials, crafting families together."""
+    profile = profile_or_404(request, uid)
+    meta, lang, archive = presenter_of(request).meta, lang_of(request), archive_of(request)
+    section = section if section in SECTIONS else ""
+    owned = archive.inventory(profile["id"])
+    groups = inventory_groups(meta, owned, lang, section or None, q.strip() or None)
+    prefetch(request, [t["icon"] for g in groups for t in g["tiers"]])
+    types = {g["type"]: meta.material_types.get(lang, {}).get(g["type"]) or translate(lang, f"inv.type_{g['type']}")
+             for g in groups}
+    return render(request, "inventory.html", profile=profile, groups=groups, section=section, q=q.strip(),
+                  sections=SECTIONS, types=types, info=archive.inventory_info(profile["id"]))
+
+
+def _pair(value: str, size: int) -> list[int] | None:
+    try:
+        parts = [int(x) for x in value.split("-")]
+    except ValueError:
+        return None
+    return parts if len(parts) == size else None
+
+
+def current_option(state: dict[str, Any]) -> dict[str, Any]:
+    """The slider's first stop: stay where you are."""
+    caps = [p["cap"] for p in state["info"]["promote"]]
+    level, phase = state["level"], state["phase"]
+    return {"level": level, "phase": phase, "cap": caps[phase] if level <= 90 and phase < len(caps) else level}
+
+
+def _goal(options: list[dict[str, Any]], value: str) -> dict[str, Any] | None:
+    """The target picked in the URL (level-phase), or the highest one. None when already at the top."""
+    pair = _pair(value, 2)
+    if pair:
+        found = next((o for o in options if [o["level"], o["phase"]] == pair), None)
+        if not found:
+            raise PlanError("invalid_target")
+        return found
+    # Default: the highest level without Masterless Stella Fortuna; 95 and 100 are an explicit choice.
+    return next((o for o in reversed(options) if o["level"] <= 90), options[-1]) if options else None
+
+
+@router.get("/p/{uid}/calculator", response_class=HTMLResponse)
+async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", lv: str = "", t: str = "",
+                          wl: str = "", pick: str = "", part: str = "") -> HTMLResponse:
+    """Upgrade costs of one character and its weapon. `c` is an archived character key or `a:<Project Amber
+    ID>` for one not in the archive; `w` a weapon ID. Targets: `lv`/`wl` as level-phase, `t` as 3 talents."""
+    profile = profile_or_404(request, uid)
+    presenter, lang, archive = presenter_of(request), lang_of(request), archive_of(request)
+    meta = presenter.meta
+    planner = Planner(archive, presenter)
+    owned_chars = [presenter.card(c_, lang) | {"char_key": c_["char_key"]} for c_ in archive.list_characters(profile["id"])
+                   if c_.get("traveler_active") is not False]
+    owned_chars.sort(key=lambda x: (-(x.get("rarity") or 0), x["name"].casefold()))
+    ctx: dict[str, Any] = {"profile": profile, "section": "calculator", "owned": owned_chars, "pick": pick,
+                           "c": c, "w": w, "state": None, "weapon": None, "result": None, "error": None}
+    if pick == "all":
+        ctx["catalog"] = avatar_catalog(meta, lang)
+        prefetch(request, [a["icon"] for a in ctx["catalog"]])
+    try:
+        if c:
+            if c.startswith("a:"):
+                state = await planner.character_state(profile["id"], avatar=c[2:])
+                found = next((a for a in avatar_catalog(meta, lang) if a["id"] == c[2:]), None)
+                if not found:
+                    raise PlanError("character_not_found")
+                ctx["char_view"] = {"name": found["name"], "icon": found["icon"], "rarity": found["rarity"],
+                                    "element": element_key(found["element"])}
+            else:
+                state = await planner.character_state(profile["id"], char_key=c)
+                ctx["char_view"] = next(x for x in owned_chars if x["char_key"] == c)
+            ctx["state"] = state
+            options = [current_option(state)] + planner.options(state, "avatar")
+            ctx["options"] = options
+            goal = _goal(options, lv)
+            ctx["goal"] = goal
+            talents_goal = _pair(t, 3) or state["talents"]
+            ctx["talents_goal"] = talents_goal
+            parts = [planner.cost(state, "avatar", goal["level"] if goal else state["level"],
+                                  goal["phase"] if goal else state["phase"], talents_goal)]
+            weapon_id = w or ((state.get("weapon") or {}).get("id") if state["owned"] else "")
+            wstate = None
+            if weapon_id:
+                held = state.get("weapon") or {}
+                same = str(held.get("id")) == str(weapon_id)
+                try:
+                    wstate = await planner.weapon_state(str(weapon_id), held.get("level") if same else None,
+                                                        held.get("ascension") if same else None)
+                except PlanError:
+                    ctx["weapon_error"] = True
+            if wstate:
+                wopts = [current_option(wstate)] + planner.options(wstate, "weapon")
+                wgoal = _goal(wopts, wl)
+                winfo = meta.weapon_info(weapon_id) or {}
+                ctx["weapon"] = {"state": wstate, "options": wopts, "goal": wgoal, "held": same,
+                                 "name": meta.weapon_name(weapon_id, None, lang).text or f"#{weapon_id}",
+                                 "icon": winfo.get("icon"), "rarity": wstate["rarity"]}
+                if wgoal:
+                    parts.append(planner.cost(wstate, "weapon", wgoal["level"], wgoal["phase"]))
+            if state["owned"]:
+                weapon_type = meta.character(state["avatar_id"], state["depot"]).weapon_type
+            else:
+                weapon_type = (meta.yatta.get(("en", "avatar"), {}).get(state["yatta_id"]) or {}).get("weaponType")
+            ctx["weapons"] = [x for x in meta.weapon_catalog(lang)
+                              if (x["rarity"] or 0) >= 3 and (not weapon_type or x["type"] == weapon_type)]
+            ctx["weapons"].sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold()))
+            ctx["result"] = planner.rows(profile["id"], parts, lang)
+            prefetch(request, [r["icon"] for r in ctx["result"]["rows"]] + [MORA_ICON])
+    except PlanError as exc:
+        ctx["error"] = str(exc).split(":", 1)[0]
+    return render(request, "calculator_part.html" if part else "calculator.html", **ctx)
+
+
 ARTIFACT_SORTS = ("cv", "level", "set", "character")
+LOCK_STATES = ("locked", "unlocked", "unknown")
 SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
 
 
@@ -270,7 +401,7 @@ ARTIFACTS_PER_PAGE = 50
 @router.get("/p/{uid}/artifacts", response_class=HTMLResponse)
 async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = "", main: str = "",
                          sort: str = "cv", where: str = "", char: str = "", rarity: str = "5",
-                         page: str = "1") -> HTMLResponse:
+                         lock: str = "", page: str = "1") -> HTMLResponse:
     profile = profile_or_404(request, uid)
     lang = lang_of(request)
     archive = archive_of(request)
@@ -303,7 +434,9 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
         elif wearer(a):
             wearers.setdefault(wearer(a), a["good"]["location"])
     char = char if char in wearers else ""
+    lock = lock if lock in LOCK_STATES else ""
     shown = [a for a in pool if (not slot or a["slot"] == slot) and (not set or str(a.get("set_id")) == set)
+             and (not lock or a["lock_state"] == lock)
              and (not main or a["main_key"] == main)
              and (not where or (where == "worn") == bool(wearer(a)))
              and (not char or wearer(a) == char)]
@@ -327,7 +460,7 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
     pages = max(1, -(-len(shown) // ARTIFACTS_PER_PAGE))
     page = min(max(int_param(page) or 1, 1), pages)
     keep = {k: v for k, v in (("slot", slot), ("set", set), ("main", main), ("sort", sort), ("where", where),
-                              ("char", char), ("rarity", "" if rarity == "5" else rarity)) if v}
+                              ("char", char), ("rarity", "" if rarity == "5" else rarity), ("lock", lock)) if v}
 
     def page_url(n: int) -> str:
         return "?" + urlencode({**keep, "page": n} if n > 1 else keep)
@@ -342,12 +475,12 @@ async def artifacts_page(request: Request, uid: str, slot: str = "", set: str = 
                   sets=sorted(sets.values(), key=lambda s: s["name"].casefold()), set_id=set, mains=mains, main=main,
                   sort=sort, sorts=ARTIFACT_SORTS, sort_labels={s: translate(lang, f"art.sort_{s}") for s in ARTIFACT_SORTS},
                   where=where, char=char, chars=sorted(wearers.items(), key=lambda c: c[1].casefold()),
-                  rarity=rarity, rarities=rarities,
+                  rarity=rarity, rarities=rarities, lock=lock, locks=LOCK_STATES,
                   good_count=len(good), good_at=good[0]["imported_at"] if good else None,
                   bag_count=sum(1 for a in every if not a.get("holder")))
 
 
-GOOD_PAGES = ("artifacts", "weapons")
+GOOD_PAGES = ("artifacts", "weapons", "inventory")
 
 
 @router.post("/p/{uid}/good")
@@ -364,19 +497,24 @@ async def good_upload(request: Request, uid: str, file: UploadFile, back: str = 
         doc = json.loads(raw.decode("utf-8-sig"))
         arts, skipped_arts = parse_good_artifacts(meta, doc)
         weapons, skipped_weapons = parse_good_weapons(meta, doc)
+        materials, skipped_materials = parse_good_materials(doc)
     except (GoodImportError, ValueError, UnicodeDecodeError):
         return redirect(target, err="good_invalid")
     has_arts, has_weapons = isinstance(doc.get("artifacts"), list), isinstance(doc.get("weapons"), list)
-    if not (has_arts or has_weapons):
+    if not (has_arts or has_weapons or materials is not None):
         return redirect(target, err="good_invalid")
-    archive_of(request).replace_good(profile["id"], arts if has_arts else None, weapons if has_weapons else None)
+    archive_of(request).replace_good(profile["id"], arts if has_arts else None, weapons if has_weapons else None,
+                                     materials)
+    catalog = {m["key"]: m["icon"] for m in meta.material_catalog("en")}
     icons = [a["icon"] for a in arts] + [i for i in ((meta.weapon_info(w["weapon_id"]) or {}).get("icon")
                                                      for w in weapons) if i]
+    icons += [catalog[k] for k in materials or {} if catalog.get(k)]
     task = asyncio.create_task(request.app.state.images.prefetch(icons))
     request.app.state.background.add(task)
     task.add_done_callback(request.app.state.background.discard)
     return redirect(target, ok="good_imported", arts=str(len(arts)), weapons=str(len(weapons)),
-                    left=str(len(skipped_arts) + len(skipped_weapons)))
+                    materials=str(len(materials or {})),
+                    left=str(len(skipped_arts) + len(skipped_weapons) + len(skipped_materials)))
 
 
 @router.post("/p/{uid}/good/delete")
@@ -455,15 +593,17 @@ async def character_page(request: Request, uid: str, key: str, snapshot: str | N
         "others": [{"key": v["char_key"], "name": presenter.char_name(v["data"], lang)[0], "active": v["traveler_active"]}
                    for v in variants if v["char_key"] != key],
     } if this else None
-    view = presenter.detail(current["data"], lang, current["raw"])
+    is_current = current["id"] == snaps[0]["id"] and not (this and this["traveler_active"] is False)
+    good_arts = archive.good_artifacts(profile["id"]) if is_current else None
+    view = presenter.detail(current["data"], lang, current["raw"], good_arts)
     if view["element_unknown"]:
         # An older entry from before the element was carried over: use the element another entry reports.
         known = element_key(None, {"picked_element": archive.known_element(profile["id"], key)})
         if known:
             view.update(element=known, element_unknown=False)
     good_differs = None
-    if current["id"] == snaps[0]["id"] and not (this and this["traveler_active"] is False):
-        good_differs = good_mismatch(archive.good_artifacts(profile["id"]), current["data"].get("artifacts", []),
+    if is_current:
+        good_differs = good_mismatch(good_arts, current["data"].get("artifacts", []),
                                      presenter.good_names(archive.list_characters(profile["id"]), lang), key,
                                      current["fetched_at"])
         if good_differs:
@@ -582,9 +722,10 @@ async def good_json(request: Request, uid: str) -> Response:
     archive = archive_of(request)
     items = archive.list_characters(profile["id"])
     free, matched = match_weapons(archive.good_weapons(profile["id"]), items)
-    bag, locked = match_artifacts(archive.good_artifacts(profile["id"]), worn_pieces(items))
+    bag, worn_good = match_artifacts(archive.good_artifacts(profile["id"]), worn_pieces(items))
     good, _ = export_good(presenter_of(request).meta, items, free, bag,
-                          {k: bool(w.get("lock")) for k, w in matched.items()}, locked)
+                          {k: bool(w.get("lock")) for k, w in matched.items()}, worn_good,
+                          archive.inventory(profile["id"]))
     return Response(
         json.dumps(good, ensure_ascii=False, indent=1),
         media_type="application/json",

@@ -26,21 +26,45 @@ def unmatched(good: list[dict[str, Any]], worn: list[dict[str, Any]]) -> list[di
     return match_artifacts(good, worn)[0]
 
 
-def match_artifacts(good: list[dict[str, Any]], worn: list[dict[str, Any]]) -> tuple[list[dict[str, Any]], set[int]]:
-    """Pair GOOD pieces with worn pieces. Returns the GOOD pieces left over (the bag) and the id() of every worn
-    piece whose GOOD copy is locked: snapshots carry no lock flag, so the export takes it from GOOD."""
+def match_artifacts(good: list[dict[str, Any]], worn: list[dict[str, Any]]
+                    ) -> tuple[list[dict[str, Any]], dict[int, dict[str, Any]]]:
+    """Pair GOOD pieces with worn pieces. Returns the GOOD pieces left over (the bag) and, by id() of the worn
+    piece, the GOOD copy it matched. Snapshots carry no lock flag and no unactivated substat; those come from
+    the GOOD copy. A worn piece without one has an unknown lock."""
     left = list(worn)
     bag: list[dict[str, Any]] = []
-    locked: set[int] = set()
+    matched: dict[int, dict[str, Any]] = {}
     for piece in good:
         hit = next((i for i, w in enumerate(left) if same_artifact(piece, w)), None)
         if hit is None:
             bag.append(piece)
         else:
-            worn_piece = left.pop(hit)
-            if piece.get("lock"):
-                locked.add(id(worn_piece))
-    return bag, locked
+            matched[id(left.pop(hit))] = piece
+    return bag, matched
+
+
+GOOD_ONLY = ("hidden", "totalRolls", "elixirCrafted", "astralMark")
+
+
+def lock_state(piece: dict[str, Any], good_copy: dict[str, Any] | None = None, from_good: bool = False) -> str:
+    """'locked', 'unlocked' or 'unknown'. Only GOOD files have a lock flag: a GOOD piece knows it, a worn piece
+    only through the GOOD copy it matched."""
+    source = piece if from_good else good_copy
+    if source is None:
+        return "unknown"
+    return "locked" if source.get("lock") else "unlocked"
+
+
+def with_good(piece: dict[str, Any], good_copy: dict[str, Any] | None) -> dict[str, Any]:
+    """A worn piece with what only its GOOD copy knows: lock, unactivated substat, roll count, initial values."""
+    out = {**piece, "lock_state": lock_state(piece, good_copy)}
+    if good_copy:
+        out.update({k: good_copy[k] for k in GOOD_ONLY if k in good_copy})
+        initial = {s["prop"]: s["initial"] for s in good_copy.get("subs") or [] if "initial" in s}
+        if initial:
+            out["subs"] = [{**s, "initial": initial[s["prop"]]} if s["prop"] in initial else s
+                           for s in piece.get("subs") or []]
+    return out
 
 
 def worn_pieces(items: list[dict[str, Any]]) -> list[dict[str, Any]]:

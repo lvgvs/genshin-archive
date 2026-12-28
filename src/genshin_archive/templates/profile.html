@@ -43,6 +43,12 @@
     <div class="muted small">{{ t('summary.worn', n=summary.artifacts.worn) }} · {{ t('summary.maxed', n=summary.artifacts.maxed) }}</div>
     <div class="muted small">{% if summary.artifacts.best %}{{ t('summary.best_cv', cv=summary.artifacts.best.cv, set=summary.artifacts.best.set_name) }}{% elif summary.artifacts.good_at %}{{ t('summary.from_good', date=summary.artifacts.good_at|localdate) }}{% else %}{{ t('summary.held_only') }}{% endif %}</div>
   </a>
+  <a class="panel stat-panel" href="/p/{{ profile.uid }}/inventory">
+    <h2>{{ t('section.inventory') }}</h2>
+    <div class="big">{{ summary.inventory.total }}</div>
+    <div class="muted small">{% if summary.inventory.uploaded_at %}{{ t('inv.section.development') }} {{ summary.inventory.kinds.development }} · {{ t('inv.section.materials') }} {{ summary.inventory.kinds.materials }}{% else %}{{ t('summary.inventory_none') }}{% endif %}</div>
+    <div class="muted small">{% if summary.inventory.uploaded_at %}{{ t('summary.from_good', date=summary.inventory.uploaded_at|localdate) }}{% else %}{{ t('summary.inventory_how') }}{% endif %}</div>
+  </a>
   <div class="panel stat-panel">
     <h2><a href="/p/{{ profile.uid }}/tags">{{ t('section.tags') }}</a></h2>
     {% if tags %}

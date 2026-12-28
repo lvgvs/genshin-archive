@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "_profile.html" import profile_top with context %}
+{% block title %}{{ t('calc.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% macro thumb(href, icon, rarity, element, name, active) %}
+<a class="pick r{{ rarity or 0 }} el-{{ element or 'none' }}{% if active %} active{% endif %}" href="{{ href }}" title="{{ name }}" data-name="{{ name|lower }}">
+  <img src="{% if icon %}/img/{{ icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ placeholder }}'">
+  <span>{{ name }}</span>
+</a>
+{% endmacro %}
+{% block content %}
+{{ profile_top(profile, 'calculator') }}
+<div class="page-head"><h1>{{ t('calc.title') }}</h1></div>
+<p class="muted small">{{ t('calc.intro') }}</p>
+
+<section class="panel calc-picker">
+  <div class="section-head">
+    <h2>{% if pick == 'all' %}{{ t('calc.all_chars') }}{% else %}{{ t('calc.your_chars') }}{% endif %}</h2>
+    <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
+    {% if pick == 'all' %}<a href="?c={{ c|urlencode }}">{{ t('calc.your_chars') }}</a>{% else %}<a href="?pick=all&c={{ c|urlencode }}">{{ t('calc.all_chars') }} →</a>{% endif %}
+  </div>
+  <div class="pick-strip">
+    {% if pick == 'all' %}
+      {% for a in catalog %}{{ thumb('?c=a:' ~ a.id, a.icon, a.rarity, a.element, a.name, c == 'a:' ~ a.id) }}{% endfor %}
+    {% else %}
+      {% for o in owned %}{{ thumb('?c=' ~ o.char_key|urlencode, o.icon, o.rarity, o.element, o.name, c == o.char_key) }}{% else %}<p class="muted small">{{ t('calc.no_chars') }}</p>{% endfor %}
+    {% endif %}
+  </div>
+</section>
+
+{% if state and result %}
+{% set caps = state.info.promote|map(attribute='cap')|list %}
+<form class="calc" id="calc" method="get" action="/p/{{ profile.uid }}/calculator">
+  <input type="hidden" name="c" value="{{ c }}">
+  {% if weapon %}<input type="hidden" name="w" value="{{ weapon.state.id }}">{% endif %}
+  <div class="calc-side">
+    <div class="panel calc-who el-{{ char_view.element or 'none' }}">
+      <div class="calc-head">
+        <img class="calc-face r{{ char_view.rarity or 0 }}" src="{% if char_view.icon %}/img/{{ char_view.icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" onerror="this.onerror=null; this.src='{{ placeholder }}'">
+        <div>
+          <div class="item-name">{{ char_view.name }}</div>
+          <div class="muted small">{% if state.owned %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ state.level }}/{{ caps[state.phase] if state.level <= 90 else state.level }} · {{ state.talents|join(' / ') }}{% else %}{{ t('calc.not_owned') }}{% endif %}</div>
+        </div>
+      </div>
+      {% if options|length > 1 %}
+      <label class="calc-row">
+        <span class="calc-label">{{ t('calc.level') }} <output class="calc-out" id="lv-out">{{ goal.level }}/{{ goal.cap }}</output></span>
+        <input type="range" class="calc-range" min="0" max="{{ options|length - 1 }}" value="{{ options.index(goal) if goal in options else options|length - 1 }}"
+               data-target="lv" data-out="lv-out" data-options='{{ options|tojson }}'>
+        <input type="hidden" name="lv" value="{{ goal.level }}-{{ goal.phase }}">
+      </label>
+      <div class="calc-marks">{% for o in options if o.level in (20, 40, 50, 60, 70, 80, 90, 95, 100) and (o.level == o.cap or o.level > 90) %}<button type="button" class="chip" data-jump="lv" data-value="{{ loop.index0 }}" data-level="{{ o.level }}" data-phase="{{ o.phase }}">{{ o.level }}</button>{% endfor %}</div>
+      {% else %}<p class="muted small">{{ t('calc.level_max') }}</p>{% endif %}
+      {% for label in ('normal', 'skill', 'burst') %}
+      {% set i = loop.index0 %}
+      {% if state.talents[i] >= 10 %}
+      <div class="calc-row"><span class="calc-label">{{ t('talent.' ~ label) }} <span class="calc-out">10 · {{ t('calc.talent_max') }}</span></span>
+        <input type="hidden" data-talent="{{ i }}" value="10"></div>
+      {% else %}
+      <label class="calc-row">
+        <span class="calc-label">{{ t('talent.' ~ label) }} <output class="calc-out" id="t{{ i }}-out">{{ state.talents[i] }} → {{ talents_goal[i] }}</output></span>
+        <input type="range" class="calc-range talent" min="{{ state.talents[i] }}" max="10" value="{{ talents_goal[i] }}" data-talent="{{ i }}" data-from="{{ state.talents[i] }}" data-out="t{{ i }}-out">
+      </label>
+      {% endif %}
+      {% endfor %}
+      <input type="hidden" name="t" value="{{ talents_goal|join('-') }}">
+    </div>
+
+    <div class="panel calc-who">
+      {% if weapon %}
+      <div class="calc-head">
+        <img class="calc-face r{{ weapon.rarity or 0 }}" src="/img/{{ weapon.icon }}.png" alt="" onerror="this.style.visibility='hidden'">
+        <div>
+          <div class="item-name">{{ weapon.name }}</div>
+          <div class="muted small">{% if weapon.held %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ weapon.state.level }}/{{ weapon.state.info.promote[weapon.state.phase].cap }}{% else %}{{ t('calc.weapon_new') }}{% endif %}</div>
+        </div>
+      </div>
+      {% if weapon.options|length > 1 %}
+      <label class="calc-row">
+        <span class="calc-label">{{ t('calc.weapon_level') }} <output class="calc-out" id="wl-out">{{ weapon.goal.level }}/{{ weapon.goal.cap }}</output></span>
+        <input type="range" class="calc-range" min="0" max="{{ weapon.options|length - 1 }}" value="{{ weapon.options.index(weapon.goal) if weapon.goal in weapon.options else weapon.options|length - 1 }}"
+               data-target="wl" data-out="wl-out" data-options='{{ weapon.options|tojson }}'>
+        <input type="hidden" name="wl" value="{{ weapon.goal.level }}-{{ weapon.goal.phase }}">
+      </label>
+      {% else %}<p class="muted small">{{ t('calc.level_max') }}</p>{% endif %}
+      {% elif weapon_error %}
+      <p class="muted small">{{ t('calc_err.costs_unavailable') }}</p>
+      {% else %}
+      <p class="muted small">{{ t('calc.no_weapon') }}</p>
+      {% endif %}
+      <details class="calc-weapons">
+        <summary>{{ t('calc.pick_weapon') }}</summary>
+        <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
+        <div class="pick-strip">
+          {% for x in weapons %}{{ thumb('?c=' ~ c|urlencode ~ '&lv=' ~ (goal.level ~ '-' ~ goal.phase if goal else '') ~ '&t=' ~ talents_goal|join('-') ~ '&w=' ~ x.id, x.icon, x.rarity, None, x.name, weapon and weapon.state.id == x.id) }}{% endfor %}
+        </div>
+      </details>
+    </div>
+    <noscript><button type="submit">{{ t('calc.update') }}</button></noscript>
+  </div>
+  {% include "calculator_part.html" %}
+</form>
+<script>
+(() => {
+  const form = document.getElementById("calc");
+  let timer = null;
+  const update = () => {
+    clearTimeout(timer);
+    timer = setTimeout(async () => {
+      const params = new URLSearchParams(new FormData(form));
+      history.replaceState(null, "", "?" + params);
+      params.set("part", "1");
+      const res = await fetch(form.action + "?" + params);
+      // Same-origin fragment rendered by the server's autoescaping templates, not user input.
+      if (res.ok) document.getElementById("calc-result").outerHTML = await res.text();
+    }, 200);
+  };
+  form.querySelectorAll("input[data-target]").forEach(r => {
+    const opts = JSON.parse(r.dataset.options);
+    const hidden = form.querySelector(`input[name="${r.dataset.target}"]`);
+    const out = document.getElementById(r.dataset.out);
+    r.addEventListener("input", () => {
+      const o = opts[r.value];
+      out.textContent = `${o.level}/${o.cap}`;
+      hidden.value = `${o.level}-${o.phase}`;
+      update();
+    });
+  });
+  form.querySelectorAll("button[data-jump]").forEach(b => b.addEventListener("click", () => {
+    const r = form.querySelector(`input[data-target="${b.dataset.jump}"]`);
+    const opts = JSON.parse(r.dataset.options);
+    r.value = opts.findIndex(o => o.level == b.dataset.level && o.phase == b.dataset.phase);
+    r.dispatchEvent(new Event("input"));
+  }));
+  const talents = form.querySelectorAll("input[data-talent]");
+  talents.forEach(r => r.type === "range" && r.addEventListener("input", () => {
+    document.getElementById(r.dataset.out).textContent = `${r.dataset.from} → ${r.value}`;
+    form.querySelector('input[name="t"]').value = [...talents].map(x => x.value).join("-");
+    update();
+  }));
+})();
+</script>
+{% elif error %}
+{% include "calculator_part.html" %}
+{% else %}
+<p class="empty">{{ t('calc.pick') }}</p>
+{% endif %}
+<script>
+document.querySelectorAll(".pick-filter").forEach(f => f.addEventListener("input", () => {
+  const q = f.value.trim().toLowerCase();
+  f.closest(".panel, details").querySelectorAll(".pick").forEach(p => { p.hidden = q && !p.dataset.name.includes(q); });
+}));
+</script>
+{% endblock %}

@@ -1,0 +1,29 @@
+{# The cost list of the calculator. Rendered alone (?part=1) when a slider moves. #}
+<div id="calc-result" class="panel calc-result">
+{% if error %}
+  <p class="flash error small">{{ t('calc_err.' ~ error) }}</p>
+{% elif result %}
+  <div class="calc-total">
+    <div class="item-tile mora"><img src="/img/{{ result.mora_icon }}.png" alt="" onerror="this.style.visibility='hidden'"></div>
+    <div>
+      <div class="big">{{ '{:,}'.format(result.mora).replace(',', ' ') }}</div>
+      <div class="muted small">{{ t('calc.mora') }}</div>
+    </div>
+    {% if result.rows %}<div class="calc-short {% if result.short %}bad{% else %}good{% endif %} small">{% if result.short %}{{ t('calc.short', n=result.short) }}{% else %}{{ t('calc.enough') }}{% endif %}</div>{% endif %}
+  </div>
+  {% if not result.inventory_at %}<p class="muted small">{{ t('calc.no_inventory') }}</p>{% endif %}
+  {% if result.rows %}
+  <div class="calc-items">
+    {% for r in result.rows %}
+    <div class="item-tile r{{ r.rarity or 0 }}{% if r.known and r.missing %} short{% endif %}" title="{{ r.name }}{% if r.crafted %} · {{ t('calc.crafted', n=r.crafted) }}{% endif %}{% if r.known and r.missing %} · {{ t('calc.missing', n=r.missing) }}{% endif %}">
+      {% if r.icon %}<img src="/img/{{ r.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% else %}<span class="icon-blank"></span>{% endif %}
+      <span class="qty">{% if r.known %}<span class="have">{{ r.owned }}</span>/{% endif %}{{ r.required }}</span>
+      {% if r.crafted %}<span class="max">+{{ r.crafted }}</span>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted small">{{ t('calc.nothing') }}</p>
+  {% endif %}
+{% endif %}
+</div>

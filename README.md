@@ -5,15 +5,15 @@
 > [!NOTE]
 > This project is developed with AI coding assistants. The author directs the work and reviews every change.
 
-Genshin Archive keeps a dated history of your Genshin Impact account: every build your characters have worn, what changed between them and when, and your artifact and weapon inventory. You can browse it in the app, export it to Genshin Optimizer, or connect an AI assistant that reads it and answers questions about your characters. Everything stays on your own machine.
+Genshin Archive keeps a dated history of your Genshin Impact account: every build your characters have worn, what changed between them and when, and your artifact, weapon and material inventory. You can browse it in the app, export it to Genshin Optimizer, or connect an AI assistant that reads it and answers questions about your characters. Everything stays on your own machine.
 
 It reads from three sources:
 
 - [Enka.Network](https://enka.network) reads the characters in your in-game showcase, up to 12 at a time, without any login. It refreshes when you ask or on a timer. Each change is saved as a new snapshot, and characters you take off the showcase keep their last one.
 - HoYoLAB reads every character on your account at once: level, constellation, talents, weapon, artifacts and stats. This import is experimental.
-- A GOOD file from Irminsul, another inventory scanner or Genshin Optimizer adds every artifact and weapon in your bag, not only what your characters wear.
+- A GOOD file from Irminsul, another inventory scanner or Genshin Optimizer adds every artifact, weapon and material in your bag, not only what your characters wear.
 
-With that you can follow each character's build over time, filter your artifacts by slot, set and main stat, tag characters, write notes and export everything to Genshin Optimizer. An assistant connected over MCP reads the same data, searches your artifacts by the substats that matter for a character, compares them with that character's pieces and manages your tags.
+With that you can follow each character's build over time, filter your artifacts by slot, set and main stat, see what levelling a character or weapon costs against the materials you have, tag characters, write notes and export everything to Genshin Optimizer. An assistant connected over MCP reads the same data, searches your artifacts by the substats that matter for a character, compares them with that character's pieces, works out upgrade costs and manages your tags.
 
 There are two ways to run it, with the same app and the same features:
 
@@ -35,7 +35,7 @@ A build shows splash art, weapon and artifact icons, the main stats, set bonuses
 
 The Traveler gets a separate page for each element, because talents and constellations are separate for each element in game. Weapon and artifacts are shared, so only the element from your latest refresh shows your current gear. The other elements say which element was in the latest refresh and show the date their own gear is from.
 
-Each profile opens on a summary: your in-game name with the profile picture you picked in game, UID, server, Adventure Rank and World Level, then counts for your characters, weapons and artifacts, your tags and the characters updated most recently. The name, rank and picture follow your latest refresh. From there the Characters, Weapons, Artifacts and Tags pages hold the full lists.
+Each profile opens on a summary: your in-game name with the profile picture you picked in game, UID, server, Adventure Rank and World Level, then counts for your characters, weapons, artifacts and materials, your tags and the characters updated most recently. The name, rank and picture follow your latest refresh. From there the Characters, Weapons, Artifacts, Inventory, Calculator and Tags pages hold the full lists.
 
 You can tag characters with your own labels, such as "main team" or "to build", each with its own colour and a short description, and write a note on any character. A connected assistant learns what a tag means from its description, so it's worth writing one. The Characters page filters by tag, star rating or element and sorts by level, constellation, crit value or last update. A character without art in the name lists, such as one just added to the game, gets a placeholder picture until the lists catch up.
 
@@ -43,13 +43,19 @@ The weapons page lists the weapons your characters hold and who holds each one. 
 
 ![Weapons](docs/screenshots/weapons.webp)
 
-The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by rarity, slot, set, main stat, character and whether someone wears the piece, and sort by crit value, level, set or character. The page shows 5-star pieces unless you pick another rarity or all of them. Each page shows 50 pieces.
+The artifacts page lists every artifact your characters wear in their latest snapshot, and who wears it. You can filter by rarity, slot, set, main stat, character, lock and whether someone wears the piece, and sort by crit value, level, set or character. The page shows 5-star pieces unless you pick another rarity or all of them. Each page shows 50 pieces.
 
-Enka and HoYoLAB only show equipped artifacts and weapons. To see your bag as well, upload a GOOD file on the artifacts or weapons page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from either page to update both inventories. Each upload replaces the previous one; a file with only artifacts or only weapons replaces only that list. The same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character and material sections. If the file is newer than a character's latest snapshot and puts other artifacts on that character, the character page says which slots differ and how to update the character. Some scanners export only 5-star pieces by default (Irminsul does); to see 4-star pieces too, change that setting in the scanner.
+Only a GOOD file says whether a piece is locked. Locked pieces get a small lock on their icon. A worn piece the file doesn't have gets a "?", because its lock is unknown. A piece below +4 can have a fourth substat that the next upgrade turns on; GOOD files list it, and the card shows it dimmed. It doesn't count in crit value.
+
+Enka and HoYoLAB only show equipped artifacts and weapons, and no materials. To see your bag as well, upload a GOOD file on the artifacts, weapons or inventory page. [Irminsul](https://github.com/konkers/irminsul), other inventory scanners and Genshin Optimizer (Database → Export) make one. Upload the file from any of these pages to update all three. Each upload replaces the previous one; a file with only some of the sections replaces only those lists. The same data is available to your AI assistant and included in GOOD exports. Equipped artifacts that match an archived piece appear only once. Character levels, talents and builds still come from Enka and HoYoLAB; the app ignores the file's character section. If the file is newer than a character's latest snapshot and puts other artifacts on that character, the character page says which slots differ and how to update the character. Some scanners export only 5-star pieces by default (Irminsul does); to see 4-star pieces too, change that setting in the scanner.
 
 You decide when the app checks your showcase: press "Refresh from showcase", or turn on auto refresh on the profile page and choose how often it runs. A refresh, manual or automatic, reads only the characters in your showcase at that moment.
 
 You can export your builds to [Genshin Optimizer](https://frzyc.github.io/genshin-optimizer/) (GOOD format) or download them as JSON with every stat. Weapons and artifacts from your GOOD upload that no snapshot shows go into the GOOD file unequipped, so Genshin Optimizer can use them too. If Genshin Optimizer doesn't know a new character, weapon or artifact set yet, the export leaves it out and tells you, because Genshin Optimizer would reject it or import the artifact as a different set. A character left out keeps its weapon and artifacts in the file, unequipped. Once Genshin Optimizer adds it, it's included in your next export.
+
+The inventory page shows the materials from your GOOD file in two sections, Character Development and Materials. Tiers that craft 3 to 1, such as Slime Condensate, Secretions and Concentrate, stay together on one card. Under each higher tier a grey number shows the most you could have of it by crafting every lower tier up. Food, gadgets, quest items and other things you don't farm aren't listed, but they stay in the GOOD export.
+
+The calculator page shows what it takes to level a character and a weapon. Pick one of your characters, or any character in the game, slide to the level and talent levels you want and pick a weapon. Your own characters start from their latest snapshot, holding their weapon; anything else starts from level 1. Each material shows as what you have / what you need, in red when even crafting lower tiers won't cover it, with the Mora total on top. Levels 95 and 100 need only Masterless Stella Fortuna, 1 and then 2 more. GOOD files don't include it, so the calculator shows only how many you need. Each character page links to the calculator. Nothing you pick there is saved. Random refunds from passives such as Mona's or Xingqiu's aren't counted.
 
 The interface is in English and Turkish. It follows your browser language, and you can switch at the top of the page. Character, weapon, set and stat names follow the language you choose.
 
@@ -87,7 +93,7 @@ If Docker reports `port is already allocated`, another program uses 8780 on that
 docker run -d --name genshin-archive -p 8780:8080 \
   -v ./genshin-archive:/data \
   --restart unless-stopped \
-  ghcr.io/lvgvs/genshin-archive:2.0.2
+  ghcr.io/lvgvs/genshin-archive:3.0.0
 ```
 
 #### Updating Docker
@@ -142,7 +148,7 @@ Each download includes `LICENSE` and `THIRD-PARTY-NOTICES.txt` with the licenses
 With Python 3.12 or newer:
 
 ```sh
-pip install git+https://github.com/lvgvs/genshin-archive@v2.0.2
+pip install git+https://github.com/lvgvs/genshin-archive@v3.0.0
 DATA_DIR=./data genshin-archive
 ```
 
@@ -224,12 +230,14 @@ The assistant gets these tools:
 | Tool | Access | What it does |
 |---|---|---|
 | `list_profiles` | read | Profiles the token can see: UID, in-game name, server, Adventure Rank, World Level, signature, character count, last refresh and auto refresh. |
-| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by tag and star rating. |
-| `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. |
+| `list_characters` | read | Every archived character with level, constellation, weapon, crit value, tags, whether it's in the showcase now, when it was last seen there and when its build last changed. Can filter by one or more tags and by star rating. |
+| `get_build` | read | One character in full: talents, weapon, every stat, artifacts with substats and how many times each was upgraded, set bonuses, tags and note. Can read an older snapshot. With a GOOD upload it also lists the materials the character's levels and talents use and how many you have. |
 | `get_build_history` | read | All snapshots of a character and what changed between them. |
 | `list_tags` | read | Your tags with description, colour and members. |
-| `list_artifacts` | read | Searches the artifacts your characters wear and the pieces from your GOOD upload. Filters by slot, set, main stat, required and useful substats, level, and whether someone wears the piece. Counts each piece's useful substats in rolls and ranks by that count. Can compare against a character's current pieces. Returns the best 50 matches with the total, or a count per set when no filter is given. |
+| `list_artifacts` | read | Searches the artifacts your characters wear and the pieces from your GOOD upload. Filters by slot, set, main stat, required and useful substats, level, lock and whether someone wears the piece. Counts each piece's useful substats in rolls and ranks by that count. Can compare against a character's current pieces. Returns the best 50 matches with the total, or a count per set when no filter is given. |
 | `list_weapons` | read | Your weapons. With a GOOD upload: every copy, bag included, with refinement, level and who holds it in that file. Without one: weapons your characters hold and who holds them. |
+| `list_inventory` | read | Materials from your GOOD upload, per section or by name. Crafting families come together, with the most you could have of each tier after crafting and which of your characters use it. |
+| `upgrade_cost` | read | Materials, EXP items and Mora to level a character (up to 100), its talents and a weapon, with what you have, what crafting covers and what's missing. Works for characters and weapons you don't own too. |
 | `export_good` | read | Prepares a GOOD file of your latest builds, with the weapons and artifacts from your GOOD upload that no snapshot shows. Returns what the file holds, what was left out and the link to download it from the web interface. |
 | `refresh_profile` | starts a refresh | Asks the app to read the showcase again. The app saves the data; the assistant can't write builds. |
 | `tag_character` | tag change | Adds one of your tags to one or more characters. If a name isn't found, nothing changes. |
@@ -346,7 +354,7 @@ The app only connects to these sites:
 
 - `enka.network` for your showcase and images
 - `raw.githubusercontent.com/EnkaNetwork/API-docs` for character data and names
-- `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images Enka doesn't have yet, such as new characters and most artifact set names
+- `gi.yatta.moe` ([Project Amber](https://gi.yatta.moe)) for names and images Enka doesn't have yet, such as new characters and most artifact set names, and for material names and upgrade costs
 - `raw.githubusercontent.com/frzyc/genshin-optimizer` for Genshin Optimizer's lists, used to check the export
 - HoYoLAB (`*.hoyolab.com`), only when you test a cookie or run the HoYoLAB import
 - The desktop app also asks `api.github.com` for the latest release at every start and downloads updates from `github.com`
@@ -379,6 +387,8 @@ pyinstaller desktop/genshin-archive.spec
 ```
 
 GitHub Actions builds all five desktop files on their own systems. Before each one is published it starts the built file, checks that the interface answers only on that computer, installs a real update from a local test release and checks that a broken update rolls back. If any build or check fails, the release isn't published, Docker image included.
+
+Level EXP tables, EXP item values and the names of fish, bait and Dust of Enlightenment come with the app in `src/genshin_archive/data/static.json`, so it doesn't download them. `python scripts/build_static_data.py` rebuilds that file from [AnimeGameData](https://github.com/DimbreathBot/AnimeGameData) and [genshin-db](https://github.com/theBowja/genshin-db) (MIT, its licence text is inside the file).
 
 Tests run offline against recorded, anonymised responses in `tests/fixtures`. They also check that the English and Turkish interface files and READMEs stay in step, and that the GOOD export follows Genshin Optimizer's import rules. A weekly workflow compares export keys for every known character, weapon and set with Genshin Optimizer's current lists.
 

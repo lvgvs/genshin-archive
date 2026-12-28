@@ -1,0 +1,373 @@
+{
+ "response": 200,
+ "data": {
+  "types": {
+   "forgingOre": "Dövmeye Uygun Cevher",
+   "cookingIngredient": "Yemek Malzemesi",
+   "material": "Malzeme",
+   "localSpecialtyMondstadt": "Mondstadt Yöresel Ürünü",
+   "localSpecialtyLiyue": "Liyue Yöresel Ürünü",
+   "localSpecialtyInazuma": "Inazuma Yöresel Ürünü",
+   "localSpecialtySumeru": "Sumeru Yöresel Ürünü",
+   "localSpecialtyFontaine": "Fontaine Yöresel Ürünü",
+   "localSpecialtyNatlan": "Natlan Yöresel Ürünü",
+   "localSpecialtyNodKrai": "Nod-Krai Yöresel Ürünü",
+   "localSpecialtySnezhnaya": "Snezhnaya Yöresel Ürünü",
+   "potion": "İksir",
+   "characterLevelUpMaterial": "Karakter Seviyesi Yükseltme Malzemesi",
+   "characterAscensionMaterial": "Karakter Yükseltme Malzemesi",
+   "weaponAscensionMaterial": "Silah Yükseltme Malzemesi",
+   "characterandWeaponEnhancementMaterial": "Karakter ve Silah Geliştirme Malzemesi",
+   "questItem": "Görev Eşyası",
+   "characterTalentMaterial": "Karakter Yeteneği Malzemesi",
+   "adventureItem": "Macera Eşyası",
+   "consumable": "Sarf Malzemesi",
+   "gadget": "Aygıt",
+   "systemAccess": "Sistem Erişimi",
+   "increasesFriendship": "Arkadaşlığı Artırır",
+   "specialCurrency": "Özel Para Birimi",
+   "commonCurrency": "Genel Para Birimi",
+   "superiorVoucher": "Üstün Kupon",
+   "commonVoucher": "Normal Kupon",
+   "limitedWishingItem": "Sınırlı Dilek Eşyası",
+   "wishingItem": "Dilek Eşyası",
+   "cityStatesSigil": "Şehir Devleti Mührü",
+   "characterEXPMaterial": "Karakter TP Malzemesi",
+   "weaponEnhancementMaterial": "Silah Geliştirme Malzemesi",
+   "challengeResultItem": "Mücadele Sonucu Eşyası",
+   "windGlider": "Kanat"
+  },
+  "items": {
+   "100029": {
+    "id": 100029,
+    "name": "İpek Çiçeği",
+    "type": "localSpecialtyLiyue",
+    "recipe": null,
+    "mapMark": true,
+    "icon": "UI_ItemIcon_100029",
+    "rank": 1,
+    "route": "Silk Flower"
+   },
+   "101201": {
+    "id": 101201,
+    "name": "Hayalet Böcek",
+    "type": "localSpecialtyInazuma",
+    "recipe": null,
+    "mapMark": true,
+    "icon": "UI_ItemIcon_101201",
+    "rank": 1,
+    "route": "Onikabuto"
+   },
+   "104001": {
+    "id": 104001,
+    "name": "Gezginin Tavsiyesi",
+    "type": "characterEXPMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104001",
+    "rank": 2,
+    "route": "Wanderer's Advice"
+   },
+   "104002": {
+    "id": 104002,
+    "name": "Maceracının Tecrübesi",
+    "type": "characterEXPMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104002",
+    "rank": 3,
+    "route": "Adventurer's Experience"
+   },
+   "104003": {
+    "id": 104003,
+    "name": "Kahramanın Bilgeliği",
+    "type": "characterEXPMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104003",
+    "rank": 4,
+    "route": "Hero's Wit"
+   },
+   "104011": {
+    "id": 104011,
+    "name": "Geliştirme Cevheri",
+    "type": "weaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104011",
+    "rank": 1,
+    "route": "Enhancement Ore"
+   },
+   "104012": {
+    "id": 104012,
+    "name": "Kaliteli Geliştirme Cevheri",
+    "type": "weaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104012",
+    "rank": 2,
+    "route": "Fine Enhancement Ore"
+   },
+   "104013": {
+    "id": 104013,
+    "name": "Mistik Geliştirme Cevheri",
+    "type": "weaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104013",
+    "rank": 3,
+    "route": "Mystic Enhancement Ore"
+   },
+   "104111": {
+    "id": 104111,
+    "name": "Agnidus Akiği Tozu",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104111",
+    "rank": 2,
+    "route": "Agnidus Agate Sliver"
+   },
+   "104112": {
+    "id": 104112,
+    "name": "Agnidus Akiği Kırıntısı",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104112",
+    "rank": 3,
+    "route": "Agnidus Agate Fragment"
+   },
+   "104113": {
+    "id": 104113,
+    "name": "Agnidus Akiği Parçası",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104113",
+    "rank": 4,
+    "route": "Agnidus Agate Chunk"
+   },
+   "104114": {
+    "id": 104114,
+    "name": "Agnidus Akiği Külçesi",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104114",
+    "rank": 5,
+    "route": "Agnidus Agate Gemstone"
+   },
+   "104201": {
+    "id": 104201,
+    "name": "Cıva Tozu",
+    "type": "consumable",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104201",
+    "rank": 2,
+    "route": "Dust of Azoth"
+   },
+   "104313": {
+    "id": 104313,
+    "name": "Çalışkanlık Öğretisi",
+    "type": "characterTalentMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104313",
+    "rank": 2,
+    "route": "Teachings of Diligence"
+   },
+   "104314": {
+    "id": 104314,
+    "name": "Çalışkanlık Rehberi",
+    "type": "characterTalentMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104314",
+    "rank": 3,
+    "route": "Guide to Diligence"
+   },
+   "104315": {
+    "id": 104315,
+    "name": "Çalışkanlık Felsefesi",
+    "type": "characterTalentMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104315",
+    "rank": 4,
+    "route": "Philosophies of Diligence"
+   },
+   "104319": {
+    "id": 104319,
+    "name": "Bilgelik Tacı",
+    "type": "characterTalentMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104319",
+    "rank": 5,
+    "route": "Crown of Insight"
+   },
+   "112029": {
+    "id": 112029,
+    "name": "Avcının Kurban Bıçağı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112029",
+    "rank": 2,
+    "route": "Hunter's Sacrificial Knife"
+   },
+   "112030": {
+    "id": 112030,
+    "name": "Tefecinin Kurban Bıçağı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112030",
+    "rank": 3,
+    "route": "Agent's Sacrificial Knife"
+   },
+   "112031": {
+    "id": 112031,
+    "name": "Müfettişin Kurban Bıçağı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112031",
+    "rank": 4,
+    "route": "Inspector's Sacrificial Knife"
+   },
+   "112032": {
+    "id": 112032,
+    "name": "Acemi Asker Nişanı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112032",
+    "rank": 1,
+    "route": "Recruit's Insignia"
+   },
+   "112033": {
+    "id": 112033,
+    "name": "Çavuş Nişanı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112033",
+    "rank": 2,
+    "route": "Sergeant's Insignia"
+   },
+   "112034": {
+    "id": 112034,
+    "name": "Subay Nişanı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112034",
+    "rank": 3,
+    "route": "Lieutenant's Insignia"
+   },
+   "112038": {
+    "id": 112038,
+    "name": "Yalancı Çiçek Nektarı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112038",
+    "rank": 1,
+    "route": "Whopperflower Nectar"
+   },
+   "112039": {
+    "id": 112039,
+    "name": "Parıltılı Nektar",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112039",
+    "rank": 2,
+    "route": "Shimmering Nectar"
+   },
+   "112040": {
+    "id": 112040,
+    "name": "Enerji Nektarı",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112040",
+    "rank": 3,
+    "route": "Energy Nectar"
+   },
+   "113014": {
+    "id": 113014,
+    "name": "İblis Parçası",
+    "type": "characterLevelUpMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_113014",
+    "rank": 5,
+    "route": "Shard of a Foul Legacy"
+   },
+   "113016": {
+    "id": 113016,
+    "name": "Ham Yeşim",
+    "type": "characterLevelUpMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_113016",
+    "rank": 4,
+    "route": "Juvenile Jade"
+   },
+   "114013": {
+    "id": 114013,
+    "name": "Guyun'un Parlak Kumları",
+    "type": "weaponAscensionMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114013",
+    "rank": 2,
+    "route": "Luminous Sands from Guyun"
+   },
+   "114014": {
+    "id": 114014,
+    "name": "Guyun'un Işıltılı Taşı",
+    "type": "weaponAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114014",
+    "rank": 3,
+    "route": "Lustrous Stone from Guyun"
+   },
+   "114015": {
+    "id": 114015,
+    "name": "Guyun'un Yadigarı",
+    "type": "weaponAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114015",
+    "rank": 4,
+    "route": "Relic from Guyun"
+   },
+   "114016": {
+    "id": 114016,
+    "name": "Guyun'un Kutsal Hazinesi",
+    "type": "weaponAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114016",
+    "rank": 5,
+    "route": "Divine Body from Guyun"
+   },
+   "220005": {
+    "id": 220005,
+    "name": "Taşınabilir Portal",
+    "type": "consumable",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_220005",
+    "rank": 4,
+    "route": "Portable Waypoint"
+   }
+  }
+ }
+}

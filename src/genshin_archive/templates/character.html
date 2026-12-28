@@ -47,6 +47,7 @@
       {% endfor %}
     </div>
     {% if not view.talents_exact %}<p class="muted tiny">{{ t('char.talents_inexact') }}</p>{% endif %}
+    {% if latest %}<p class="small"><a class="button ghost small-btn" href="/p/{{ profile.uid }}/calculator?c={{ key|urlencode }}">{{ t('calc.from_char') }}</a></p>{% endif %}
 
     <h2>{{ t('char.stats') }}</h2>
     <dl class="stats">

@@ -16,6 +16,8 @@ from .artifact_search import SearchError, search
 from .artifacts import match_artifacts, worn_pieces
 from .enka import server_of
 from .good import export_good as good_export
+from .materials import SECTIONS, family_index, inventory_groups, tier_maxima
+from .planner import PlanError, Planner, find_avatar, find_weapon
 from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import current_grants
@@ -49,6 +51,11 @@ list_artifacts good_import set). That file is from the date it was imported; cha
 For artifacts, decide which substats matter for the character yourself and pass them to list_artifacts as
 required/useful; it filters and counts rolls but knows nothing about characters. get_build shows what a
 character wears now.
+Lock state exists only in GOOD files: a worn piece the file doesn't have is `lock: "unknown"`. Before you
+suggest discarding pieces, filter with list_artifacts lock and never treat unknown as safe to discard.
+Materials are only known from the GOOD import (list_inventory, get_build `materials`). For what an upgrade
+costs, call upgrade_cost instead of adding up costs yourself; it works for characters and weapons the user
+doesn't own too.
 """
 
 
@@ -162,16 +169,18 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
 
     @mcp.tool(annotations=read_only)
     @_friendly
-    def list_characters(profile: str | None = None, tag: str | None = None,
+    def list_characters(profile: str | None = None, tag: list[str] | None = None,
                         rarity: int | None = None) -> dict[str, Any]:
-        """List archived characters with level, constellation, weapon and tags. Optionally filter by tag name
-        and by rarity (5 or 4)."""
+        """List archived characters with level, constellation, weapon and tags. Optionally filter by tags
+        (a list; a character with any of them matches) and by rarity (5 or 4)."""
         profile = profile_for(profile)
-        tag_id = tag_for(profile, tag)["id"] if tag else None
+        wanted = {tag_for(profile, t)["id"] for t in tag or []}
         result = []
-        for item in archive.list_characters(profile["id"], tag_id):
+        for item in archive.list_characters(profile["id"]):
             card = presenter.card(item, "en")
             if rarity is not None and card["rarity"] != rarity:
+                continue
+            if wanted and not wanted & {t["id"] for t in item["tags"]}:
                 continue
             weapon = item["data"].get("weapon") or {}
             wname = presenter.meta.weapon_name(weapon.get("id"), weapon.get("name_hash"), "en").text if weapon else None
@@ -218,6 +227,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
             # Picked element (Manekin, Manekina) from another entry, same as the web page shows.
             build["element"] = element_key(None, {"picked_element": archive.known_element(profile["id"], key)})
         build["note"] = archive.get_note(profile["id"], key) or None
+        build["materials"] = character_materials(profile, item)
         build["profile"] = {"uid": profile["uid"], "nickname": profile["nickname"]}
         return build
 
@@ -273,7 +283,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     def list_artifacts(profile: str | None = None, slot: str | None = None, set: str | None = None,
                        main_stat: list[str] | None = None, required: list[str] | None = None,
                        useful: list[str] | None = None, level: str = "any", where: str = "any", rarity: int = 5,
-                       compare_with: str | None = None) -> dict[str, Any]:
+                       lock: list[str] | None = None, compare_with: str | None = None) -> dict[str, Any]:
         """Find artifacts: pieces the archived characters wear in their latest snapshot, plus the pieces of the
         user's last GOOD import that no snapshot shows (the bag). Without a GOOD import the bag is unknown.
 
@@ -289,6 +299,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         - level: "maxed" (fully upgraded), "not_maxed" (candidates to upgrade) or "any".
         - where: "bag" (nobody wears it, by snapshot or GOOD file), "worn" or "any".
         - rarity: 5 by default.
+        - lock: list of lock states to keep, any of "locked", "unlocked", "unknown". Lock state exists only in
+          GOOD files; Enka and HoYoLAB carry no lock flag. "unknown" = a worn piece not found in the GOOD file.
+          Do not treat it as safe to discard. "unlocked" doesn't include unknown pieces.
         - compare_with: a character name. Shows that character's current pieces and keeps only pieces that
           could beat theirs in the same slot if every remaining upgrade went into `required`/`useful`. Their
           pieces are counted on the rolls of `rarity`. For the Traveler, the element worn now is used.
@@ -296,9 +309,12 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
         Each piece has `useful_lines` (how many substats are in required+useful, e.g. "3/4"), `useful_rolls`
         (their value counted in maximum rolls at that rarity, e.g. CD 21.0 on a 5-star = 2.7) and
         `upgrades_left` (upgrades until fully levelled). Ranked by useful_rolls; with level "not_maxed" by
-        useful_lines first. At most 50 pieces are returned, with the total. Without slot, set, main_stat, required
-        or useful you get a count per set, slot and main stat instead of pieces. `upgrades` (worn pieces only) is how many times
-        each substat was raised after its first roll.
+        useful_lines first. At most 50 pieces are returned, with the total. Without slot, set, main_stat, required,
+        useful or lock you get a count per set, slot and main stat, and `locks` (count per lock state), instead of
+        pieces. `upgrades` (worn pieces only) is how many times each substat was raised after its first roll.
+        Every piece has `lock`. `unactivated` is a piece's hidden fourth substat (GOOD files only): the next
+        upgrade turns it on, so it counts for required/useful and useful_lines, but not for crit value, and
+        that upgrade doesn't raise a substat.
         Examples: best levelled sands for Hu Tao: slot="sands", main_stat=["hp_","em"], required=["cr","cd"],
         useful=["hp_","em"], level="maxed". Which piece to level for someone: required/useful, level="not_maxed",
         where="bag". Could a piece beat Xiao's goblet: slot="goblet", required=[...], level="not_maxed",
@@ -318,7 +334,7 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
             compare = {p["slot"]: p for p in pieces if p.get("holder") and p["holder"]["key"] == key}
         try:
             result = search(pieces, slot=slot, set_name=set, main_stat=main_stat, required=required,
-                            useful=useful, level=level, where=where, rarity=rarity, compare=compare,
+                            useful=useful, level=level, where=where, rarity=rarity, lock=lock, compare=compare,
                             compare_key=key)
         except SearchError as exc:
             raise ArchiveError(str(exc)) from exc
@@ -449,19 +465,172 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
     @_friendly
     def export_good(profile: str | None = None) -> dict[str, Any]:
         """Prepare a GOOD file (importable into Genshin Optimizer) of the latest builds, plus the weapons and
-        artifacts of the user's last GOOD import that no snapshot shows, unequipped. Returns what the file
+        artifacts of the user's last GOOD import that no snapshot shows, unequipped, and its materials. Returns what the file
         holds, what was left out and why, and the path to download it from the web interface. Give the user
         the path; the file itself is too large to pass around."""
         profile = profile_for(profile)
         chars = archive.list_characters(profile["id"])
         free, matched = match_weapons(archive.good_weapons(profile["id"]), chars)
-        bag, locked = match_artifacts(archive.good_artifacts(profile["id"]), worn_pieces(chars))
+        bag, worn_good = match_artifacts(archive.good_artifacts(profile["id"]), worn_pieces(chars))
         good, skipped = good_export(presenter.meta, chars, free, bag,
-                                    {k: bool(w.get("lock")) for k, w in matched.items()}, locked)
+                                    {k: bool(w.get("lock")) for k, w in matched.items()}, worn_good,
+                                    archive.inventory(profile["id"]))
         return {"characters": len(good["characters"]), "weapons": len(good["weapons"]),
-                "artifacts": len(good["artifacts"]), "skipped": skipped,
+                "artifacts": len(good["artifacts"]), "materials": len(good.get("materials") or {}),
+                "skipped": skipped,
                 "download": f"/p/{profile['uid']}/export/good.json",
                 "note": "The path is on the same address as the web interface. If the web interface has a "
                         "password, the user must be signed in."}
+
+    def owned_by_id(profile: dict[str, Any]) -> tuple[dict[str, int], dict[str, dict[str, Any]]]:
+        catalog = presenter.meta.material_by_id("en")
+        inventory = archive.inventory(profile["id"])
+        return {mid: inventory.get(m["key"], 0) for mid, m in catalog.items()}, catalog
+
+    def character_materials(profile: dict[str, Any], item: dict[str, Any]) -> list[dict[str, Any]] | None:
+        """What the character levels and talents use, with the GOOD scan's counts. None without a scan."""
+        if not archive.inventory_info(profile["id"])["uploaded_at"]:
+            return None
+        meta = presenter.meta
+        data = item["data"]
+        ids = meta.items_of("avatar", meta.avatar_yatta_id(data["avatar_id"], data.get("depot")))
+        owned, catalog = owned_by_id(profile)
+        families = family_index(meta.material_families())
+        out = []
+        for mid in ids:
+            fam = [i for i in families.get(mid, [mid]) if i in catalog]
+            maxima = tier_maxima(fam, owned) if len(fam) > 1 else {}
+            row = {"item": (catalog.get(mid) or {}).get("name") or f"#{mid}", "owned": owned.get(mid, 0)}
+            if mid in maxima:
+                row["max_after_crafting"] = maxima[mid]
+            out.append(row)
+        return out
+
+    def owned_names(profile: dict[str, Any]) -> dict[str, str]:
+        """Project Amber character ID -> English name, for the archived characters."""
+        meta = presenter.meta
+        return {meta.avatar_yatta_id(c["data"]["avatar_id"], c["data"].get("depot")): name_of(c)
+                for c in archive.list_characters(profile["id"])}
+
+    @mcp.tool(annotations=read_only)
+    @_friendly
+    def list_inventory(profile: str | None = None, section: str | None = None,
+                       query: str | None = None) -> dict[str, Any]:
+        """Materials from the user's last GOOD import (Enka and HoYoLAB have none).
+
+        Without `section` or `query`: item kinds and quantities per section. `section` is "development"
+        (character and weapon level-up, ascension and talent materials, EXP items) or "materials" (cooking
+        ingredients, local specialties, ores, wood, fish, bait). `query` searches English or Turkish names and
+        returns the whole crafting family, e.g. "slime" or "Freedom". Food, gadgets and quest items are
+        stored for the GOOD export but not listed.
+
+        A family lists its tiers lowest first. `max_after_crafting` is the most of that tier the user could
+        have by crafting every lower tier up 3 to 1. Each tier's maximum is a separate option: don't add them
+        up. Random refunds from character passives and conversions with Dust of Azoth are not counted.
+        With a section or query, `used_by` lists the archived characters that use any tier of the family.
+        """
+        profile = profile_for(profile)
+        meta = presenter.meta
+        info = archive.inventory_info(profile["id"])
+        if not info["uploaded_at"]:
+            return {"good_import": None, "note": "No GOOD material scan yet; the user can upload one in the web interface."}
+        if section is not None and section not in SECTIONS:
+            raise ArchiveError(f"invalid_section: {section!r}. Use one of: {', '.join(SECTIONS)}")
+        groups = inventory_groups(meta, archive.inventory(profile["id"]), "en", section, query)
+        if not section and not query:
+            counts = {s: {"kinds": sum(1 for g in groups if g["section"] == s for t in g["tiers"] if t["owned"]),
+                          "quantity": sum(t["owned"] for g in groups if g["section"] == s for t in g["tiers"])}
+                      for s in SECTIONS}
+            return {"good_import": info["uploaded_at"], "sections": counts,
+                    "hint": "Give section or query to get the items."}
+        users = meta.used_by("avatar")
+        names = owned_names(profile)
+        out = []
+        for g in groups:
+            entry: dict[str, Any] = {"section": g["section"], "tiers": [
+                {"item": t["name"], "rarity": t["rarity"], "owned": t["owned"],
+                 **({"max_after_crafting": t["max"]} if t["max"] is not None else {})} for t in g["tiers"]]}
+            used = sorted({names[a] for i in g["ids"] for a in users.get(i, []) if a in names})
+            entry["used_by"] = used
+            out.append(entry)
+        return {"good_import": info["uploaded_at"], "families": out}
+
+    @mcp.tool(annotations=read_only)
+    @_friendly
+    async def upgrade_cost(profile: str | None = None, character: str | None = None, target_level: int | None = None,
+                           ascended: bool = False, target_talents: list[int] | None = None,
+                           weapon: str | None = None, weapon_target_level: int | None = None,
+                           weapon_ascended: bool = False, weapon_level: int | None = None,
+                           weapon_ascension: int | None = None) -> dict[str, Any]:
+        """Materials, EXP items and Mora to upgrade a character and/or a weapon, with what the user has.
+
+        - character: English or Turkish name. An archived character starts from its latest snapshot (level,
+          ascension, talents); any other character from level 1 with talents at 1.
+        - target_level: 1-90, or 95/100 (Masterless Stella Fortuna, no EXP or Mora). At a cap (20, 40...80)
+          the character isn't ascended unless `ascended` is true (80 with ascended = 80/90).
+        - target_talents: [normal, skill, burst] base levels up to 10, without constellation bonus.
+        - weapon: English or Turkish name; any weapon, owned or not. Without it, an archived character's
+          equipped weapon is used when weapon_target_level is given. A weapon starts at the equipped copy's
+          level, else at weapon_level/weapon_ascension (defaults 1 and 0). For a bag copy, pass its level and
+          ascension from list_weapons.
+
+        Each item has `required`, `owned`, `crafted` (made from lower tiers of the same family, 3 to 1, each
+        item used once) and `missing`. `owned` is from the last GOOD import (null without one; Masterless
+        Stella Fortuna isn't in GOOD files, so its count is unknown). The user's Mora balance is unknown;
+        `mora` is what the upgrade costs. EXP items are counted biggest first.
+        """
+        profile = profile_for(profile)
+        meta = presenter.meta
+        planner = Planner(archive, presenter)
+        parts, out = [], {}
+        held = None
+        try:
+            if character:
+                key = archive.find_char_key(profile["id"], character)
+                avatar = None if key else find_avatar(meta, character)
+                if not key and not avatar:
+                    raise ArchiveError(f"character_not_found: {character}")
+                state = await planner.character_state(profile["id"], char_key=key, avatar=avatar)
+                held = state.get("weapon")
+                if target_level is not None or target_talents is not None:
+                    level = target_level or state["level"]
+                    phase = None
+                    if ascended:
+                        caps = [p["cap"] for p in state["info"]["promote"]]
+                        phase = caps.index(level) + 1 if level in caps[:-1] else None
+                    cost = planner.cost(state, "avatar", level, phase, target_talents)
+                    parts.append(cost)
+                    out["character"] = {"owned": state["owned"], "from": {"level": state["level"],
+                                        "ascension": state["phase"], "talents": state["talents"]},
+                                        "to": {"level": level, "talents": target_talents or state["talents"]},
+                                        "exp": cost["exp"], "mora": cost["mora"]}
+            weapon_id = find_weapon(meta, weapon) if weapon else (str(held["id"]) if held and weapon_target_level else None)
+            if weapon and not weapon_id:
+                raise ArchiveError(f"weapon_not_found: {weapon}")
+            if weapon_id and weapon_target_level is not None:
+                same = bool(held) and str(held.get("id")) == weapon_id and weapon_level is None
+                wstate = await planner.weapon_state(weapon_id, held.get("level") if same else weapon_level,
+                                                    held.get("ascension") if same else weapon_ascension)
+                phase = None
+                if weapon_ascended:
+                    caps = [p["cap"] for p in wstate["info"]["promote"]]
+                    phase = caps.index(weapon_target_level) + 1 if weapon_target_level in caps[:-1] else None
+                cost = planner.cost(wstate, "weapon", weapon_target_level, phase)
+                parts.append(cost)
+                out["weapon"] = {"weapon": meta.weapon_name(weapon_id, None, "en").text, "from": {
+                    "level": wstate["level"], "ascension": wstate["phase"]}, "to": weapon_target_level,
+                    "exp": cost["exp"], "mora": cost["mora"]}
+        except PlanError as exc:
+            raise ArchiveError(str(exc)) from exc
+        if not parts:
+            raise ArchiveError("nothing_to_calculate: give character with target_level or target_talents, "
+                               "and/or weapon with weapon_target_level")
+        rows = planner.rows(profile["id"], parts, "en")
+        out["mora"] = rows["mora"]
+        out["items"] = [{"item": r["name"], "required": r["required"],
+                         "owned": r["owned"] if r["known"] else None, "crafted": r["crafted"],
+                         "missing": r["missing"] if r["known"] else None} for r in rows["rows"]]
+        out["good_import"] = rows["inventory_at"]
+        return out
 
     return mcp

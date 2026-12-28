@@ -1,7 +1,7 @@
 {# Profile header and section links, shared by every profile page. #}
 {% macro profile_nav(profile, section) %}
 <nav class="profile-nav" aria-label="{{ t('nav.profile') }}">
-  {% for key, href in [('summary', ''), ('characters', '/characters'), ('weapons', '/weapons'), ('artifacts', '/artifacts'), ('tags', '/tags')] %}
+  {% for key, href in [('summary', ''), ('characters', '/characters'), ('weapons', '/weapons'), ('artifacts', '/artifacts'), ('inventory', '/inventory'), ('calculator', '/calculator'), ('tags', '/tags')] %}
   <a href="/p/{{ profile.uid }}{{ href }}"{% if key == section %} class="active" aria-current="page"{% endif %}>{{ t('section.' ~ key) }}</a>
   {% endfor %}
 </nav>

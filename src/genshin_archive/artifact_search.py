@@ -17,6 +17,7 @@ SUBSTATS = ("hp", "atk", "def", "hp_", "atk_", "def_", "em", "er", "cr", "cd")
 MAIN_STATS = ("hp", "atk", "hp_", "atk_", "def_", "em", "er", "cr", "cd", "heal", "physical_dmg", "pyro_dmg",
               "hydro_dmg", "anemo_dmg", "electro_dmg", "cryo_dmg", "geo_dmg", "dendro_dmg")
 LEVELS = ("maxed", "not_maxed", "any")
+LOCKS = ("locked", "unlocked", "unknown")
 WHERE = ("bag", "worn", "any")
 MAX_RESULTS = 50
 
@@ -78,10 +79,24 @@ def is_maxed(piece: dict[str, Any]) -> bool:
     return (piece.get("level") or 0) >= MAX_LEVEL.get(piece.get("rarity") or 5, 20)
 
 
-def subs_of(piece: dict[str, Any]) -> dict[str, float]:
-    """Substat key -> value, from an artifact view (presenter.artifact_view)."""
+def subs_of(piece: dict[str, Any], hidden: bool = True) -> dict[str, float]:
+    """Substat key -> value, from an artifact view (presenter.artifact_view). With `hidden`, the unactivated
+    fourth substat counts too: it is known and the next upgrade turns it on."""
+    out = {s["key"]: float(sub.get("value") or 0)
+           for s, sub in zip(piece.get("subs_view", []), piece.get("subs", []), strict=False) if s.get("key")}
+    if hidden:
+        out.update(hidden_of(piece))
+    return out
+
+
+def hidden_of(piece: dict[str, Any]) -> dict[str, float]:
     return {s["key"]: float(sub.get("value") or 0)
-            for s, sub in zip(piece.get("subs_view", []), piece.get("subs", []), strict=False) if s.get("key")}
+            for s, sub in zip(piece.get("hidden_view", []), piece.get("hidden", []), strict=False) if s.get("key")}
+
+
+def free_upgrades(piece: dict[str, Any]) -> int:
+    """Upgrades that can still raise a substat: with an unactivated line, the first one only turns it on."""
+    return max(0, upgrades_left(piece) - (1 if piece.get("hidden") else 0))
 
 
 def score(piece: dict[str, Any], stats: list[str], rarity: int | None = None) -> tuple[int, float]:
@@ -113,20 +128,31 @@ def compact(piece: dict[str, Any], stats: list[str]) -> dict[str, Any]:
     worn_by, source = holder_of(piece)
     out: dict[str, Any] = {
         "slot": piece["slot"], "set": piece["set_name"], "rarity": piece.get("rarity"), "level": piece.get("level"),
-        "main": piece["main_key"], "subs": {k: round(v, 1) for k, v in subs_of(piece).items()},
+        "main": piece["main_key"], "subs": {k: round(v, 1) for k, v in subs_of(piece, hidden=False).items()},
+        "lock": piece.get("lock_state") or "unknown",
     }
+    hidden = hidden_of(piece)
+    if hidden:
+        out["unactivated"] = {k: round(v, 1) for k, v in hidden.items()}
     ups = {s["key"]: s["upgrades"] for s in piece.get("subs_view", []) if s.get("upgrades") is not None}
     if ups:
         out["upgrades"] = ups
     if stats:
         lines, rolls = score(piece, stats)
-        out["useful_lines"] = f"{lines}/{len(piece.get('subs') or [])}"
+        out["useful_lines"] = f"{lines}/{len(piece.get('subs') or []) + len(hidden)}"
         out["useful_rolls"] = round(rolls, 1)
     out["upgrades_left"] = upgrades_left(piece)
     out["worn_by"] = worn_by
     if source:
         out["worn_by_source"] = source
     return out
+
+
+def lock_counts(pieces: list[dict[str, Any]]) -> dict[str, int]:
+    counts = dict.fromkeys(LOCKS, 0)
+    for p in pieces:
+        counts[p.get("lock_state") or "unknown"] += 1
+    return counts
 
 
 def summary(pieces: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]]:
@@ -140,13 +166,15 @@ def summary(pieces: list[dict[str, Any]]) -> dict[str, dict[str, dict[str, int]]
 
 def search(pieces: list[dict[str, Any]], *, slot: str | None = None, set_name: str | None = None,
            main_stat: list[str] | None = None, required: list[str] | None = None, useful: list[str] | None = None,
-           level: str = "any", where: str = "any", rarity: int = 5,
+           level: str = "any", where: str = "any", rarity: int = 5, lock: list[str] | None = None,
            compare: dict[str, dict[str, Any]] | None = None, compare_key: str | None = None) -> dict[str, Any]:
-    """Filter and rank artifact views. `compare` is the compared character's pieces by slot."""
+    """Filter and rank artifact views. `compare` is the compared character's pieces by slot. `lock` keeps
+    pieces in any of the given lock states."""
     mains, req, use = check(slot, main_stat, required, useful, level, where, rarity)
+    locks = _keys(lock, LOCKS, "lock")
     stats = req + use
     slot = slot.strip().lower() if slot else None
-    filtered = any([slot, set_name, mains, stats, compare is not None])
+    filtered = any([slot, set_name, mains, stats, locks, compare is not None])
     if compare is not None and not stats:
         raise SearchError("compare_with needs required or useful: the stats to compare on")
     min_lines = 0 if req or not use else min(2, len(use))
@@ -159,6 +187,8 @@ def search(pieces: list[dict[str, Any]], *, slot: str | None = None, set_name: s
         if set_name and set_name.strip().casefold() not in p["set_name"].casefold():
             return False
         if mains and p["main_key"] not in mains:
+            return False
+        if locks and (p.get("lock_state") or "unknown") not in locks:
             return False
         if level != "any" and is_maxed(p) != (level == "maxed"):
             return False
@@ -183,11 +213,11 @@ def search(pieces: list[dict[str, Any]], *, slot: str | None = None, set_name: s
                                    for s, p in compare.items() if not slot or s == slot}
         # Kept only if every remaining upgrade going into the asked-for stats would pass the current piece.
         found = [p for p in found if p["slot"] not in current
-                 or round(score(p, stats)[1], 1) + upgrades_left(p) > current[p["slot"]]]
+                 or round(score(p, stats)[1], 1) + free_upgrades(p) > current[p["slot"]]]
     if not filtered:
-        return {"total": len(found), "summary": summary(found),
-                "hint": "No slot, set, main_stat, required or useful given, so this is a count per set, slot and "
-                        "main stat (where, level and rarity are applied). Give one of those to get the pieces."}
+        return {"total": len(found), "summary": summary(found), "locks": lock_counts(found),
+                "hint": "No slot, set, main_stat, required, useful or lock given, so this is a count per set, slot "
+                        "and main stat (where, level and rarity are applied). Give one of those to get the pieces."}
 
     if level == "not_maxed":
         def order(p: dict[str, Any]) -> tuple[Any, ...]:

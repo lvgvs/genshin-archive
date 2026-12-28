@@ -11,6 +11,7 @@ marks the item as unresolved. Files are cached on disk and refreshed when older 
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import time
@@ -26,7 +27,23 @@ from .good_keys import GoodKeys, parse_go_keys
 log = logging.getLogger(__name__)
 
 LANGS = ("en", "tr")
-YATTA_KINDS = ("avatar", "weapon", "reliquary")
+YATTA_KINDS = ("avatar", "weapon", "reliquary", "material")
+# Item types whose tiers craft 3 to 1 (Project Amber's names); their recipes are read once and kept.
+CRAFT_TYPES = ("characterandWeaponEnhancementMaterial", "characterTalentMaterial", "weaponAscensionMaterial",
+               "characterAscensionMaterial")
+STATIC = Path(__file__).parent / "data" / "static.json"
+# Not in Project Amber's material list. Names: Fandom item pages (English) and the game (Turkish).
+FIXED_ITEMS = (
+    {"id": "105002", "key": "SanctifyingUnction", "rarity": 3, "name": {"en": "Sanctifying Unction", "tr": "Kutsal Yağ"}},
+    {"id": "105004", "key": "SanctifyingEssence", "rarity": 4, "name": {"en": "Sanctifying Essence", "tr": "Kutsal Öz"}},
+    {"id": "104300", "key": "MasterlessStellaFortuna", "rarity": 5,
+     "name": {"en": "Masterless Stella Fortuna", "tr": "Sahipsiz Yaşam Yıldızı"}},
+)
+MORA_ICON = "UI_ItemIcon_202"
+
+
+def load_static() -> dict[str, Any]:
+    return json.loads(STATIC.read_text(encoding="utf-8"))
 RARITY = {"QUALITY_ORANGE": 5, "QUALITY_ORANGE_SP": 5, "QUALITY_PURPLE": 4}
 TRAVELER_IDS = {"10000005", "10000007"}
 
@@ -60,6 +77,43 @@ def _icons_from_side(side: str | None) -> tuple[str | None, str | None]:
         return None, None
     suffix = side.split("_Side_", 1)[1]
     return f"UI_AvatarIcon_{suffix}", f"UI_Gacha_AvatarImg_{suffix}"
+
+
+def craft_source(item_id: str, recipe: Any, items: dict[str, Any]) -> str | None:
+    """The lower tier an item is crafted from: a recipe with one ingredient, three of it, one rank lower and
+    of the same type. Conversions between elements (one gem plus Dust of Azoth) don't count."""
+    me = items.get(str(item_id)) or {}
+    for ingredients in (recipe or {}).values():
+        if not isinstance(ingredients, dict) or len(ingredients) != 1:
+            continue
+        (src, info), = ingredients.items()
+        other = items.get(str(src)) or {}
+        if ((info or {}).get("count") == 3 and other.get("type") == me.get("type")
+                and (other.get("rank") or 0) + 1 == (me.get("rank") or 0)):
+            return str(src)
+    return None
+
+
+def _items(raw: Any) -> dict[str, int]:
+    return {str(k): int(v) for k, v in (raw or {}).items()}
+
+
+def parse_costs(kind: str, data: dict[str, Any]) -> dict[str, Any]:
+    """The parts of a Project Amber character or weapon page the cost calculator needs."""
+    promote = [{"phase": int(p.get("promoteLevel") or 0), "cap": int(p.get("unlockMaxLevel") or 0),
+                "items": _items(p.get("costItems")), "mora": int(p.get("coinCost") or 0)}
+               for p in (data.get("upgrade") or {}).get("promote") or []]
+    info: dict[str, Any] = {"rarity": data.get("rank"), "promote": sorted(promote, key=lambda p: p["phase"])}
+    if kind == "avatar":
+        talents = []
+        for key in sorted((data.get("talent") or {}), key=lambda k: int(k) if str(k).isdigit() else 99):
+            levels = (data["talent"][key] or {}).get("promote") or {}
+            if not any((v or {}).get("costItems") for v in levels.values()):
+                continue
+            talents.append({str(lv): {"items": _items((v or {}).get("costItems")), "mora": int((v or {}).get("coinCost") or 0)}
+                            for lv, v in levels.items() if (v or {}).get("costItems")})
+        info["talents"] = talents[:3]
+    return info
 
 
 class MetaStore:
@@ -99,8 +153,13 @@ class MetaStore:
             for kind in YATTA_KINDS:
                 self.yatta[(lang, kind)] = self._read(f"yatta_{lang}_{kind}.json") or {}
         self.weapon_types = {lang: self._read(f"yatta_{lang}_weapon_types.json") or {} for lang in LANGS}
+        self.material_types = {lang: self._read(f"yatta_{lang}_material_types.json") or {} for lang in LANGS}
         self.state = self._read("state.json") or {}
         self.good_keys = GoodKeys(self._read("good_keys.json"))
+        self.upgrade_items = self._read("yatta_static_upgrade.json") or {}
+        self.recipes: dict[str, str | None] = self._read("yatta_recipes.json") or {}
+        self.costs: dict[str, Any] = self._read("yatta_costs.json") or {}
+        self._materials: dict[str, list[dict[str, Any]]] = {}
 
     def is_stale(self) -> bool:
         fetched = self.state.get("fetched_at")
@@ -108,6 +167,8 @@ class MetaStore:
             return True
         if self.yatta.get(("en", "weapon")) and not all(self.weapon_types.values()):
             return True  # files from before weapon types were saved: fetch once more
+        if not self.yatta.get(("en", "material")) or not self.upgrade_items:
+            return True  # files from before 3.0.0 had no materials: fetch once more
         if not self.pfps and not self.state.get("pfps_tried"):
             return True  # files from before profile pictures were read (1.2.0): fetch once more
         return time.time() - fetched > self.settings.meta_max_age_hours * 3600
@@ -158,8 +219,8 @@ class MetaStore:
                 try:
                     body = (await get_json(url)).get("data", {})
                     self._write(f"yatta_{lang}_{kind}.json", body.get("items", {}))
-                    if kind == "weapon" and isinstance(body.get("types"), dict):
-                        self._write(f"yatta_{lang}_weapon_types.json", body["types"])
+                    if kind in ("weapon", "material") and isinstance(body.get("types"), dict):
+                        self._write(f"yatta_{lang}_{kind}_types.json", body["types"])
                 except (httpx.HTTPError, ValueError, AttributeError) as exc:
                     errors.append(f"yatta {lang}/{kind}: {exc}")
         try:
@@ -168,6 +229,13 @@ class MetaStore:
                 self._write("yatta_reliquary_curve.json", curve)
         except (httpx.HTTPError, ValueError, AttributeError) as exc:
             errors.append(f"yatta reliquary curve: {exc}")
+        try:
+            body = (await get_json(f"{self.settings.yatta_base}/api/v2/static/upgrade")).get("data")
+            if isinstance(body, dict) and body.get("avatar"):
+                self._write("yatta_static_upgrade.json", body)
+        except (httpx.HTTPError, ValueError, AttributeError) as exc:
+            errors.append(f"yatta upgrade items: {exc}")
+        errors += await self._refresh_recipes(get_json)
         try:
             texts = []
             for name in ("character", "weapon", "artifact"):
@@ -186,6 +254,110 @@ class MetaStore:
         self._write("state.json", {"fetched_at": time.time(), "errors": errors, "pfps_tried": True})
         self.load()
         return self.status()
+
+    async def _refresh_recipes(self, get_json) -> list[str]:
+        """Which lower tier each craftable item is made from (3 to 1). One request per new item, kept on disk."""
+        items = self._read("yatta_en_material.json") or {}
+        recipes = self._read("yatta_recipes.json") or {}
+        todo = [k for k, v in items.items() if v.get("type") in CRAFT_TYPES and (v.get("rank") or 0) >= 2
+                and k not in recipes]
+        sem = asyncio.Semaphore(4)
+        failed = 0
+
+        async def one(item_id: str) -> None:
+            nonlocal failed
+            async with sem:
+                try:
+                    data = (await get_json(f"{self.settings.yatta_base}/api/v2/en/material/{item_id}")).get("data") or {}
+                except (httpx.HTTPError, ValueError, AttributeError):
+                    failed += 1
+                    return
+            recipes[item_id] = craft_source(item_id, data.get("recipe"), items)
+
+        await asyncio.gather(*(one(k) for k in todo))
+        self._write("yatta_recipes.json", recipes)
+        return [f"yatta recipes: {failed} items failed"] if failed else []
+
+    async def cost_info(self, client: httpx.AsyncClient, kind: str, yatta_id: str) -> dict[str, Any] | None:
+        """Ascension, talent and refinement costs of one character or weapon, from Project Amber, kept on disk."""
+        key = f"{kind}:{yatta_id}"
+        if key in self.costs:
+            return self.costs[key]
+        try:
+            r = await client.get(f"{self.settings.yatta_base}/api/v2/en/{kind}/{yatta_id}",
+                                 headers={"User-Agent": self.settings.user_agent}, timeout=60)
+            r.raise_for_status()
+            data = r.json().get("data") or {}
+            info = parse_costs(kind, data)
+        except (httpx.HTTPError, ValueError, AttributeError, KeyError, TypeError):
+            return None
+        self.costs[key] = info
+        self._write("yatta_costs.json", self.costs)
+        return info
+
+    def avatar_yatta_id(self, avatar_id: str, depot: int | None) -> str:
+        """Project Amber lists each Traveler element on its own: 10000005-anemo."""
+        if str(avatar_id) in TRAVELER_IDS:
+            from .presenter import element_key
+
+            element = element_key(self.character(avatar_id, depot).element)
+            if element:
+                return f"{avatar_id}-{element}"
+        return str(avatar_id)
+
+    # ----------------------------------------------------------- materials
+
+    def material_catalog(self, lang: str) -> list[dict[str, Any]]:
+        """Every material the app can name: Project Amber's list, the bundled fish and bait table and the
+        fixed items. Each has its GOOD key."""
+        if lang in self._materials:
+            return self._materials[lang]
+        from .good import good_key
+
+        local = self.yatta.get((lang, "material"), {})
+        result: dict[str, dict[str, Any]] = {}
+        for mid, m in self.yatta.get(("en", "material"), {}).items():
+            if not m.get("name"):
+                continue
+            key = good_key(m["name"])
+            result.setdefault(key, {"id": str(mid), "key": key, "name": (local.get(str(mid)) or {}).get("name") or m["name"],
+                                    "type": m.get("type"), "rarity": m.get("rank"), "icon": m.get("icon")})
+        static = load_static()
+        extra = [dict(i, type=i["kind"]) for i in static["items"]] + [dict(i, type="fixed") for i in FIXED_ITEMS]
+        for item in extra:
+            result.setdefault(item["key"], {"id": item["id"], "key": item["key"], "name": item["name"][lang],
+                                            "type": item["type"], "rarity": item["rarity"],
+                                            "icon": f"UI_ItemIcon_{item['id']}"})
+        self._materials[lang] = list(result.values())
+        return self._materials[lang]
+
+    def material_by_id(self, lang: str) -> dict[str, dict[str, Any]]:
+        return {m["id"]: m for m in self.material_catalog(lang)}
+
+    def material_families(self) -> list[list[str]]:
+        """Tiers that craft 3 to 1, lowest first, as item IDs."""
+        made_from = {k: v for k, v in self.recipes.items() if v}
+        lower = set(made_from.values())
+        families = []
+        for top in made_from:
+            if top in lower:
+                continue
+            chain = [top]
+            while chain[-1] in made_from:
+                chain.append(made_from[chain[-1]])
+            families.append(chain[::-1])
+        return sorted(families, key=lambda f: int(f[0]) if f[0].isdigit() else 0)
+
+    def used_by(self, kind: str) -> dict[str, list[str]]:
+        """Item ID -> character (or weapon) IDs that use it, from Project Amber's upgrade list."""
+        result: dict[str, list[str]] = {}
+        for owner, entry in (self.upgrade_items.get(kind) or {}).items():
+            for item in entry.get("items") or {}:
+                result.setdefault(str(item), []).append(str(owner))
+        return result
+
+    def items_of(self, kind: str, yatta_id: str) -> list[str]:
+        return [str(i) for i in ((self.upgrade_items.get(kind) or {}).get(str(yatta_id)) or {}).get("items") or {}]
 
     async def promote_info(self, client: httpx.AsyncClient, avatar_id: str) -> tuple[dict[str, Any] | None,
                                                                                      dict[str, Any]]:

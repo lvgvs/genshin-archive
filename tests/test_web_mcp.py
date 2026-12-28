@@ -134,7 +134,8 @@ def test_mcp_tools_in_process(settings, transport):
                 names = {t.name for t in (await c.list_tools()).tools}
                 assert names == {"list_profiles", "list_characters", "get_build", "get_build_history", "list_tags",
                                  "refresh_profile", "tag_character", "untag_character", "export_good", "list_weapons",
-                                 "list_artifacts", "create_tag", "update_tag", "delete_tag"}
+                                 "list_artifacts", "create_tag", "update_tag", "delete_tag", "list_inventory",
+                                 "upgrade_cost"}
                 arts = json.loads((await c.call_tool("list_artifacts", {"slot": "flower"})).content[0].text)
                 assert arts["total"] >= 1 and all(a["slot"] == "flower" and a["worn_by"] for a in arts["artifacts"])
                 assert any(a.get("upgrades") for a in arts["artifacts"])

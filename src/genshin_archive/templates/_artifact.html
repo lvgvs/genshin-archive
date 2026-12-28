@@ -1,7 +1,10 @@
 {% macro artifact_card(a, uid=None) %}
 <div class="artifact r{{ a.rarity or 0 }}">
   <div class="art-head">
-    <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+    <div class="art-icon">
+      <img src="/img/{{ a.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">
+      {% if a.lock_mark == 'locked' %}<span class="lock-mark" title="{{ t('lock.locked') }}" role="img" aria-label="{{ t('lock.locked') }}"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 7V5.2a3.5 3.5 0 0 1 7 0V7" fill="none" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="currentColor"/></svg></span>{% elif a.lock_mark == 'unknown' %}<span class="lock-mark unknown" title="{{ t('art.lock_unknown_hint') }}" role="img" aria-label="{{ t('lock.unknown') }}">?</span>{% endif %}
+    </div>
     <div>
       {% set words = t('slot.' ~ a.slot).split(' ') %}<div class="muted tiny">{{ words[:-1]|join(' ') }} <span class="nowrap">{{ words[-1] }} · +{{ a.level }}</span></div>
       <div class="item-name small">{{ a.set_name }}{% if not a.resolved %} <span class="warn">?</span>{% endif %}</div>
@@ -10,6 +13,7 @@
   <div class="main-stat"><span>{{ t('stat.' ~ a.main_key) }}</span><strong>{{ a.main_text }}</strong></div>
   <ul class="subs">
     {% for s in a.subs_view %}<li><span>{{ t('stat.' ~ s.key) }}{% if s.upgrades %} <span class="ups" title="{{ t('char.upgrades', n=s.upgrades) }}" aria-label="{{ t('char.upgrades', n=s.upgrades) }}">{{ '•' * s.upgrades }}</span>{% endif %}</span><span>{{ s.text }}</span></li>{% endfor %}
+    {% for s in a.hidden_view %}<li class="hidden-sub" title="{{ t('art.unactivated') }}"><span>{{ t('stat.' ~ s.key) }}</span><span>{{ s.text }}</span></li>{% endfor %}
   </ul>
   <div class="muted tiny">CV {{ a.cv }}</div>
   {% if a.holder and uid %}<div class="tiny holder"><a href="/p/{{ uid }}/c/{{ a.holder.key }}">{{ a.holder.character }}</a>{% if not a.holder.in_showcase %} <span class="muted">· {{ a.holder.fetched_at|localdate }}</span>{% endif %}</div>{% endif %}

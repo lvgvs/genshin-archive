@@ -1,0 +1,373 @@
+{
+ "response": 200,
+ "data": {
+  "types": {
+   "forgingOre": "Forging Ore",
+   "cookingIngredient": "Cooking Ingredient",
+   "material": "Material",
+   "localSpecialtyMondstadt": "Local Specialty (Mondstadt)",
+   "localSpecialtyLiyue": "Local Specialty (Liyue)",
+   "localSpecialtyInazuma": "Local Specialty (Inazuma)",
+   "localSpecialtySumeru": "Local Specialty (Sumeru)",
+   "localSpecialtyFontaine": "Local Specialty (Fontaine)",
+   "localSpecialtyNatlan": "Local Specialty (Natlan)",
+   "localSpecialtyNodKrai": "Local Specialty (Nod-Krai)",
+   "localSpecialtySnezhnaya": "Local Specialty (Snezhnaya)",
+   "potion": "Potion",
+   "characterLevelUpMaterial": "Character Level-Up Material",
+   "characterAscensionMaterial": "Character Ascension Material",
+   "weaponAscensionMaterial": "Weapon Ascension Material",
+   "characterandWeaponEnhancementMaterial": "Character and Weapon Enhancement Material",
+   "questItem": "Quest Item",
+   "characterTalentMaterial": "Character Talent Material",
+   "adventureItem": "Adventure Item",
+   "consumable": "Consumable",
+   "gadget": "Gadget",
+   "systemAccess": "System Access",
+   "increasesFriendship": "Increases Friendship",
+   "specialCurrency": "Special Currency",
+   "commonCurrency": "Common Currency",
+   "superiorVoucher": "Superior Voucher",
+   "commonVoucher": "Common Voucher",
+   "limitedWishingItem": "Limited Wishing Item",
+   "wishingItem": "Wishing Item",
+   "cityStatesSigil": "City States Sigil",
+   "characterEXPMaterial": "Character EXP Material",
+   "weaponEnhancementMaterial": "Weapon Enhancement Material",
+   "challengeResultItem": "Challenge Result Item",
+   "windGlider": "Wind Glider"
+  },
+  "items": {
+   "100029": {
+    "id": 100029,
+    "name": "Silk Flower",
+    "type": "localSpecialtyLiyue",
+    "recipe": null,
+    "mapMark": true,
+    "icon": "UI_ItemIcon_100029",
+    "rank": 1,
+    "route": "Silk Flower"
+   },
+   "101201": {
+    "id": 101201,
+    "name": "Onikabuto",
+    "type": "localSpecialtyInazuma",
+    "recipe": null,
+    "mapMark": true,
+    "icon": "UI_ItemIcon_101201",
+    "rank": 1,
+    "route": "Onikabuto"
+   },
+   "104001": {
+    "id": 104001,
+    "name": "Wanderer's Advice",
+    "type": "characterEXPMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104001",
+    "rank": 2,
+    "route": "Wanderer's Advice"
+   },
+   "104002": {
+    "id": 104002,
+    "name": "Adventurer's Experience",
+    "type": "characterEXPMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104002",
+    "rank": 3,
+    "route": "Adventurer's Experience"
+   },
+   "104003": {
+    "id": 104003,
+    "name": "Hero's Wit",
+    "type": "characterEXPMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104003",
+    "rank": 4,
+    "route": "Hero's Wit"
+   },
+   "104011": {
+    "id": 104011,
+    "name": "Enhancement Ore",
+    "type": "weaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104011",
+    "rank": 1,
+    "route": "Enhancement Ore"
+   },
+   "104012": {
+    "id": 104012,
+    "name": "Fine Enhancement Ore",
+    "type": "weaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104012",
+    "rank": 2,
+    "route": "Fine Enhancement Ore"
+   },
+   "104013": {
+    "id": 104013,
+    "name": "Mystic Enhancement Ore",
+    "type": "weaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104013",
+    "rank": 3,
+    "route": "Mystic Enhancement Ore"
+   },
+   "104111": {
+    "id": 104111,
+    "name": "Agnidus Agate Sliver",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104111",
+    "rank": 2,
+    "route": "Agnidus Agate Sliver"
+   },
+   "104112": {
+    "id": 104112,
+    "name": "Agnidus Agate Fragment",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104112",
+    "rank": 3,
+    "route": "Agnidus Agate Fragment"
+   },
+   "104113": {
+    "id": 104113,
+    "name": "Agnidus Agate Chunk",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104113",
+    "rank": 4,
+    "route": "Agnidus Agate Chunk"
+   },
+   "104114": {
+    "id": 104114,
+    "name": "Agnidus Agate Gemstone",
+    "type": "characterAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104114",
+    "rank": 5,
+    "route": "Agnidus Agate Gemstone"
+   },
+   "104201": {
+    "id": 104201,
+    "name": "Dust of Azoth",
+    "type": "consumable",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104201",
+    "rank": 2,
+    "route": "Dust of Azoth"
+   },
+   "104313": {
+    "id": 104313,
+    "name": "Teachings of Diligence",
+    "type": "characterTalentMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104313",
+    "rank": 2,
+    "route": "Teachings of Diligence"
+   },
+   "104314": {
+    "id": 104314,
+    "name": "Guide to Diligence",
+    "type": "characterTalentMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104314",
+    "rank": 3,
+    "route": "Guide to Diligence"
+   },
+   "104315": {
+    "id": 104315,
+    "name": "Philosophies of Diligence",
+    "type": "characterTalentMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104315",
+    "rank": 4,
+    "route": "Philosophies of Diligence"
+   },
+   "104319": {
+    "id": 104319,
+    "name": "Crown of Insight",
+    "type": "characterTalentMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_104319",
+    "rank": 5,
+    "route": "Crown of Insight"
+   },
+   "112029": {
+    "id": 112029,
+    "name": "Hunter's Sacrificial Knife",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112029",
+    "rank": 2,
+    "route": "Hunter's Sacrificial Knife"
+   },
+   "112030": {
+    "id": 112030,
+    "name": "Agent's Sacrificial Knife",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112030",
+    "rank": 3,
+    "route": "Agent's Sacrificial Knife"
+   },
+   "112031": {
+    "id": 112031,
+    "name": "Inspector's Sacrificial Knife",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112031",
+    "rank": 4,
+    "route": "Inspector's Sacrificial Knife"
+   },
+   "112032": {
+    "id": 112032,
+    "name": "Recruit's Insignia",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112032",
+    "rank": 1,
+    "route": "Recruit's Insignia"
+   },
+   "112033": {
+    "id": 112033,
+    "name": "Sergeant's Insignia",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112033",
+    "rank": 2,
+    "route": "Sergeant's Insignia"
+   },
+   "112034": {
+    "id": 112034,
+    "name": "Lieutenant's Insignia",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112034",
+    "rank": 3,
+    "route": "Lieutenant's Insignia"
+   },
+   "112038": {
+    "id": 112038,
+    "name": "Whopperflower Nectar",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112038",
+    "rank": 1,
+    "route": "Whopperflower Nectar"
+   },
+   "112039": {
+    "id": 112039,
+    "name": "Shimmering Nectar",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112039",
+    "rank": 2,
+    "route": "Shimmering Nectar"
+   },
+   "112040": {
+    "id": 112040,
+    "name": "Energy Nectar",
+    "type": "characterandWeaponEnhancementMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_112040",
+    "rank": 3,
+    "route": "Energy Nectar"
+   },
+   "113014": {
+    "id": 113014,
+    "name": "Shard of a Foul Legacy",
+    "type": "characterLevelUpMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_113014",
+    "rank": 5,
+    "route": "Shard of a Foul Legacy"
+   },
+   "113016": {
+    "id": 113016,
+    "name": "Juvenile Jade",
+    "type": "characterLevelUpMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_113016",
+    "rank": 4,
+    "route": "Juvenile Jade"
+   },
+   "114013": {
+    "id": 114013,
+    "name": "Luminous Sands from Guyun",
+    "type": "weaponAscensionMaterial",
+    "recipe": null,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114013",
+    "rank": 2,
+    "route": "Luminous Sands from Guyun"
+   },
+   "114014": {
+    "id": 114014,
+    "name": "Lustrous Stone from Guyun",
+    "type": "weaponAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114014",
+    "rank": 3,
+    "route": "Lustrous Stone from Guyun"
+   },
+   "114015": {
+    "id": 114015,
+    "name": "Relic from Guyun",
+    "type": "weaponAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114015",
+    "rank": 4,
+    "route": "Relic from Guyun"
+   },
+   "114016": {
+    "id": 114016,
+    "name": "Divine Body from Guyun",
+    "type": "weaponAscensionMaterial",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_114016",
+    "rank": 5,
+    "route": "Divine Body from Guyun"
+   },
+   "220005": {
+    "id": 220005,
+    "name": "Portable Waypoint",
+    "type": "consumable",
+    "recipe": true,
+    "mapMark": false,
+    "icon": "UI_ItemIcon_220005",
+    "rank": 4,
+    "route": "Portable Waypoint"
+   }
+  }
+ }
+}

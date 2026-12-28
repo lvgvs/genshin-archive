@@ -11,6 +11,7 @@ import math
 import re
 from typing import Any
 
+from .artifacts import with_good
 from .good_keys import GoodKeys
 from .meta import TRAVELER_IDS, MetaStore
 from .weapons import ascension_for
@@ -76,22 +77,40 @@ def _add_artifact(meta: MetaStore, keys: GoodKeys, art: dict[str, Any], location
         "mainStatKey": main,
         "location": location,
         "lock": bool(art.get("lock")),
-        "substats": [{"key": GOOD_STATS[s["prop"]], "value": s["value"]}
-                     for s in art.get("subs", []) if s["prop"] in GOOD_STATS],
+        "substats": _good_subs(art.get("subs")),
     })
+    hidden = _good_subs(art.get("hidden"))
+    if hidden:
+        out[-1]["unactivatedSubstats"] = hidden
+    for field in GOOD_EXTRA:
+        if art.get(field) is not None:
+            out[-1][field] = art[field]
+
+
+def _good_subs(subs: Any) -> list[dict[str, Any]]:
+    result = []
+    for s in subs or []:
+        if s["prop"] in GOOD_STATS:
+            row = {"key": GOOD_STATS[s["prop"]], "value": s["value"]}
+            if s.get("initial") is not None:
+                row["initialValue"] = s["initial"]
+            result.append(row)
+    return result
 
 
 def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                 free_weapons: list[dict[str, Any]] | None = None,
                 bag: list[dict[str, Any]] | None = None,
                 held_locks: dict[str, bool] | None = None,
-                locked_worn: set[int] | None = None) -> tuple[dict[str, Any], list[str]]:
+                worn_good: dict[int, dict[str, Any]] | None = None,
+                materials: dict[str, int] | None = None) -> tuple[dict[str, Any], list[str]]:
     """Build a GOOD document. Returns it with a list of what was left out and why.
 
     `held_locks` is the lock flag of the GOOD copy each character's weapon was matched to
-    (weapons.match_weapons), so a round trip through Genshin Optimizer keeps weapons locked. `locked_worn` does
-    the same for worn artifacts: the id() of each worn piece whose GOOD copy is locked
-    (artifacts.match_artifacts).
+    (weapons.match_weapons), so a round trip through Genshin Optimizer keeps weapons locked. `worn_good` does
+    the same for worn artifacts: the GOOD copy of each worn piece by its id() (artifacts.match_artifacts), for
+    the lock and the fields only GOOD has. `materials` is the stored material scan, written back as it came, hidden items
+    and keys the app doesn't know included.
 
     When Genshin Optimizer's key lists are available, every key is checked against them: an unknown
     character is left out (its gear is exported unequipped), an unknown weapon or artifact set is left out.
@@ -162,7 +181,8 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
                     "lock": bool((held_locks or {}).get(item["char_key"])),
                 })
         for art in data.get("artifacts", []):
-            worn = {**art, "lock": id(art) in (locked_worn or set())}
+            copy = (worn_good or {}).get(id(art))
+            worn = {**with_good(art, copy), "lock": bool(copy and copy.get("lock"))}
             _add_artifact(meta, keys, worn, location, f"on {key}", out_arts, skipped)
     for copy in free_weapons or []:
         # Weapons from the last GOOD import that no snapshot shows (see weapons.spare_weapons): unequipped.
@@ -187,17 +207,21 @@ def export_good(meta: MetaStore, characters: list[dict[str, Any]],
         _add_artifact(meta, keys, art, "", "from GOOD import", out_arts, skipped)
     good = {
         "format": "GOOD",
-        "version": 2,
+        "version": 3,
         "source": "Genshin Archive",
         "characters": out_chars,
         "weapons": out_weapons,
         "artifacts": out_arts,
     }
+    if materials:
+        good["materials"] = dict(materials)
     return good, skipped
 
 
 # ------------------------------------------------------------------ import
 
+# Other GOOD artifact fields the app keeps and writes back: name -> type.
+GOOD_EXTRA: dict[str, type] = {"totalRolls": int, "elixirCrafted": bool, "astralMark": bool}
 FLAT_PROPS = {"FIGHT_PROP_HP", "FIGHT_PROP_ATTACK", "FIGHT_PROP_DEFENSE", "FIGHT_PROP_ELEMENT_MASTERY"}
 PROP_OF_GOOD = {v: k for k, v in GOOD_STATS.items()}
 SLOT_KEYS = ("flower", "plume", "sands", "goblet", "circlet")
@@ -252,15 +276,8 @@ def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]
         if set_id is None or slot not in SLOT_KEYS or not main or not (1 <= rarity <= 5) or not (0 <= level <= 20):
             skipped.append(f"artifact {i}: {art.get('setKey')} {slot} (unknown set, slot, main stat, rarity or level)")
             continue
-        subs = []
-        for s in art.get("substats") or []:
-            prop = PROP_OF_GOOD.get(str((s or {}).get("key")))
-            try:
-                value = float((s or {}).get("value"))
-            except (TypeError, ValueError):
-                continue
-            if prop and value and math.isfinite(value):
-                subs.append({"prop": prop, "value": value})
+        subs = _parse_subs(art.get("substats"))
+        hidden = _parse_subs(art.get("unactivatedSubstats"))
         out.append({
             "slot": slot,
             "set_id": set_id,
@@ -273,6 +290,49 @@ def parse_good_artifacts(meta: MetaStore, doc: Any) -> tuple[list[dict[str, Any]
             "location": str(art.get("location") or ""),
             "lock": bool(art.get("lock")),
         })
+        if hidden:
+            out[-1]["hidden"] = hidden
+        extra = {f: art[f] for f in GOOD_EXTRA if isinstance(art.get(f), GOOD_EXTRA[f]) and
+                 not (GOOD_EXTRA[f] is int and isinstance(art[f], bool))}
+        out[-1].update(extra)
+    return out, skipped
+
+
+def _parse_subs(raw: Any) -> list[dict[str, Any]]:
+    subs = []
+    for s in raw if isinstance(raw, list) else []:
+        prop = PROP_OF_GOOD.get(str((s or {}).get("key"))) if isinstance(s, dict) else None
+        try:
+            value = float(s.get("value"))  # type: ignore[union-attr]
+        except (TypeError, ValueError, AttributeError):
+            continue
+        if prop and value and math.isfinite(value):
+            row = {"prop": prop, "value": value}
+            try:
+                initial = float(s["initialValue"])
+                if math.isfinite(initial):
+                    row["initial"] = initial
+            except (KeyError, TypeError, ValueError):
+                pass
+            subs.append(row)
+    return subs
+
+
+def parse_good_materials(doc: Any) -> tuple[dict[str, int] | None, list[str]]:
+    """Materials of a GOOD file as {GOOD key: count}, every key kept, the ones the app can't name too, so an
+    export writes them back. None when the file has no materials section."""
+    if not isinstance(doc, dict) or doc.get("format") != "GOOD":
+        raise GoodImportError("good_invalid")
+    raw = doc.get("materials")
+    if not isinstance(raw, dict):
+        return None, []
+    out: dict[str, int] = {}
+    skipped: list[str] = []
+    for key, count in raw.items():
+        if isinstance(key, str) and key and type(count) is int and count >= 0:
+            out[key] = count
+        else:
+            skipped.append(f"material {key!r}: count is not a whole number")
     return out, skipped
 
 

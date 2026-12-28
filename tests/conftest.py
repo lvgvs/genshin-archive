@@ -53,10 +53,16 @@ class FakeUpstream:
             if self.go_status != 200:
                 return httpx.Response(self.go_status)
             return httpx.Response(200, text=(FIXTURES / f"go_{m.group(1)}.ts").read_text(encoding="utf-8"))
-        m = re.search(r"gi\.yatta\.moe/api/v2/en/avatar/(\d+)$", url)
+        m = re.search(r"gi\.yatta\.moe/api/v2/en/(avatar|weapon)/(\d+)$", url)
         if m:
-            path = FIXTURES / f"yatta_en_avatar_{m.group(1)}.json"
-            return httpx.Response(200, json=load(path.name)) if path.exists() else httpx.Response(404)
+            for name in (f"yatta_en_{m.group(1)}_{m.group(2)}.json", f"yatta_en_{m.group(1)}_cost_{m.group(2)}.json"):
+                if (FIXTURES / name).exists():
+                    return httpx.Response(200, json=load(name))
+            return httpx.Response(404)
+        m = re.search(r"gi\.yatta\.moe/api/v2/en/material/(\d+)$", url)
+        if m:
+            recipes = load("yatta_material_recipes.json")
+            return httpx.Response(200, json={"response": 200, "data": recipes.get(m.group(1), {"recipe": None})})
         m = re.search(r"gi\.yatta\.moe/api/v2/(\w+)/(\w+)$", url)
         if m:
             return httpx.Response(200, json=load(f"yatta_{m.group(1)}_{m.group(2)}.json"))

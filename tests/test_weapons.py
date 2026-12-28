@@ -91,7 +91,7 @@ def test_weapons_page_export_and_mcp_from_good(settings, transport):
                      w("AquaSimulacra", "Venti"), w("SilverSword", refinement=5), w("SilverSword", "Albedo")])
     r = upload(tc, doc)
     assert r.status_code == 200 and str(r.url).split("?")[0].endswith("/weapons")
-    assert "Read 0 artifacts and 5 weapons" in r.text
+    assert "Read 0 artifacts, 5 weapons and 0 materials" in r.text
     page = r.text
     assert "5 weapons from your GOOD import" in page and "2 of them in the bag" not in page
     assert "1 of them in the bag" in page and "In the bag" in page
@@ -166,6 +166,8 @@ def test_migration_drops_the_manual_inventory(settings, transport):
     conn = sqlite3.connect(archive.db.path)
     conn.executescript("""
         DROP TABLE good_weapons;
+        DROP TABLE inventory;
+        DROP TABLE inventory_uploads;
         ALTER TABLE profiles DROP COLUMN profile_picture;
         ALTER TABLE profiles ADD COLUMN weapon_mode TEXT NOT NULL DEFAULT 'auto';
         CREATE TABLE weapon_copies (id INTEGER PRIMARY KEY, profile_id INTEGER, weapon_id TEXT, refinement INTEGER,

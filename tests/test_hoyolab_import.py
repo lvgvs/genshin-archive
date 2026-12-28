@@ -188,7 +188,7 @@ def test_good_import_round_trip(settings, transport, monkeypatch):
         good["weapons"] += [dict(good["weapons"][0], location="", refinement=5)]
         r = tc.post(f"/p/{UID}/good", data={"back": "artifacts"},
                     files={"file": ("good.json", json.dumps(good), "application/json")})
-        assert r.status_code == 200 and f"Read {worn + 2} artifacts and {held + 1} weapons" in r.text
+        assert r.status_code == 200 and f"Read {worn + 2} artifacts, {held + 1} weapons and 0 materials" in r.text
         stored = archive.good_artifacts(pid)
         worn_snap = [a for c in archive.list_characters(pid) for a in c["data"]["artifacts"]]
         # main values from the curve equal the ones HoYoLAB sent, for every worn piece

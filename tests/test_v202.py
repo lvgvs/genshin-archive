@@ -108,9 +108,9 @@ def test_good_export_keeps_locks_of_worn_artifacts(settings, transport):
     items = archive.list_characters(profile["id"])
     worn = worn_pieces(items)
     assert worn
-    bag, locked = match_artifacts([{**w, "lock": True} for w in worn], worn)
-    assert bag == [] and len(locked) == len(worn)
-    good, _ = export_good(presenter.meta, items, [], bag, {}, locked)
+    bag, matched = match_artifacts([{**w, "lock": True} for w in worn], worn)
+    assert bag == [] and len(matched) == len(worn)
+    good, _ = export_good(presenter.meta, items, [], bag, {}, matched)
     on_characters = [a for a in good["artifacts"] if a["location"]]
     assert on_characters and all(a["lock"] for a in on_characters)
 

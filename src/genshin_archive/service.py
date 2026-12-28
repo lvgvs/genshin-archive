@@ -252,11 +252,13 @@ class Archive:
     # ---------------------------------------------------------- GOOD import
 
     def replace_good(self, profile_id: int, artifacts: list[dict[str, Any]] | None,
-                     weapons: list[dict[str, Any]] | None) -> str:
-        """Store a GOOD import: its artifacts and weapons replace the previous import of this profile.
-        None means the file has no such section; the stored one is kept, so a scan of artifacts only
+                     weapons: list[dict[str, Any]] | None, materials: dict[str, int] | None = None) -> str:
+        """Store a GOOD import: its artifacts, weapons and materials replace the previous import of this
+        profile. None means the file has no such section; the stored one is kept, so a scan of artifacts only
         doesn't wipe the weapons."""
         stamp = now_iso()
+        if materials is not None:
+            self.db.replace_inventory(self.uid_of(profile_id), materials, stamp)
         with self.db.connect() as conn:
             for table, rows in (("good_artifacts", artifacts), ("good_weapons", weapons)):
                 if rows is None:
@@ -272,6 +274,8 @@ class Archive:
         with self.db.connect() as conn:
             conn.execute("DELETE FROM good_artifacts WHERE profile_id = ?", (profile_id,))
             conn.execute("DELETE FROM good_weapons WHERE profile_id = ?", (profile_id,))
+            conn.execute("DELETE FROM inventory WHERE profile_id = ?", (profile_id,))
+            conn.execute("DELETE FROM inventory_uploads WHERE profile_id = ?", (profile_id,))
 
     def _good_rows(self, table: str, profile_id: int) -> list[dict[str, Any]]:
         with self.db.connect() as conn:
@@ -284,6 +288,20 @@ class Archive:
 
     def good_weapons(self, profile_id: int) -> list[dict[str, Any]]:
         return self._good_rows("good_weapons", profile_id)
+
+    def uid_of(self, profile_id: int) -> str:
+        with self.db.connect() as conn:
+            row = conn.execute("SELECT uid FROM profiles WHERE id = ?", (profile_id,)).fetchone()
+        if row is None:
+            raise ArchiveError("profile_not_found")
+        return row["uid"]
+
+    def inventory(self, profile_id: int) -> dict[str, int]:
+        """The last GOOD material scan: GOOD key -> count, items the app hides or can't name included."""
+        return self.db.inventory(self.uid_of(profile_id))
+
+    def inventory_info(self, profile_id: int) -> dict[str, Any]:
+        return self.db.inventory_info(self.uid_of(profile_id))
 
     # ---------------------------------------------------------- characters
 

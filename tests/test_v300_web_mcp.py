@@ -1,0 +1,128 @@
+"""3.0.0 end to end: GOOD materials, the Inventory and Calculator pages, lock and hidden substats, MCP."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+
+from fastapi.testclient import TestClient
+
+from genshin_archive.app import create_app
+from genshin_archive.backup import archive_counts, reset_archive
+from genshin_archive.mcp_server import create_mcp
+from genshin_archive.tokens import current_grants
+
+from .conftest import UID
+
+MATERIALS = {"WhopperflowerNectar": 30, "ShimmeringNectar": 4, "EnergyNectar": 1, "TeachingsOfDiligence": 9,
+             "GuideToDiligence": 2, "HerosWit": 40, "DustOfAzoth": 5, "PortableWaypoint": 3, "FutureItem": 7}
+
+
+def setup(settings, transport):
+    app = create_app(settings, transport)
+    tc = TestClient(app, base_url="http://archive.local")
+    tc.__enter__()
+    tc.post("/profiles", data={"uid": UID})
+    archive = app.state.archive
+    return app, tc, archive, archive.get_profile(UID)["id"]
+
+
+def upload(tc, doc, back="inventory"):
+    return tc.post(f"/p/{UID}/good", data={"back": back},
+                   files={"file": ("good.json", json.dumps(doc), "application/json")})
+
+
+def tool(app, pid, name, args=None):
+    mcp = create_mcp(app.state.archive, app.state.presenter)
+    current_grants.set(frozenset({pid}))
+
+    async def call():
+        from mcp import Client
+        async with Client(mcp) as c:
+            res = await c.call_tool(name, args or {})
+            return res.is_error, (res.content[0].text if res.is_error else json.loads(res.content[0].text))
+    return asyncio.run(call())
+
+
+def test_materials_only_file_is_accepted_and_keeps_other_sections(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    weapons = {"format": "GOOD", "version": 2, "weapons": [
+        {"key": "StaffOfHoma", "level": 90, "ascension": 6, "refinement": 1, "location": "", "lock": True}]}
+    assert "Read 0 artifacts, 1 weapons and 0 materials" in upload(tc, weapons, "weapons").text
+    r = upload(tc, {"format": "GOOD", "version": 2, "materials": MATERIALS})
+    assert r.status_code == 200 and "9 materials" in r.text
+    assert len(archive.good_weapons(pid)) == 1 and archive.inventory(pid) == MATERIALS
+    upload(tc, weapons, "weapons")  # no materials section: the scan stays
+    assert archive.inventory(pid) == MATERIALS
+    assert "good_invalid" in str(upload(tc, {"format": "GOOD", "version": 2}).url)
+    good = tc.get(f"/p/{UID}/export/good.json").json()
+    assert good["version"] == 3 and good["materials"] == MATERIALS
+    assert archive_counts(archive.db)["inventory"] == len(MATERIALS)
+    reset_archive(archive.db)
+    assert archive_counts(archive.db)["inventory"] == 0
+
+
+def test_inventory_page_groups_families_and_hides_gadgets(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    upload(tc, {"format": "GOOD", "version": 2, "materials": MATERIALS})
+    page = tc.get(f"/p/{UID}/inventory").text
+    assert "Energy Nectar" in page and "max 14" in page and "max 5" in page  # 4 + 30 // 3, 1 + 14 // 3
+    assert "Portable Waypoint" not in page and "FutureItem" not in page
+    tc.get("/lang/tr")
+    tr = tc.get(f"/p/{UID}/inventory?q=nektar").text
+    assert "Yalancı Çiçek Nektarı" in tr and "Hero" not in tr
+    summary = tc.get(f"/p/{UID}").text
+    assert f"/p/{UID}/inventory" in summary and f"/p/{UID}/calculator" in summary
+
+
+def test_calculator_page_and_mcp_costs(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    upload(tc, {"format": "GOOD", "version": 2, "materials": MATERIALS})
+    page = tc.get(f"/p/{UID}/calculator?c=10000046&lv=100-6").text
+    assert 'id="calc-result"' in page and "UI_ItemIcon_104300" in page
+    part = tc.get(f"/p/{UID}/calculator?c=10000022&t=6-9-10&lv=90-6&part=1").text
+    assert part.strip().startswith('<div id="calc-result"') and "UI_ItemIcon_104314" in part
+    assert "invalid_target" not in part
+    bad = tc.get(f"/p/{UID}/calculator?c=10000046&lv=93-6").text
+    assert "be reached from where" in bad
+    err, cost = tool(app, pid, "upgrade_cost", {"character": "Venti", "target_talents": [6, 9, 10]})
+    assert not err and cost["mora"] == 37500
+    rows = {r["item"]: r for r in cost["items"]}
+    assert rows["Guide to Diligence"] == {"item": "Guide to Diligence", "required": 9, "owned": 2, "crafted": 3,
+                                          "missing": 4}
+    assert rows["Shimmering Nectar"]["missing"] == 0 and rows["Shimmering Nectar"]["crafted"] == 5
+    err, stella = tool(app, pid, "upgrade_cost", {"character": "Hu Tao", "target_level": 100})
+    assert stella["items"] == [{"item": "Masterless Stella Fortuna", "required": 3, "owned": None, "crafted": 0,
+                                "missing": None}] and stella["mora"] == 0
+    err, weapon = tool(app, pid, "upgrade_cost", {"weapon": "Staff of Homa", "weapon_target_level": 20})
+    assert not err and weapon["weapon"]["from"] == {"level": 1, "ascension": 0} and weapon["mora"] > 0
+    err, msg = tool(app, pid, "upgrade_cost", {"character": "Hu Tao", "target_level": 93})
+    assert err and "invalid_target" in msg
+
+
+def test_mcp_inventory_tags_and_locks(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    _, empty = tool(app, pid, "list_inventory")
+    assert empty["good_import"] is None
+    upload(tc, {"format": "GOOD", "version": 2, "materials": MATERIALS})
+    _, overview = tool(app, pid, "list_inventory")
+    assert set(overview["sections"]) == {"development", "materials"}
+    _, nectar = tool(app, pid, "list_inventory", {"query": "nectar"})
+    tiers = nectar["families"][0]["tiers"]
+    assert [t["owned"] for t in tiers] == [30, 4, 1] and [t["max_after_crafting"] for t in tiers] == [30, 14, 5]
+    err, _ = tool(app, pid, "list_inventory", {"section": "food"})
+    assert err
+    _, build = tool(app, pid, "get_build", {"character": "Hu Tao"})
+    assert isinstance(build["materials"], list)
+    tc.post(f"/p/{UID}/tags", data={"name": "Main", "color": "#e0b04a", "description": "x"})
+    tc.post(f"/p/{UID}/tags", data={"name": "Bench", "color": "#5d8fd6", "description": "y"})
+    tool(app, pid, "tag_character", {"tag": "Main", "characters": ["Hu Tao"]})
+    tool(app, pid, "tag_character", {"tag": "Bench", "characters": ["Raiden Shogun"]})
+    _, listed = tool(app, pid, "list_characters", {"tag": ["Main", "Bench"]})
+    assert {c["character"] for c in listed["characters"]} == {"Hu Tao", "Raiden Shogun"}
+    _, arts = tool(app, pid, "list_artifacts")
+    assert set(arts["locks"]) == {"locked", "unlocked", "unknown"}
+    _, unknown = tool(app, pid, "list_artifacts", {"lock": ["unknown"]})
+    assert unknown["total"] == arts["total"] and all(a["lock"] == "unknown" for a in unknown["artifacts"])
+    err, _ = tool(app, pid, "list_artifacts", {"lock": ["maybe"]})
+    assert err

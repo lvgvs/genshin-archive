@@ -258,8 +258,21 @@ DROP TABLE tag_audit;
 ALTER TABLE tag_audit_new RENAME TO tag_audit;
 """
 
+SCHEMA_V9 = """
+CREATE TABLE inventory_uploads (
+    profile_id INTEGER PRIMARY KEY REFERENCES profiles(id) ON DELETE CASCADE,
+    uploaded_at TEXT NOT NULL
+);
+CREATE TABLE inventory (
+    profile_id INTEGER NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+    key TEXT NOT NULL,
+    count INTEGER NOT NULL CHECK (count >= 0),
+    PRIMARY KEY (profile_id, key)
+);
+"""
+
 MIGRATIONS: list = [SCHEMA_V1, [SCHEMA_V2, split_travelers], SCHEMA_V3, SCHEMA_V4, SCHEMA_V5, SCHEMA_V6,
-                    SCHEMA_V7, SCHEMA_V8]
+                    SCHEMA_V7, SCHEMA_V8, SCHEMA_V9]
 
 
 def now_iso() -> str:
@@ -285,6 +298,40 @@ class Database:
             raise
         finally:
             conn.close()
+
+    def inventory(self, uid: str) -> dict[str, int]:
+        """All GOOD materials, including keys not in the local metadata."""
+        with self.connect() as conn:
+            rows = conn.execute(
+                "SELECT i.key, i.count FROM inventory i JOIN profiles p ON p.id = i.profile_id WHERE p.uid = ?",
+                (uid,),
+            ).fetchall()
+        return {r["key"]: r["count"] for r in rows}
+
+    def inventory_info(self, uid: str) -> dict:
+        with self.connect() as conn:
+            row = conn.execute(
+                """SELECT u.uploaded_at, (SELECT COUNT(*) FROM inventory i WHERE i.profile_id = p.id) AS count
+                   FROM profiles p LEFT JOIN inventory_uploads u ON u.profile_id = p.id WHERE p.uid = ?""",
+                (uid,),
+            ).fetchone()
+        return {"count": row["count"], "uploaded_at": row["uploaded_at"]} if row else {"count": 0, "uploaded_at": None}
+
+    def replace_inventory(self, uid: str, materials: dict[str, int], uploaded_at: str) -> None:
+        """Replace one profile's material scan atomically, retaining an empty scan's timestamp."""
+        if any(not isinstance(k, str) or not k or type(v) is not int or v < 0 for k, v in materials.items()):
+            raise ValueError("invalid materials")
+        with self.connect() as conn:
+            profile = conn.execute("SELECT id FROM profiles WHERE uid = ?", (uid,)).fetchone()
+            if profile is None:
+                raise ValueError("profile_not_found")
+            pid = profile["id"]
+            conn.execute("DELETE FROM inventory WHERE profile_id = ?", (pid,))
+            conn.executemany("INSERT INTO inventory(profile_id, key, count) VALUES (?, ?, ?)",
+                             [(pid, k, v) for k, v in materials.items()])
+            conn.execute("""INSERT INTO inventory_uploads(profile_id, uploaded_at) VALUES (?, ?)
+                            ON CONFLICT(profile_id) DO UPDATE SET uploaded_at = excluded.uploaded_at""",
+                         (pid, uploaded_at))
 
     def migrate(self) -> None:
         """Bring the schema up to date. Each step runs in one transaction with its user_version bump, so a crash

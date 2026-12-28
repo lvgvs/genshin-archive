@@ -1,0 +1,99 @@
+{
+ "response": 200,
+ "data": {
+  "id": 13501,
+  "rank": 5,
+  "upgrade": {
+   "promote": [
+    {
+     "unlockMaxLevel": 20,
+     "promoteLevel": 0
+    },
+    {
+     "promoteLevel": 1,
+     "costItems": {
+      "112029": 5,
+      "112032": 3,
+      "114013": 5
+     },
+     "coinCost": 10000,
+     "addProps": {
+      "FIGHT_PROP_BASE_ATTACK": 31.1
+     },
+     "requiredPlayerLevel": 15,
+     "unlockMaxLevel": 40
+    },
+    {
+     "promoteLevel": 2,
+     "costItems": {
+      "112029": 18,
+      "112032": 12,
+      "114014": 5
+     },
+     "coinCost": 20000,
+     "addProps": {
+      "FIGHT_PROP_BASE_ATTACK": 62.2
+     },
+     "requiredPlayerLevel": 25,
+     "unlockMaxLevel": 50
+    },
+    {
+     "promoteLevel": 3,
+     "costItems": {
+      "112030": 9,
+      "112033": 9,
+      "114014": 9
+     },
+     "coinCost": 30000,
+     "addProps": {
+      "FIGHT_PROP_BASE_ATTACK": 93.4
+     },
+     "requiredPlayerLevel": 30,
+     "unlockMaxLevel": 60
+    },
+    {
+     "promoteLevel": 4,
+     "costItems": {
+      "112030": 18,
+      "112033": 14,
+      "114015": 5
+     },
+     "coinCost": 45000,
+     "addProps": {
+      "FIGHT_PROP_BASE_ATTACK": 124.5
+     },
+     "requiredPlayerLevel": 35,
+     "unlockMaxLevel": 70
+    },
+    {
+     "promoteLevel": 5,
+     "costItems": {
+      "112031": 14,
+      "112034": 9,
+      "114015": 9
+     },
+     "coinCost": 55000,
+     "addProps": {
+      "FIGHT_PROP_BASE_ATTACK": 155.6
+     },
+     "requiredPlayerLevel": 40,
+     "unlockMaxLevel": 80
+    },
+    {
+     "promoteLevel": 6,
+     "costItems": {
+      "112031": 27,
+      "112034": 18,
+      "114016": 6
+     },
+     "coinCost": 65000,
+     "addProps": {
+      "FIGHT_PROP_BASE_ATTACK": 186.7
+     },
+     "requiredPlayerLevel": 50,
+     "unlockMaxLevel": 90
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% from "_profile.html" import profile_top with context %}
+{% from "_good_import.html" import good_import with context %}
+{% block title %}{{ t('inv.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
+{% block content %}
+{{ profile_top(profile, 'inventory') }}
+<div class="page-head"><h1>{{ t('inv.title') }}</h1></div>
+{% if info.uploaded_at %}
+<div class="flash info small">{{ t('inv.note', n=info.count, date=info.uploaded_at|localdate) }}</div>
+{% else %}
+<div class="flash info small">{{ t('inv.empty_note') }}</div>
+{% endif %}
+{{ good_import(profile, 'inventory', info.uploaded_at) }}
+
+{% if info.uploaded_at %}
+<section class="toolbar">
+  <div class="chips">
+    <a class="chip {% if not section %}active{% endif %}" href="?q={{ q|urlencode }}">{{ t('inv.all') }}</a>
+    {% for s in sections %}<a class="chip {% if s == section %}active{% endif %}" href="?section={{ s }}&q={{ q|urlencode }}">{{ t('inv.section.' ~ s) }}</a>{% endfor %}
+  </div>
+  <form method="get" class="filters">
+    {% if section %}<input type="hidden" name="section" value="{{ section }}">{% endif %}
+    <input type="search" name="q" value="{{ q }}" placeholder="{{ t('inv.search') }}" aria-label="{{ t('inv.search') }}">
+  </form>
+</section>
+<p class="muted tiny">{{ t('inv.max_hint') }}</p>
+{% set ns = namespace(type=None) %}
+{% for g in groups %}
+  {% if g.type != ns.type %}
+    {% if ns.type is not none %}</section>{% endif %}
+    {% set ns.type = g.type %}
+    <h2 class="inv-type">{{ types[g.type] }}</h2>
+    <section class="inv-list">
+  {% endif %}
+  <div class="panel inv-group">
+    <div class="inv-tiers">
+    {% for tier in g.tiers %}
+      <div class="item-tile r{{ tier.rarity or 0 }}{% if not tier.owned %} none{% endif %}" title="{{ tier.name }}">
+        {% if tier.icon %}<img src="/img/{{ tier.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% else %}<span class="icon-blank"></span>{% endif %}
+        <span class="qty">{{ tier.owned }}</span>
+        {% if tier.max is not none and tier.max != tier.owned %}<span class="max" title="{{ t('inv.max_title') }}">{{ t('inv.max', n=tier.max) }}</span>{% endif %}
+      </div>
+    {% endfor %}
+    </div>
+    <div class="item-name small">{{ g.name }}</div>
+  </div>
+  {% if loop.last %}</section>{% endif %}
+{% else %}
+<p class="empty">{{ t('inv.no_match') }}</p>
+{% endfor %}
+{% else %}
+<p class="empty">{{ t('inv.empty') }}</p>
+{% endif %}
+{% endblock %}
