@@ -1,8 +1,9 @@
 {% extends "base.html" %}
 {% from "_profile.html" import profile_top with context %}
 {% block title %}{{ t('calc.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
-{% macro thumb(href, icon, rarity, element, name, active, special=False, sub=None, icons=None) %}
-<a class="pick r{{ rarity or 0 }} el-{{ element or 'none' }}{% if special %} special{% endif %}{% if active %} active{% endif %}" href="{{ href }}" title="{{ name }}{% if sub %} · {{ sub|join(' · ') }}{% endif %}" data-name="{{ name|lower }}">
+{% macro thumb(href, icon, rarity, element, name, active, special=False, sub=None, icons=None, face=None, who=None) %}
+<a class="pick r{{ rarity or 0 }} el-{{ element or 'none' }}{% if special %} special{% endif %}{% if active %} active{% endif %}" href="{{ href }}" title="{{ name }}{% if sub %} · {{ sub|join(' · ') }}{% endif %}{% if who %} · {{ who }}{% endif %}" data-name="{{ name|lower }}">
+  {% if face %}<img class="pick-face r{{ face.rarity or 0 }}{% if face.special %} special{% endif %}" src="/img/{{ face.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}
   {% if icons %}<span class="split">{% for i in icons %}<img src="/img/{{ i }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endfor %}</span>
   {% else %}<img src="{% if icon %}/img/{{ icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ placeholder }}'">{% endif %}
   <span>{{ name }}</span>
@@ -21,7 +22,7 @@
   {% if wpick == 'all' %}
     {% for x in weapons %}{{ thumb('?' ~ base ~ '&wpick=all&w=' ~ x.id, x.icon, x.rarity, None, x.name, w == x.id and not wn) }}{% endfor %}
   {% else %}
-    {% for x in copies %}{% set now = x.level ~ '-' ~ x.phase %}{{ thumb('?' ~ base ~ '&w=' ~ x.id ~ '&wn=' ~ now, x.icon, x.rarity, None, x.name, w == x.id and wn == now, False, [t('char.level_short') ~ ' ' ~ x.level ~ (' · R' ~ x.refinement if x.refinement else '')] + ([x.holder] if x.holder else [])) }}{% else %}<p class="muted small">{{ t('calc.no_weapons') }}</p>{% endfor %}
+    {% for x in copies %}{% set now = x.level ~ '-' ~ x.phase %}{{ thumb('?' ~ base ~ '&w=' ~ x.id ~ '&wn=' ~ now, x.icon, x.rarity, None, x.name, w == x.id and wn == now, False, [t('char.level_short') ~ ' ' ~ x.level ~ (' · R' ~ x.refinement if x.refinement else '')], None, x.face, x.holder) }}{% else %}<p class="muted small">{{ t('calc.no_weapons') }}</p>{% endfor %}
   {% endif %}
 </div>
 {% endmacro %}
@@ -35,12 +36,10 @@
 </div>
 
 {% if weapon_mode %}
-{% if not weapon %}
 <section class="panel calc-picker">
   <h2>{{ t('calc.pick_weapon_title') }}</h2>
   {{ weapon_picker('mode=weapon') }}
 </section>
-{% endif %}
 {% else %}
 <section class="panel calc-picker">
   <h2>{{ t('calc.pick_char_title') }}</h2>
@@ -67,6 +66,13 @@
   <div class="chips">
     {% for e in elements %}<a class="chip el-{{ e }}{% if e == el %} active{% endif %}" href="?c=traveler&el={{ e }}{% if pick %}&pick={{ pick }}{% endif %}">{{ t('el.' ~ e) }}{% if e in traveler_entries %} · {{ t('calc.has_entry') }}{% endif %}</a>{% endfor %}
   </div>
+</section>
+{% endif %}
+
+{% if state and levels and not weapon_mode %}
+<section class="panel calc-picker">
+  <h2>{{ t('calc.pick_weapon_title') }}</h2>
+  {{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ ('&pick=' ~ pick if pick else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}
 </section>
 {% endif %}
 
@@ -133,11 +139,6 @@
       {% else %}
       <p class="muted small">{{ t('calc.no_weapon') }}</p>
       {% endif %}
-      <details class="calc-weapons"{% if wpick and not weapon_mode %} open{% endif %}>
-        <summary>{{ t('calc.pick_weapon') }}</summary>
-        {% if weapon_mode %}{{ weapon_picker('mode=weapon') }}
-        {% else %}{{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}{% endif %}
-      </details>
     </div>
     <noscript><button type="submit">{{ t('calc.update') }}</button></noscript>
   </div>

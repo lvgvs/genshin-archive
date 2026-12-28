@@ -116,6 +116,16 @@ def test_weapon_only_mode(settings, transport):
     assert 'id="calc-result"' in fresh
 
 
+def test_all_weapons_start_from_scratch(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    held = tc.get(f"/p/{UID}/calculator?c=10000046").text
+    wid = held.split('name="w" value="')[1].split('"')[0]
+    assert 'name="wn" value="' in held and "Now Lv." in held.split('data-dual="wl"')[0].rsplit("calc-head", 1)[1]
+    fresh = tc.get(f"/p/{UID}/calculator?c=10000046&w={wid}&wpick=all").text
+    assert 'name="wn"' not in fresh and "From level 1" in fresh
+    assert 'class="pick-face' in tc.get(f"/p/{UID}/calculator?c=10000046").text
+
+
 def test_manekin_is_left_out(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     every = tc.get(f"/p/{UID}/calculator?pick=all").text

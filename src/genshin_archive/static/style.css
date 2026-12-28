@@ -405,7 +405,7 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .calc-picker .section-head h2 { margin: 0; flex: 1; }
 .pick-filter { max-width: 14rem; }
 .pick-strip { display: flex; gap: .5rem; overflow-x: auto; padding: .6rem 0 .3rem; scrollbar-width: thin; }
-.calc-weapons .pick-strip, .calc-picker .pick-strip { flex-wrap: wrap; max-height: 15rem; overflow-y: auto; }
+.calc-picker .pick-strip { flex-wrap: wrap; max-height: 12rem; overflow-y: auto; }
 .pick { flex: none; width: 66px; text-align: center; color: var(--muted); font-size: .7rem; line-height: 1.2; }
 .pick img { width: 58px; height: 58px; border-radius: 50%; display: block; margin: 0 auto .2rem;
   background: linear-gradient(160deg, #3a3550, #23263a); border: 2px solid var(--el, var(--line)); }
@@ -428,8 +428,6 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .calc-range { width: 100%; accent-color: var(--gold); padding: 0; border: 0; background: none; }
 .calc-marks { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
 .calc-marks .chip { padding: .05rem .5rem; font-size: .75rem; cursor: pointer; background: none; color: var(--text); }
-.calc-weapons summary { cursor: pointer; color: var(--muted); font-size: .85rem; margin-top: .6rem; }
-.calc-weapons .pick img { border-radius: 10px; }
 .calc-result { min-width: 0; }
 .calc-total { display: flex; gap: .8rem; align-items: center; margin-bottom: .8rem; flex-wrap: wrap; }
 .calc-total .big { font-size: 1.6rem; font-weight: 700; line-height: 1.1; }
@@ -470,3 +468,13 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .pick .split::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
   background: linear-gradient(to top right, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px)); }
 .pick small { display: block; font-size: .65rem; color: var(--muted); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Who holds a weapon: a small portrait on the weapon's circle (calculator) or before the name (Weapons page) */
+.pick { position: relative; }
+.pick img.pick-face { position: absolute; top: -4px; left: 42px; width: 24px; height: 24px; margin: 0;
+  border-radius: 50%; border: 2px solid var(--panel); background: var(--bg2); outline: none; z-index: 1; }
+.pick img.pick-face.r5 { background: linear-gradient(160deg, #a5743a, #5a3d24); }
+.pick img.pick-face.r4 { background: linear-gradient(160deg, #7a5fae, #3d3164); }
+.pick img.pick-face.special { background: linear-gradient(160deg, #b8504a, #5c2329); }
+.weapon-row img.holder-face { width: 20px; height: 20px; border-radius: 0; background: none; vertical-align: -5px;
+  margin-right: .25rem; object-fit: contain; }

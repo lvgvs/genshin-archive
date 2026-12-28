@@ -18,7 +18,7 @@
     <div>
       <div class="item-name">{{ wname(g) }}{% if g.count > 1 %} <span class="badge">×{{ g.count }}</span>{% endif %}</div>
       <div class="small">
-        {% for c in g.copies %}{% if c.holder %}{% if c.holder.key %}<a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a>{% else %}{{ c.holder.character }}{% endif %}{% else %}<span class="muted">{{ t('weapons.bag') }}</span>{% endif %} <span class="muted">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+        {% for c in g.copies %}{% if c.holder %}{% if c.holder.icon %}<img class="holder-face" src="/img/{{ c.holder.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}{% if c.holder.key %}<a href="/p/{{ profile.uid }}/c/{{ c.holder.key }}">{{ c.holder.character }}</a>{% else %}{{ c.holder.character }}{% endif %}{% else %}<span class="muted">{{ t('weapons.bag') }}</span>{% endif %} <span class="muted">R{{ c.refinement }} · {{ t('char.level_short') }} {{ c.level }}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
       </div>
     </div>
   </div>
@@ -35,7 +35,7 @@
     <div>
       <div class="item-name">{{ wname(w) }}{% if w.count > 1 %} <span class="badge">×{{ w.count }}</span>{% endif %}</div>
       <div class="small">
-        {% for o in w.owners %}<a href="/p/{{ profile.uid }}/c/{{ o.key }}">{{ o.character }}</a> <span class="muted">R{{ o.refinement }} · {{ t('char.level_short') }} {{ o.level }}{% if not o.in_showcase %} · {{ o.fetched_at|localdate }}{% endif %}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
+        {% for o in w.owners %}{% if o.icon %}<img class="holder-face" src="/img/{{ o.icon }}.png" alt="" loading="lazy" onerror="this.remove()">{% endif %}<a href="/p/{{ profile.uid }}/c/{{ o.key }}">{{ o.character }}</a> <span class="muted">R{{ o.refinement }} · {{ t('char.level_short') }} {{ o.level }}{% if not o.in_showcase %} · {{ o.fetched_at|localdate }}{% endif %}</span>{% if not loop.last %}<br>{% endif %}{% endfor %}
       </div>
     </div>
   </div>

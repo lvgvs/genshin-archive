@@ -349,27 +349,28 @@ def weapon_copies(presenter: Presenter, archive: Archive, profile_id: int, lang:
     """Weapons you own, one entry per copy: from the GOOD import, else what the characters hold."""
     meta = presenter.meta
     items = archive.list_characters(profile_id)
+    faces = presenter.faces(items)
     good = archive.good_weapons(profile_id)
-    raw: list[tuple[str, int, int | None, int | None, str | None]] = []
+    raw: list[tuple[str, int, int | None, int | None, tuple[str | None, str | None]]] = []
     if good:
         names = presenter.good_names(items, lang)
         for w in good:
             raw.append((str(w["weapon_id"]), w["level"], w.get("ascension"), w.get("refinement"),
-                        presenter.good_holder(names, w.get("location"))[0]))
+                        presenter.good_holder(names, w.get("location"))))
     else:
         for item in items:
             weapon = item["data"].get("weapon") or {}
             if item.get("traveler_active") is not False and weapon.get("id"):
                 raw.append((str(weapon["id"]), weapon.get("level") or 1, weapon.get("ascension"),
-                            weapon.get("refinement"), presenter.char_name(item["data"], lang)[0]))
+                            weapon.get("refinement"), (presenter.char_name(item["data"], lang)[0], item["char_key"])))
     copies = []
-    for wid, level, phase, refinement, holder in raw:
+    for wid, level, phase, refinement, (holder, holder_key) in raw:
         info = meta.weapon_info(wid) or {}
         if phase is None:
             phase = next((p for p, cap in enumerate((20, 40, 50, 60, 70, 80, 90)) if cap >= level), 6)
         copies.append({"id": wid, "name": meta.weapon_name(wid, None, lang).text or f"#{wid}", "icon": info.get("icon"),
                        "rarity": info.get("rarity"), "type": info.get("type"), "level": level, "phase": phase,
-                       "refinement": refinement, "holder": holder})
+                       "refinement": refinement, "holder": holder, "face": presenter.holder_face(faces, holder, holder_key)})
     copies.sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold(), -x["level"]))
     return copies
 
@@ -471,8 +472,10 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
         held = (state or {}).get("weapon") or {}
         weapon_id = w or (str(held.get("id")) if state and state["owned"] and held.get("id") else "")
         if weapon_id and (state or weapon_mode):
+            # A copy you own starts where it is now (`wn`); with no `w` that is the weapon the character holds.
+            # A weapon picked from All weapons (`w` without `wn`) starts from scratch, even if you own copies.
             now = _pair(wn, 2)
-            same = not now and bool(held) and str(held.get("id")) == str(weapon_id)
+            same = not now and not w and bool(held)
             start_level, start_phase = (now if now else
                                         (held.get("level"), held.get("ascension")) if same else (None, None))
             try:
@@ -483,6 +486,8 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
             if wstate:
                 wlevels = level_range(wstate, "weapon", wf, wl)
                 winfo = meta.weapon_info(weapon_id) or {}
+                if same:  # keep the held copy's start when the sliders reload the page
+                    ctx["wn"] = f"{wstate['level']}-{wstate['phase']}"
                 ctx["weapon"] = {"state": wstate, "levels": wlevels, "owned": bool(now) or same,
                                  "name": meta.weapon_name(weapon_id, None, lang).text or f"#{weapon_id}",
                                  "icon": winfo.get("icon"), "rarity": wstate["rarity"]}

@@ -455,6 +455,7 @@ class Presenter:
             group["owners"].append({
                 "character": self.char_name(data, lang)[0],
                 "key": item["char_key"],
+                "icon": self.face(item)["icon"],
                 "level": weapon.get("level"),
                 "refinement": weapon.get("refinement"),
                 "in_showcase": bool(item.get("in_showcase")),
@@ -482,16 +483,45 @@ class Presenter:
             "type_name": self.meta.weapon_type_name(info.get("type"), lang),
         }
 
+    def face(self, item: dict[str, Any]) -> dict[str, Any]:
+        """A character's small portrait: icon, rarity and whether it gets the Manekin background."""
+        data = item["data"]
+        info = self.meta.character(data["avatar_id"], data.get("depot"), data.get("costume_id"))
+        return {"icon": safe_icon(info.icon or info.side_icon), "rarity": info.rarity,
+                "special": data["avatar_id"] in MANNEQUIN_IDS}
+
+    def faces(self, items: list[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+        return {item["char_key"]: self.face(item) for item in items}
+
+    def good_face(self, good_key: str) -> dict[str, Any] | None:
+        """Portrait of a GOOD holder who isn't in the archive, found by name in Project Amber's list."""
+        import re
+
+        want = re.sub(r"[^a-z0-9]", "", good_key.casefold())
+        for aid, a in self.meta.yatta.get(("en", "avatar"), {}).items():
+            if "-" not in str(aid) and re.sub(r"[^a-z0-9]", "", (a.get("name") or "").casefold()) == want:
+                return {"icon": safe_icon(a.get("icon")), "rarity": a.get("rank"),
+                        "special": str(aid) in MANNEQUIN_IDS}
+        return None
+
+    def holder_face(self, faces: dict[str, dict[str, Any]], name: str | None, key: str | None) -> dict[str, Any] | None:
+        if key:
+            return faces.get(key)
+        return self.good_face(name) if name else None
+
     def good_weapons(self, good: list[dict[str, Any]], items: list[dict[str, Any]],
                      lang: str) -> list[dict[str, Any]]:
         """Weapons of the last GOOD import grouped by weapon, each copy with who holds it in that file."""
         names = self.good_names(items, lang)
+        faces = self.faces(items)
         groups: dict[str, dict[str, Any]] = {}
         for w in good:
             group = groups.setdefault(str(w["weapon_id"]), {**self._weapon_head(w["weapon_id"], lang), "copies": []})
             name, key = self.good_holder(names, w.get("location"))
             group["copies"].append({"level": w["level"], "refinement": w["refinement"], "ascension": w["ascension"],
-                                    "holder": {"character": name, "key": key} if name else None})
+                                    "holder": {"character": name, "key": key,
+                                               "icon": (self.holder_face(faces, name, key) or {}).get("icon")}
+                                    if name else None})
         result = list(groups.values())
         for g in result:
             g["count"] = len(g["copies"])
