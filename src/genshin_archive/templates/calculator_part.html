@@ -17,13 +17,13 @@
     {% endif %}
   </div>
   {% if not result.inventory_at %}<p class="muted small">{{ t('calc.no_inventory') }}</p>
-  {% elif result.unknown %}<p class="muted small">{{ t('calc.unknown_note') }}</p>{% endif %}
+  {% endif %}
   {% if result.rows %}
   <div class="calc-items">
     {% for r in result.rows %}
     <div class="item-tile r{{ r.rarity or 0 }}{% if r.known and r.missing %} short{% endif %}" title="{{ r.name }}{% if r.crafted %} · {{ t('calc.crafted', n=r.crafted) }}{% endif %}{% if r.known and r.missing %} · {{ t('calc.missing', n=r.missing) }}{% endif %}">
       {% if r.icon %}<img src="/img/{{ r.icon }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% else %}<span class="icon-blank"></span>{% endif %}
-      <span class="qty">{% if r.known %}<span class="have">{{ r.owned }}</span>/{% endif %}{{ r.required }}</span>
+      <span class="qty">{% if r.known %}<span class="have">{{ r.owned }}</span>/{% elif result.inventory_at %}?/{% endif %}{{ r.required }}</span>
       {% if r.crafted %}<span class="max">+{{ r.crafted }}</span>{% endif %}
     </div>
     {% endfor %}

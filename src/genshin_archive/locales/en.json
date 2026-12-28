@@ -474,6 +474,5 @@
   "calc_err.character_required": "Pick a character.",
   "calc.talent_max": "highest",
   "calc.inventory_unknown": "Inventory unknown",
-  "calc.some_unknown": "Items unknown: {n}",
-  "calc.unknown_note": "Items without a count aren't in your GOOD file, so how many you have is unknown."
+  "calc.some_unknown": "Items unknown: {n}"
 }

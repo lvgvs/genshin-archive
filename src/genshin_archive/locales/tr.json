@@ -474,6 +474,5 @@
   "calc_err.character_required": "Bir karakter seç.",
   "calc.talent_max": "en yüksek",
   "calc.inventory_unknown": "Envanter bilinmiyor",
-  "calc.some_unknown": "{n} eşya bilinmiyor",
-  "calc.unknown_note": "Sayısı yazmayan eşyalar GOOD dosyanda yok, bu yüzden sende kaç tane olduğu bilinmiyor."
+  "calc.some_unknown": "{n} eşya bilinmiyor"
 }

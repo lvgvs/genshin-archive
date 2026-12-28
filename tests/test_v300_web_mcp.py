@@ -81,7 +81,7 @@ def test_calculator_says_when_counts_are_unknown(settings, transport):
     assert "Inventory unknown" in blind and "You have everything" not in blind and "Items short" not in blind
     upload(tc, {"format": "GOOD", "version": 2, "materials": MATERIALS})
     stella = tc.get(f"/p/{UID}/calculator?c=10000046&lv=100-6&part=1").text
-    assert "Items unknown: 1" in stella and "You have everything" not in stella
+    assert "Items unknown: 1" in stella and "?/3" in stella and "You have everything" not in stella
     short = tc.get(f"/p/{UID}/calculator?c=10000022&t=6-9-10&lv=90-6&part=1").text
     assert "Items short:" in short and 'class="have">2</span>/9' in short
 
