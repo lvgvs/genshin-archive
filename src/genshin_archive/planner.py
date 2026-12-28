@@ -6,11 +6,19 @@ from __future__ import annotations
 import re
 from typing import Any
 
+from .enka import TRAVELER_AVATARS
 from .i18n import translate
 from .materials import TYPE_ORDER, section_of, shortfall, type_group
 from .meta import MORA_ICON, MetaStore
 from .presenter import MANNEQUIN_IDS, Presenter, element_key, talents
 from .upgrade import CostError, calculate, targets
+
+TRAVELER_ELEMENTS = ("anemo", "geo", "electro", "dendro", "hydro", "pyro", "cryo")
+
+
+def free_upgrades(avatar_id: str) -> bool:
+    """Manekin and Manekina cost nothing to level, ascend or raise talents: the game does it for free."""
+    return str(avatar_id).split("-")[0] in MANNEQUIN_IDS
 
 
 class PlanError(ValueError):
@@ -49,13 +57,15 @@ def avatar_catalog(meta: MetaStore, lang: str) -> list[dict[str, Any]]:
     local = meta.yatta.get((lang, "avatar"), {})
     out = []
     for aid, a in meta.yatta.get(("en", "avatar"), {}).items():
-        if not a.get("name") or str(aid).startswith(("10000005", "10000007")) and "-" not in str(aid):
+        # One Traveler entry for every element and gender; Manekin and Manekina level up for free.
+        if not a.get("name") or str(aid).startswith(TRAVELER_AVATARS) or free_upgrades(aid):
             continue
         name = (local.get(str(aid)) or {}).get("name") or a["name"]
-        if "-" in str(aid):
-            name = f"{name} ({translate(lang, 'el.' + (element_key(a.get('element')) or aid.split('-', 1)[1]))})"
         out.append({"id": str(aid), "name": name, "rarity": a.get("rank"), "icon": a.get("icon"),
-                    "element": element_key(a.get("element")), "special": str(aid) in MANNEQUIN_IDS})
+                    "element": element_key(a.get("element")), "special": False})
+    out.append({"id": "traveler", "name": translate(lang, "calc.traveler"), "rarity": 5,
+                "icon": "UI_AvatarIcon_PlayerGirl", "icons": ["UI_AvatarIcon_PlayerBoy", "UI_AvatarIcon_PlayerGirl"],
+                "element": None, "special": False})
     return sorted(out, key=lambda a: a["name"].casefold())
 
 
@@ -100,6 +110,32 @@ class Planner:
                      "talents": [1, 1, 1], "weapon": None, "name_en": None}
         state["info"] = await self._info("avatar", state["yatta_id"])
         state["rarity"] = state["info"].get("rarity")
+        return state
+
+    def travelers(self, profile_id: int) -> list[dict[str, Any]]:
+        return [c for c in self.archive.list_characters(profile_id) if str(c["data"]["avatar_id"]) in TRAVELER_AVATARS]
+
+    async def traveler_state(self, profile_id: int, element: str) -> dict[str, Any]:
+        """The Traveler with one element. Level, ascension and weapon are shared by every element in game, so
+        they come from the newest Traveler entry; talents only from that element's own entry. Without one, the
+        talents start at 1 and `talents_known` is False."""
+        if element not in TRAVELER_ELEMENTS:
+            raise PlanError(f"character_not_found: Traveler ({element})")
+        items = self.travelers(profile_id)
+        if not items:
+            state = await self.character_state(profile_id, avatar=f"{TRAVELER_AVATARS[1]}-{element}")
+            return {**state, "traveler": True, "talents_known": False}
+        newest = max(items, key=lambda c: c["fetched_at"])
+        aid = str(newest["data"]["avatar_id"])
+        own = next((c for c in items if self.meta.avatar_yatta_id(aid, c["data"].get("depot")) == f"{aid}-{element}"),
+                   None)
+        base = await self.character_state(profile_id, char_key=newest["char_key"])
+        active = next((c for c in items if c.get("traveler_active")), newest)
+        talents_now = (await self.character_state(profile_id, char_key=own["char_key"]))["talents"] if own else [1, 1, 1]
+        state = {**base, "char_key": own["char_key"] if own else None, "yatta_id": f"{aid}-{element}",
+                 "talents": talents_now, "talents_known": own is not None, "weapon": active["data"].get("weapon"),
+                 "traveler": True}
+        state["info"] = await self._info("avatar", state["yatta_id"])
         return state
 
     async def weapon_state(self, weapon_id: str, level: int | None = None, phase: int | None = None) -> dict[str, Any]:

@@ -1,33 +1,73 @@
 {% extends "base.html" %}
 {% from "_profile.html" import profile_top with context %}
 {% block title %}{{ t('calc.title') }} · {{ profile.nickname or profile.uid }} · Genshin Archive{% endblock %}
-{% macro thumb(href, icon, rarity, element, name, active, special=False) %}
-<a class="pick r{{ rarity or 0 }} el-{{ element or 'none' }}{% if special %} special{% endif %}{% if active %} active{% endif %}" href="{{ href }}" title="{{ name }}" data-name="{{ name|lower }}">
-  <img src="{% if icon %}/img/{{ icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ placeholder }}'">
+{% macro thumb(href, icon, rarity, element, name, active, special=False, sub=None, icons=None) %}
+<a class="pick r{{ rarity or 0 }} el-{{ element or 'none' }}{% if special %} special{% endif %}{% if active %} active{% endif %}" href="{{ href }}" title="{{ name }}{% if sub %} · {{ sub|join(' · ') }}{% endif %}" data-name="{{ name|lower }}">
+  {% if icons %}<span class="split">{% for i in icons %}<img src="/img/{{ i }}.png" alt="" loading="lazy" onerror="this.style.visibility='hidden'">{% endfor %}</span>
+  {% else %}<img src="{% if icon %}/img/{{ icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" loading="lazy" onerror="this.onerror=null; this.src='{{ placeholder }}'">{% endif %}
   <span>{{ name }}</span>
+  {% for line in sub or [] %}<small>{{ line }}</small>{% endfor %}
 </a>
+{% endmacro %}
+{% macro weapon_picker(base) %}
+<div class="section-head">
+  <div class="chips">
+    <a class="chip {% if wpick != 'all' %}active{% endif %}" href="?{{ base }}&wpick=mine">{{ t('calc.your_weapons') }}</a>
+    <a class="chip {% if wpick == 'all' %}active{% endif %}" href="?{{ base }}&wpick=all">{{ t('calc.all_weapons') }}</a>
+  </div>
+  <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
+</div>
+<div class="pick-strip">
+  {% if wpick == 'all' %}
+    {% for x in weapons %}{{ thumb('?' ~ base ~ '&wpick=all&w=' ~ x.id, x.icon, x.rarity, None, x.name, w == x.id and not wn) }}{% endfor %}
+  {% else %}
+    {% for x in copies %}{% set now = x.level ~ '-' ~ x.phase %}{{ thumb('?' ~ base ~ '&w=' ~ x.id ~ '&wn=' ~ now, x.icon, x.rarity, None, x.name, w == x.id and wn == now, False, [t('char.level_short') ~ ' ' ~ x.level ~ (' · R' ~ x.refinement if x.refinement else '')] + ([x.holder] if x.holder else [])) }}{% else %}<p class="muted small">{{ t('calc.no_weapons') }}</p>{% endfor %}
+  {% endif %}
+</div>
 {% endmacro %}
 {% block content %}
 {{ profile_top(profile, 'calculator') }}
 <div class="page-head"><h1>{{ t('calc.title') }}</h1></div>
-<p class="muted small">{{ t('calc.intro') }}</p>
+<p class="muted small">{{ t('calc.intro_weapon' if weapon_mode else 'calc.intro') }}</p>
+<div class="chips calc-modes">
+  <a class="chip {% if not weapon_mode %}active{% endif %}" href="?">{{ t('calc.mode_character') }}</a>
+  <a class="chip {% if weapon_mode %}active{% endif %}" href="?mode=weapon">{{ t('calc.mode_weapon') }}</a>
+</div>
 
+{% if weapon_mode %}
+{% if not weapon %}
+<section class="panel calc-picker">
+  <h2>{{ t('calc.pick_weapon_title') }}</h2>
+  {{ weapon_picker('mode=weapon') }}
+</section>
+{% endif %}
+{% else %}
 <section class="panel calc-picker">
   <div class="section-head">
     <h2>{% if pick == 'all' %}{{ t('calc.all_chars') }}{% else %}{{ t('calc.your_chars') }}{% endif %}</h2>
     <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
-    {% if pick == 'all' %}<a href="?c={{ c|urlencode }}">{{ t('calc.your_chars') }}</a>{% else %}<a href="?pick=all&c={{ c|urlencode }}">{{ t('calc.all_chars') }} →</a>{% endif %}
+    {% if pick == 'all' %}<a href="?c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.your_chars') }}</a>{% else %}<a href="?pick=all&c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.all_chars') }} →</a>{% endif %}
   </div>
   <div class="pick-strip">
     {% if pick == 'all' %}
-      {% for a in catalog %}{% set key = archived.get(a.id) %}{{ thumb('?c=' ~ (key|urlencode if key else 'a:' ~ a.id), a.icon, a.rarity, a.element, a.name, c == (key or 'a:' ~ a.id), a.special) }}{% endfor %}
+      {% for a in catalog %}{% set key = 'traveler' if a.id == 'traveler' else archived.get(a.id) %}{{ thumb('?pick=all&c=' ~ (key|urlencode if key else 'a:' ~ a.id), a.icon, a.rarity, a.element, a.name, c == (key or 'a:' ~ a.id), a.special, None, a.icons) }}{% endfor %}
     {% else %}
       {% for o in owned %}{{ thumb('?c=' ~ o.char_key|urlencode, o.icon, o.rarity, o.element, o.name, c == o.char_key, o.special) }}{% else %}<p class="muted small">{{ t('calc.no_chars') }}</p>{% endfor %}
     {% endif %}
   </div>
 </section>
+{% endif %}
 
-{% if state and result %}
+{% if c == 'traveler' and not weapon_mode %}
+<section class="panel calc-elements">
+  <h2>{{ t('calc.traveler_element') }}</h2>
+  <div class="chips">
+    {% for e in elements %}<a class="chip el-{{ e }}{% if e == el %} active{% endif %}" href="?c=traveler&el={{ e }}{% if pick %}&pick={{ pick }}{% endif %}">{{ t('el.' ~ e) }}{% if e in traveler_entries %} · {{ t('calc.has_entry') }}{% endif %}</a>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if result %}
 {% macro level_slider(name, from_name, label, lv) %}
 {% if lv.stops|length > 1 %}
 <div class="calc-row" data-dual="{{ name }}" data-stops='{{ lv.stops|tojson }}'>
@@ -44,17 +84,20 @@
 {% else %}<p class="muted small">{{ t('calc.level_max') }}</p>{% endif %}
 {% endmacro %}
 <form class="calc" id="calc" method="get" action="/p/{{ profile.uid }}/calculator">
-  <input type="hidden" name="c" value="{{ c }}">
-  {% if weapon %}<input type="hidden" name="w" value="{{ weapon.state.id }}">{% endif %}
+  {% if weapon_mode %}<input type="hidden" name="mode" value="weapon">{% endif %}
+  {% if state %}<input type="hidden" name="c" value="{{ c }}">{% if el %}<input type="hidden" name="el" value="{{ el }}">{% endif %}{% endif %}
+  {% if weapon %}<input type="hidden" name="w" value="{{ weapon.state.id }}">{% if wn %}<input type="hidden" name="wn" value="{{ wn }}">{% endif %}{% endif %}
   <div class="calc-side">
+    {% if state %}
     <div class="panel calc-who el-{{ char_view.element or 'none' }}">
       <div class="calc-head">
         <img class="calc-face r{{ char_view.rarity or 0 }}{% if char_view.special %} special{% endif %}" src="{% if char_view.icon %}/img/{{ char_view.icon }}.png{% else %}{{ placeholder }}{% endif %}" alt="" onerror="this.onerror=null; this.src='{{ placeholder }}'">
         <div>
           <div class="item-name">{{ char_view.name }}</div>
-          <div class="muted small">{% if state.owned %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ levels.stops[levels.now].level }}/{{ levels.stops[levels.now].cap }} · {{ state.talents|join(' / ') }}{% else %}{{ t('calc.not_owned') }}{% endif %}</div>
+          <div class="muted small">{% if state.owned %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ levels.stops[levels.now].level }}/{{ levels.stops[levels.now].cap }}{% if state.talents_known is not defined or state.talents_known %} · {{ state.talents|join(' / ') }}{% endif %}{% else %}{{ t('calc.not_owned') }}{% endif %}</div>
         </div>
       </div>
+      {% if state.traveler and state.owned and not state.talents_known %}<p class="muted small">{{ t('calc.traveler_unknown', element=t('el.' ~ el)) }}</p>{% endif %}
       {{ level_slider('lv', 'lf', t('calc.level'), levels) }}
       {% for label in ('normal', 'skill', 'burst') %}
       {% set i = loop.index0 %}
@@ -62,7 +105,7 @@
         <span class="calc-label">{{ t('talent.' ~ label) }} <output class="calc-out">{{ talents_from[i] }} → {{ talents_goal[i] }}</output></span>
         <div class="dual" style="--now: {{ ((state.talents[i] - 1) / 9 * 100)|round(2) }}%">
           <i style="left: var(--now)" title="{{ t('calc.now') }}"></i>
-    <input type="range" class="lo" min="1" max="10" value="{{ talents_from[i] }}" aria-label="{{ t('talent.' ~ label) }}: {{ t('calc.from') }}">
+          <input type="range" class="lo" min="1" max="10" value="{{ talents_from[i] }}" aria-label="{{ t('talent.' ~ label) }}: {{ t('calc.from') }}">
           <input type="range" class="hi" min="1" max="10" value="{{ talents_goal[i] }}" aria-label="{{ t('talent.' ~ label) }}: {{ t('calc.to') }}">
         </div>
       </div>
@@ -70,6 +113,7 @@
       <input type="hidden" name="tf" value="{{ talents_from|join('-') }}">
       <input type="hidden" name="t" value="{{ talents_goal|join('-') }}">
     </div>
+    {% endif %}
 
     <div class="panel calc-who">
       {% if weapon %}
@@ -77,7 +121,7 @@
         <img class="calc-face r{{ weapon.rarity or 0 }}" src="/img/{{ weapon.icon }}.png" alt="" onerror="this.style.visibility='hidden'">
         <div>
           <div class="item-name">{{ weapon.name }}</div>
-          <div class="muted small">{% if weapon.held %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ weapon.levels.stops[weapon.levels.now].level }}/{{ weapon.levels.stops[weapon.levels.now].cap }}{% else %}{{ t('calc.weapon_new') }}{% endif %}</div>
+          <div class="muted small">{% if weapon.owned %}{{ t('calc.now') }} {{ t('char.level_short') }} {{ weapon.levels.stops[weapon.levels.now].level }}/{{ weapon.levels.stops[weapon.levels.now].cap }}{% else %}{{ t('calc.weapon_new') }}{% endif %}</div>
         </div>
       </div>
       {{ level_slider('wl', 'wf', t('calc.weapon_level'), weapon.levels) }}
@@ -86,13 +130,10 @@
       {% else %}
       <p class="muted small">{{ t('calc.no_weapon') }}</p>
       {% endif %}
-      <details class="calc-weapons">
+      <details class="calc-weapons"{% if wpick and not weapon_mode %} open{% endif %}>
         <summary>{{ t('calc.pick_weapon') }}</summary>
-        <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
-        <div class="pick-strip">
-          {% set keep = 'lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-') %}
-          {% for x in weapons %}{{ thumb('?c=' ~ c|urlencode ~ '&' ~ keep ~ '&w=' ~ x.id, x.icon, x.rarity, None, x.name, weapon and weapon.state.id == x.id) }}{% endfor %}
-        </div>
+        {% if weapon_mode %}{{ weapon_picker('mode=weapon') }}
+        {% else %}{{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}{% endif %}
       </details>
     </div>
     <noscript><button type="submit">{{ t('calc.update') }}</button></noscript>
@@ -118,10 +159,11 @@
   const dual = (row, show, save) => {
     const lo = row.querySelector(".lo"), hi = row.querySelector(".hi");
     const out = row.querySelector("output");
+    const track = row.querySelector(".dual");
     const paint = () => {
       const min = +lo.min, span = +lo.max - min;
-      row.querySelector(".dual").style.setProperty("--a", ((lo.value - min) / span * 100) + "%");
-      row.querySelector(".dual").style.setProperty("--b", ((hi.value - min) / span * 100) + "%");
+      track.style.setProperty("--a", ((lo.value - min) / span * 100) + "%");
+      track.style.setProperty("--b", ((hi.value - min) / span * 100) + "%");
     };
     const move = which => () => {
       if (+lo.value > +hi.value) (which === lo ? hi : lo).value = which.value;
@@ -156,7 +198,7 @@
 </script>
 {% elif error %}
 {% include "calculator_part.html" %}
-{% else %}
+{% elif not c and not weapon_mode %}
 <p class="empty">{{ t('calc.pick') }}</p>
 {% endif %}
 <script>

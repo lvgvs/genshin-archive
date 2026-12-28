@@ -99,6 +99,30 @@ def test_calculator_start_can_move(settings, transport):
         assert "be reached from where" in tc.get(f"/p/{UID}/calculator?c=10000022&{bad}&part=1").text
 
 
+def test_weapon_only_mode(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    weapons = {"format": "GOOD", "version": 2, "weapons": [
+        {"key": "StaffOfHoma", "level": 60, "ascension": 3, "refinement": 2, "location": "", "lock": True}]}
+    upload(tc, weapons, "weapons")
+    assert len(archive.good_weapons(pid)) == 1
+    picker = tc.get(f"/p/{UID}/calculator?mode=weapon").text
+    assert "?mode=weapon&amp;w=13501&amp;wn=60-3" in picker and "Lv. 60 · R2" in picker
+    page = tc.get(f"/p/{UID}/calculator?mode=weapon&w=13501&wn=60-3").text
+    assert "Now Lv. 60/60" in page and 'data-dual="wl"' in page and 'data-jump=' in page
+    assert 'name="c"' not in page
+    every = tc.get(f"/p/{UID}/calculator?mode=weapon&wpick=all").text
+    assert every.count('class="pick') > picker.count('class="pick')
+    fresh = tc.get(f"/p/{UID}/calculator?mode=weapon&w=13501&wf=40-1&wl=90-6&part=1").text
+    assert 'id="calc-result"' in fresh
+
+
+def test_manekin_is_left_out(settings, transport):
+    app, tc, archive, pid = setup(settings, transport)
+    every = tc.get(f"/p/{UID}/calculator?pick=all").text
+    assert "a:10000117" not in every and "a:10000118" not in every and "c=traveler" in every
+    assert "level up for free" in tc.get(f"/p/{UID}/calculator?c=a:10000117").text
+
+
 def test_calculator_says_when_counts_are_unknown(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     blind = tc.get(f"/p/{UID}/calculator?c=10000022&t=6-9-10&lv=90-6&part=1").text

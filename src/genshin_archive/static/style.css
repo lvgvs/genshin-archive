@@ -459,3 +459,14 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .dual input::-webkit-slider-runnable-track { background: none; }
 .dual input::-moz-range-track { background: none; }
 .dual > i { position: absolute; top: 4px; width: 2px; height: 16px; margin-left: -1px; background: var(--muted); opacity: .6; }
+
+/* Calculator: mode switch, Traveler pick (both looks, split diagonally), weapon copy line */
+.calc-modes { margin: .2rem 0 .8rem; }
+.calc-elements .chips { flex-wrap: wrap; }
+.pick .split { position: relative; width: 58px; height: 58px; margin: 0 auto .2rem; }
+.pick .split img { position: absolute; inset: 0; margin: 0; }
+.pick .split img:first-child { clip-path: polygon(0 0, 100% 0, 0 100%); }
+.pick .split img:last-child { clip-path: polygon(100% 0, 100% 100%, 0 100%); }
+.pick .split::after { content: ""; position: absolute; inset: 0; border-radius: 50%;
+  background: linear-gradient(to top right, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px)); }
+.pick small { display: block; font-size: .65rem; color: var(--muted); line-height: 1.25; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

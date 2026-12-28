@@ -17,7 +17,7 @@ from .artifacts import match_artifacts, worn_pieces
 from .enka import server_of
 from .good import export_good as good_export
 from .materials import SECTIONS, family_index, inventory_groups, tier_maxima
-from .planner import PlanError, Planner, find_avatar, find_weapon
+from .planner import PlanError, Planner, find_avatar, find_weapon, free_upgrades
 from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import current_grants
@@ -591,6 +591,9 @@ def create_mcp(archive: Archive, presenter: Presenter) -> MCPServer:
                 if not key and not avatar:
                     raise ArchiveError(f"character_not_found: {character}")
                 state = await planner.character_state(profile["id"], char_key=key, avatar=avatar)
+                if free_upgrades(state["yatta_id"]):
+                    raise ArchiveError("free_upgrades: Manekin and Manekina level up, ascend and raise talents"
+                                       " for free; nothing to calculate")
                 held = state.get("weapon")
                 if target_level is not None or target_talents is not None:
                     level = target_level or state["level"]

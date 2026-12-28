@@ -257,3 +257,26 @@ def test_reset_needs_confirmation_and_clears_archive(settings, transport):
         assert "Profiles: 0" in tc.get("/settings/reset").text
         tc.post("/profiles", data={"uid": UID})  # works again after reset
         assert len(archive.list_profiles()) == 1
+
+
+def test_traveler_calculator_shares_level_but_not_talents(settings, transport, upstream):
+    from genshin_archive.planner import Planner
+
+    async def scenario():
+        archive, presenter, client = await two_elements(settings, transport, upstream)
+        pid = archive.require_profile(UID)["id"]
+        planner = Planner(archive, presenter)
+        seen = []
+
+        async def info(kind, yatta_id):
+            seen.append(yatta_id)
+            return {"promote": [{"cap": c} for c in (20, 40, 50, 60, 70, 80, 90)], "rarity": 5}
+        planner._info = info
+        dendro = await planner.traveler_state(pid, "dendro")
+        anemo = await planner.traveler_state(pid, "anemo")
+        hydro = await planner.traveler_state(pid, "hydro")
+        assert dendro["talents_known"] and anemo["talents_known"] and not hydro["talents_known"]
+        assert hydro["talents"] == [1, 1, 1] and hydro["level"] == dendro["level"] == anemo["level"]
+        assert hydro["yatta_id"] == "10000005-hydro" and hydro["char_key"] is None
+        assert "10000005-hydro" in seen
+    asyncio.run(scenario())

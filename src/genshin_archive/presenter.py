@@ -254,6 +254,7 @@ class Presenter:
             "element": element_key(info.element, raw),
             # The player picks this character's element and no entry reports it: shown as "?".
             "element_unknown": not element_key(info.element, raw),
+            "free_upgrades": str(data["avatar_id"]) in MANNEQUIN_IDS,
             "rarity": info.rarity,
             "level": data.get("level"),
             "ascension": data.get("ascension"),

@@ -20,12 +20,12 @@ from . import __version__
 from .artifacts import match_artifacts, same_artifact, worn_pieces
 from .auth import COOKIE, SESSION_DAYS, WARN_AT, credentials_ok, make_session, minutes, safe_next, session_ok
 from .backup import MAX_UPLOAD, BackupError, archive_counts, create_backup, reset_archive, restore_backup, tmp_dir
-from .enka import server_of
+from .enka import TRAVELER_AVATARS, server_of
 from .good import MAX_GOOD_BYTES, GoodImportError, export_good, parse_good_artifacts, parse_good_materials, parse_good_weapons
 from .i18n import LANGS, pick_lang, translate
 from .materials import SECTIONS, inventory_groups
 from .meta import MORA_ICON
-from .planner import PlanError, Planner, avatar_catalog
+from .planner import TRAVELER_ELEMENTS, PlanError, Planner, avatar_catalog, free_upgrades
 from .presenter import Presenter, element_key
 from .service import Archive, ArchiveError
 from .tokens import TokenError
@@ -345,33 +345,102 @@ def talent_range(now: list[int], start: str, goal: str) -> tuple[list[int], list
     return lo, hi
 
 
+def weapon_copies(presenter: Presenter, archive: Archive, profile_id: int, lang: str) -> list[dict[str, Any]]:
+    """Weapons you own, one entry per copy: from the GOOD import, else what the characters hold."""
+    meta = presenter.meta
+    items = archive.list_characters(profile_id)
+    good = archive.good_weapons(profile_id)
+    raw: list[tuple[str, int, int | None, int | None, str | None]] = []
+    if good:
+        names = presenter.good_names(items, lang)
+        for w in good:
+            raw.append((str(w["weapon_id"]), w["level"], w.get("ascension"), w.get("refinement"),
+                        presenter.good_holder(names, w.get("location"))[0]))
+    else:
+        for item in items:
+            weapon = item["data"].get("weapon") or {}
+            if item.get("traveler_active") is not False and weapon.get("id"):
+                raw.append((str(weapon["id"]), weapon.get("level") or 1, weapon.get("ascension"),
+                            weapon.get("refinement"), presenter.char_name(item["data"], lang)[0]))
+    copies = []
+    for wid, level, phase, refinement, holder in raw:
+        info = meta.weapon_info(wid) or {}
+        if phase is None:
+            phase = next((p for p, cap in enumerate((20, 40, 50, 60, 70, 80, 90)) if cap >= level), 6)
+        copies.append({"id": wid, "name": meta.weapon_name(wid, None, lang).text or f"#{wid}", "icon": info.get("icon"),
+                       "rarity": info.get("rarity"), "type": info.get("type"), "level": level, "phase": phase,
+                       "refinement": refinement, "holder": holder})
+    copies.sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold(), -x["level"]))
+    return copies
+
+
+def calc_characters(presenter: Presenter, archive: Archive, profile_id: int, lang: str) -> list[dict[str, Any]]:
+    """Archived characters for the picker: one Traveler for every element, no Manekin or Manekina (they
+    level up for free)."""
+    items = archive.list_characters(profile_id)
+    result, travelers = [], []
+    for item in items:
+        if free_upgrades(item["data"]["avatar_id"]):
+            continue
+        if str(item["data"]["avatar_id"]) in TRAVELER_AVATARS:
+            travelers.append(item)
+            continue
+        result.append(presenter.card(item, lang) | {"char_key": item["char_key"]})
+    if travelers:
+        newest = max(travelers, key=lambda c: c["fetched_at"])
+        card = presenter.card(newest, lang)
+        result.append(card | {"char_key": "traveler", "name": translate(lang, "calc.traveler"), "element": None})
+    result.sort(key=lambda x: (-(x.get("rarity") or 0), x["name"].casefold()))
+    return result
+
+
 @router.get("/p/{uid}/calculator", response_class=HTMLResponse)
-async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", lv: str = "", t: str = "",
-                          wl: str = "", lf: str = "", tf: str = "", wf: str = "", pick: str = "",
-                          part: str = "") -> HTMLResponse:
-    """Upgrade costs of one character and its weapon. `c` is an archived character key or `a:<Project Amber
-    ID>` for one not in the archive; `w` a weapon ID. Targets: `lv`/`wl` as level-phase, `t` as 3 talents;
-    `lf`/`wf`/`tf` the same for where to start, by default where the character and weapon are now."""
+async def calculator_page(request: Request, uid: str, c: str = "", el: str = "", w: str = "", wn: str = "",
+                          lv: str = "", t: str = "", wl: str = "", lf: str = "", tf: str = "", wf: str = "",
+                          mode: str = "", pick: str = "", wpick: str = "", part: str = "") -> HTMLResponse:
+    """Upgrade costs of a character and its weapon, or of a weapon alone.
+
+    `c` is an archived character key, `a:<Project Amber ID>` for one not in the archive or `traveler` with
+    `el` for its element. `w` is a weapon ID and `wn` the level-phase a copy of it is at now. Targets: `lv`/`wl`
+    as level-phase, `t` as 3 talents; `lf`/`wf`/`tf` the same for where to start, by default where the
+    character and weapon are now. `mode=weapon` picks a weapon without a character."""
     profile = profile_or_404(request, uid)
     presenter, lang, archive = presenter_of(request), lang_of(request), archive_of(request)
     meta = presenter.meta
     planner = Planner(archive, presenter)
-    owned_chars = [presenter.card(c_, lang) | {"char_key": c_["char_key"]} for c_ in archive.list_characters(profile["id"])
-                   if c_.get("traveler_active") is not False]
-    owned_chars.sort(key=lambda x: (-(x.get("rarity") or 0), x["name"].casefold()))
+    owned_chars = calc_characters(presenter, archive, profile["id"], lang)
     # Project Amber ID -> archive key, so a pick from "All characters" opens an archived character's state.
     archived = {meta.avatar_yatta_id(x["data"]["avatar_id"], x["data"].get("depot")): x["char_key"]
                 for x in archive.list_characters(profile["id"]) if x.get("traveler_active") is not False}
     if c.startswith("a:") and c[2:] in archived:
         c = archived[c[2:]]
-    ctx: dict[str, Any] = {"archived": archived, "profile": profile, "section": "calculator", "owned": owned_chars, "pick": pick,
-                           "c": c, "w": w, "state": None, "weapon": None, "result": None, "error": None}
-    if pick == "all":
+    if c.startswith("a:10000005") or c.startswith("a:10000007") or c == "a:traveler":
+        c = "traveler"
+    weapon_mode = mode == "weapon" or (not c and bool(w))
+    ctx: dict[str, Any] = {"archived": archived, "profile": profile, "section": "calculator", "owned": owned_chars,
+                           "pick": pick, "wpick": wpick, "weapon_mode": weapon_mode, "c": c, "el": el, "w": w, "wn": wn,
+                           "state": None, "weapon": None, "result": None, "error": None,
+                           "elements": TRAVELER_ELEMENTS}
+    if pick == "all" and not weapon_mode:
         ctx["catalog"] = avatar_catalog(meta, lang)
         prefetch(request, [a["icon"] for a in ctx["catalog"]])
     try:
-        if c:
-            if c.startswith("a:"):
+        state = None
+        if c and not weapon_mode:
+            if c == "traveler":
+                travelers = planner.travelers(profile["id"])
+                ctx["traveler_entries"] = {meta.avatar_yatta_id(x["data"]["avatar_id"], x["data"].get("depot"))
+                                           .split("-")[-1] for x in travelers}
+                newest = max(travelers, key=lambda x: x["fetched_at"]) if travelers else None
+                icon = presenter.card(newest, lang)["icon"] if newest else "UI_AvatarIcon_PlayerGirl"
+                if el:
+                    state = await planner.traveler_state(profile["id"], el)
+                ctx["char_view"] = {"name": translate(lang, "calc.traveler") + (f" ({translate(lang, 'el.' + el)})"
+                                                                                if el else ""),
+                                    "icon": icon, "rarity": 5, "element": el or None, "special": False}
+            elif c.startswith("a:"):
+                if free_upgrades(c[2:]):
+                    raise PlanError("free_upgrades")
                 state = await planner.character_state(profile["id"], avatar=c[2:])
                 found = next((a for a in avatar_catalog(meta, lang) if a["id"] == c[2:]), None)
                 if not found:
@@ -379,8 +448,14 @@ async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", 
                 ctx["char_view"] = {"name": found["name"], "icon": found["icon"], "rarity": found["rarity"],
                                     "element": found["element"], "special": found["special"]}
             else:
+                item = planner.owned_character(profile["id"], c)
+                if item and free_upgrades(item["data"]["avatar_id"]):
+                    raise PlanError("free_upgrades")
                 state = await planner.character_state(profile["id"], char_key=c)
-                ctx["char_view"] = next(x for x in owned_chars if x["char_key"] == c)
+                ctx["char_view"] = next((x for x in owned_chars if x["char_key"] == c), None) or presenter.card(item, lang)
+        parts = []
+        weapon_type = None
+        if state:
             ctx["state"] = state
             levels = level_range(state, "avatar", lf, lv)
             ctx["levels"] = levels
@@ -388,32 +463,41 @@ async def calculator_page(request: Request, uid: str, c: str = "", w: str = "", 
             ctx["talents_from"], ctx["talents_goal"] = talents_from, talents_goal
             start = {**state, "level": levels["from"]["level"], "phase": levels["from"]["phase"],
                      "talents": talents_from}
-            parts = [planner.cost(start, "avatar", levels["to"]["level"], levels["to"]["phase"], talents_goal)]
-            weapon_id = w or ((state.get("weapon") or {}).get("id") if state["owned"] else "")
-            wstate = None
-            if weapon_id:
-                held = state.get("weapon") or {}
-                same = str(held.get("id")) == str(weapon_id)
-                try:
-                    wstate = await planner.weapon_state(str(weapon_id), held.get("level") if same else None,
-                                                        held.get("ascension") if same else None)
-                except PlanError:
-                    ctx["weapon_error"] = True
-            if wstate:
-                wlevels = level_range(wstate, "weapon", wf, wl)
-                winfo = meta.weapon_info(weapon_id) or {}
-                ctx["weapon"] = {"state": wstate, "levels": wlevels, "held": same,
-                                 "name": meta.weapon_name(weapon_id, None, lang).text or f"#{weapon_id}",
-                                 "icon": winfo.get("icon"), "rarity": wstate["rarity"]}
-                wstart = {**wstate, "level": wlevels["from"]["level"], "phase": wlevels["from"]["phase"]}
-                parts.append(planner.cost(wstart, "weapon", wlevels["to"]["level"], wlevels["to"]["phase"]))
+            parts.append(planner.cost(start, "avatar", levels["to"]["level"], levels["to"]["phase"], talents_goal))
             if state["owned"]:
                 weapon_type = meta.character(state["avatar_id"], state["depot"]).weapon_type
             else:
                 weapon_type = (meta.yatta.get(("en", "avatar"), {}).get(state["yatta_id"]) or {}).get("weaponType")
-            ctx["weapons"] = [x for x in meta.weapon_catalog(lang)
-                              if (x["rarity"] or 0) >= 3 and (not weapon_type or x["type"] == weapon_type)]
-            ctx["weapons"].sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold()))
+        held = (state or {}).get("weapon") or {}
+        weapon_id = w or (str(held.get("id")) if state and state["owned"] and held.get("id") else "")
+        if weapon_id and (state or weapon_mode):
+            now = _pair(wn, 2)
+            same = not now and bool(held) and str(held.get("id")) == str(weapon_id)
+            start_level, start_phase = (now if now else
+                                        (held.get("level"), held.get("ascension")) if same else (None, None))
+            try:
+                wstate = await planner.weapon_state(str(weapon_id), start_level, start_phase)
+            except PlanError:
+                wstate = None
+                ctx["weapon_error"] = True
+            if wstate:
+                wlevels = level_range(wstate, "weapon", wf, wl)
+                winfo = meta.weapon_info(weapon_id) or {}
+                ctx["weapon"] = {"state": wstate, "levels": wlevels, "owned": bool(now) or same,
+                                 "name": meta.weapon_name(weapon_id, None, lang).text or f"#{weapon_id}",
+                                 "icon": winfo.get("icon"), "rarity": wstate["rarity"]}
+                wstart = {**wstate, "level": wlevels["from"]["level"], "phase": wlevels["from"]["phase"]}
+                parts.append(planner.cost(wstart, "weapon", wlevels["to"]["level"], wlevels["to"]["phase"]))
+        if state or weapon_mode:
+            copies = weapon_copies(presenter, archive, profile["id"], lang)
+            every = [x for x in meta.weapon_catalog(lang) if (x["rarity"] or 0) >= 3]
+            if weapon_type:
+                copies = [x for x in copies if x["type"] == weapon_type]
+                every = [x for x in every if x["type"] == weapon_type]
+            every.sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold()))
+            ctx["copies"], ctx["weapons"] = copies, every
+            prefetch(request, [x["icon"] for x in (every if wpick == "all" else copies)])
+        if parts:
             ctx["result"] = planner.rows(profile["id"], parts, lang)
             prefetch(request, [r["icon"] for r in ctx["result"]["rows"]] + [MORA_ICON])
     except PlanError as exc:
