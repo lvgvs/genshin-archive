@@ -79,7 +79,8 @@ def test_hoyolab_link_in_both_languages(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     for lang, rest in (("en", "</a> in your browser"), ("tr", "</a>&#39;u aç")):
         tc.get(f"/lang/{lang}")
-        assert f'<a href="https://www.hoyolab.com" target="_blank" rel="noopener">www.hoyolab.com{rest}' in tc.get("/hoyolab").text
+        page = tc.get("/hoyolab").text
+        assert f'<a href="https://www.hoyolab.com" target="_blank" rel="noopener">www.hoyolab.com{rest}' in page
 
 
 def test_calculator_says_when_counts_are_unknown(settings, transport):
