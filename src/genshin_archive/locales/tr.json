@@ -477,7 +477,7 @@
   "calc.some_unknown": "{n} eşya bilinmiyor",
   "calc.from": "başlangıç",
   "calc.to": "hedef",
-  "calc.mode_character": "Karakter",
+  "calc.mode_character": "Karakter + silah",
   "calc.mode_weapon": "Sadece silah",
   "calc.pick_weapon_title": "Silah seç",
   "calc.your_weapons": "Silahların",
@@ -488,5 +488,6 @@
   "calc.has_entry": "arşivde",
   "calc.traveler_unknown": "Arşivinde {element} Gezgin yok. Seviye ve silah diğer Gezgin kaydından geliyor, yetenekler 1'den başlıyor.",
   "calc_err.free_upgrades": "Manekin ve Manekina ücretsiz yükseliyor, hesaplanacak bir şey yok.",
-  "calc.intro_weapon": "Bir silah seç. Silahların listesinden seçtiğin kopya şu anki seviyesinden, Bütün silahlar listesinden seçtiğin silah 1. seviyeden başlar. Başlangıcı ve hedefi tutamaçları sürükleyerek değiştirebilirsin."
+  "calc.intro_weapon": "Bir silah seç. Silahların listesinden seçtiğin kopya şu anki seviyesinden, Bütün silahlar listesinden seçtiğin silah 1. seviyeden başlar. Başlangıcı ve hedefi tutamaçları sürükleyerek değiştirebilirsin.",
+  "calc.pick_char_title": "Karakter seç"
 }

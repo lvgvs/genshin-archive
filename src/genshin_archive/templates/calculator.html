@@ -43,10 +43,13 @@
 {% endif %}
 {% else %}
 <section class="panel calc-picker">
+  <h2>{{ t('calc.pick_char_title') }}</h2>
   <div class="section-head">
-    <h2>{% if pick == 'all' %}{{ t('calc.all_chars') }}{% else %}{{ t('calc.your_chars') }}{% endif %}</h2>
+    <div class="chips">
+      <a class="chip {% if pick != 'all' %}active{% endif %}" href="?c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.your_chars') }}</a>
+      <a class="chip {% if pick == 'all' %}active{% endif %}" href="?pick=all&c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.all_chars') }}</a>
+    </div>
     <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
-    {% if pick == 'all' %}<a href="?c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.your_chars') }}</a>{% else %}<a href="?pick=all&c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.all_chars') }} →</a>{% endif %}
   </div>
   <div class="pick-strip">
     {% if pick == 'all' %}

@@ -477,7 +477,7 @@
   "calc.some_unknown": "Items unknown: {n}",
   "calc.from": "start",
   "calc.to": "target",
-  "calc.mode_character": "Character",
+  "calc.mode_character": "Character + weapon",
   "calc.mode_weapon": "Weapon only",
   "calc.pick_weapon_title": "Pick a weapon",
   "calc.your_weapons": "Your weapons",
@@ -488,5 +488,6 @@
   "calc.has_entry": "in archive",
   "calc.traveler_unknown": "No {element} Traveler in your archive. Level and weapon come from your other Traveler; talents start at 1.",
   "calc_err.free_upgrades": "Manekin and Manekina level up for free, so there is nothing to calculate.",
-  "calc.intro_weapon": "Pick a weapon. Your weapons start where each copy is now; from All weapons a weapon starts at level 1. Drag either handle to change where you start or stop."
+  "calc.intro_weapon": "Pick a weapon. Your weapons start where each copy is now; from All weapons a weapon starts at level 1. Drag either handle to change where you start or stop.",
+  "calc.pick_char_title": "Pick a character"
 }
