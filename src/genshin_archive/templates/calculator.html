@@ -115,6 +115,7 @@
     </div>
     {% endif %}
 
+    {% if weapon or weapon_error %}
     <div class="panel calc-who">
       {% if weapon %}
       <div class="calc-head">
@@ -126,12 +127,11 @@
         </div>
       </div>
       {{ level_slider('wl', 'wf', t('calc.weapon_level'), weapon.levels) }}
-      {% elif weapon_error %}
-      <p class="muted small">{{ t('calc_err.costs_unavailable') }}</p>
       {% else %}
-      <p class="muted small">{{ t('calc.no_weapon') }}</p>
+      <p class="muted small">{{ t('calc_err.costs_unavailable') }}</p>
       {% endif %}
     </div>
+    {% endif %}
     <noscript><button type="submit">{{ t('calc.update') }}</button></noscript>
   </div>
   {% include "calculator_part.html" %}

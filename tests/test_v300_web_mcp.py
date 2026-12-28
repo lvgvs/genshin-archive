@@ -86,7 +86,7 @@ def test_hoyolab_link_in_both_languages(settings, transport):
 def test_all_characters_pick_uses_the_archived_state(settings, transport):
     app, tc, archive, pid = setup(settings, transport)
     page = tc.get(f"/p/{UID}/calculator?c=a:10000046").text
-    assert "Not in your archive" not in page and "Now Lv. 90" in page and "No weapon picked" not in page
+    assert "Not in your archive" not in page and "Now Lv. 90" in page and 'data-dual="wl"' in page
 
 
 def test_calculator_start_can_move(settings, transport):
@@ -133,6 +133,7 @@ def test_clear_buttons_sit_on_the_cards(settings, transport):
     clear_weapon = page.split("Clear Weapon")[0].rsplit('href="', 1)[1].split('"')[0].replace("&amp;", "&")
     bare = tc.get(f"/p/{UID}/calculator{clear_weapon}").text
     assert "w=none" in clear_weapon and 'name="w" value="none"' in bare and 'data-dual="wl"' not in bare
+    assert bare.count('class="panel calc-who') == 1  # no empty weapon card
     clear_char = page.split("Clear Character")[0].rsplit('href="', 1)[1].split('"')[0].replace("&amp;", "&")
     alone = tc.get(f"/p/{UID}/calculator{clear_char}").text
     assert 'name="c"' not in alone and 'data-dual="wl"' in alone and "Now Lv." in alone
