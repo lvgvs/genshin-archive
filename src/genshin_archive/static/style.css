@@ -458,8 +458,7 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 .dual input::-moz-range-track { background: none; }
 .dual > i { position: absolute; top: 4px; width: 2px; height: 16px; margin-left: -1px; background: var(--muted); opacity: .6; }
 
-/* Calculator: mode switch, Traveler pick (both looks, split diagonally), weapon copy line */
-.calc-modes { margin: .2rem 0 .8rem; }
+/* Calculator: Traveler pick (both looks, split diagonally), weapon copy line */
 .calc-elements .chips { flex-wrap: wrap; }
 .pick .split { position: relative; width: 58px; height: 58px; margin: 0 auto .2rem; }
 .pick .split img { position: absolute; inset: 0; margin: 0; }
@@ -472,7 +471,7 @@ a.stat-panel:hover { text-decoration: none; border-color: var(--gold); }
 /* Who holds a weapon: a small portrait on the weapon's circle (calculator) or before the name (Weapons page) */
 .pick { position: relative; }
 .pick img.pick-face { position: absolute; top: -4px; left: 42px; width: 24px; height: 24px; margin: 0;
-  border-radius: 50%; border: 2px solid var(--panel); background: var(--bg2); outline: none; z-index: 1; }
+  border-radius: 50%; border: 2px solid var(--muted); background: var(--bg2); outline: none; z-index: 1; }
 .pick img.pick-face.r5 { background: linear-gradient(160deg, #a5743a, #5a3d24); }
 .pick img.pick-face.r4 { background: linear-gradient(160deg, #7a5fae, #3d3164); }
 .pick img.pick-face.special { background: linear-gradient(160deg, #b8504a, #5c2329); }

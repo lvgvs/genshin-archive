@@ -398,13 +398,13 @@ def calc_characters(presenter: Presenter, archive: Archive, profile_id: int, lan
 @router.get("/p/{uid}/calculator", response_class=HTMLResponse)
 async def calculator_page(request: Request, uid: str, c: str = "", el: str = "", w: str = "", wn: str = "",
                           lv: str = "", t: str = "", wl: str = "", lf: str = "", tf: str = "", wf: str = "",
-                          mode: str = "", pick: str = "", wpick: str = "", part: str = "") -> HTMLResponse:
+                          pick: str = "", wpick: str = "", part: str = "") -> HTMLResponse:
     """Upgrade costs of a character and its weapon, or of a weapon alone.
 
     `c` is an archived character key, `a:<Project Amber ID>` for one not in the archive or `traveler` with
     `el` for its element. `w` is a weapon ID and `wn` the level-phase a copy of it is at now. Targets: `lv`/`wl`
     as level-phase, `t` as 3 talents; `lf`/`wf`/`tf` the same for where to start, by default where the
-    character and weapon are now. `mode=weapon` picks a weapon without a character."""
+    character and weapon are now. A weapon can be picked without a character."""
     profile = profile_or_404(request, uid)
     presenter, lang, archive = presenter_of(request), lang_of(request), archive_of(request)
     meta = presenter.meta
@@ -417,12 +417,12 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
         c = archived[c[2:]]
     if c.startswith("a:10000005") or c.startswith("a:10000007") or c == "a:traveler":
         c = "traveler"
-    weapon_mode = mode == "weapon" or (not c and bool(w))
+    weapon_mode = not c and bool(w)  # a weapon on its own
     ctx: dict[str, Any] = {"archived": archived, "profile": profile, "section": "calculator", "owned": owned_chars,
                            "pick": pick, "wpick": wpick, "weapon_mode": weapon_mode, "c": c, "el": el, "w": w, "wn": wn,
                            "state": None, "weapon": None, "result": None, "error": None,
-                           "elements": TRAVELER_ELEMENTS}
-    if pick == "all" and not weapon_mode:
+                           "elements": TRAVELER_ELEMENTS, "copies": [], "weapons": []}
+    if pick == "all":
         ctx["catalog"] = avatar_catalog(meta, lang)
         prefetch(request, [a["icon"] for a in ctx["catalog"]])
     try:
@@ -486,22 +486,22 @@ async def calculator_page(request: Request, uid: str, c: str = "", el: str = "",
             if wstate:
                 wlevels = level_range(wstate, "weapon", wf, wl)
                 winfo = meta.weapon_info(weapon_id) or {}
-                if same:  # keep the held copy's start when the sliders reload the page
-                    ctx["wn"] = f"{wstate['level']}-{wstate['phase']}"
+                if same:  # keep the held copy's start when the sliders reload the page, and mark it in the list
+                    ctx["w"], ctx["wn"] = str(weapon_id), f"{wstate['level']}-{wstate['phase']}"
                 ctx["weapon"] = {"state": wstate, "levels": wlevels, "owned": bool(now) or same,
                                  "name": meta.weapon_name(weapon_id, None, lang).text or f"#{weapon_id}",
                                  "icon": winfo.get("icon"), "rarity": wstate["rarity"]}
                 wstart = {**wstate, "level": wlevels["from"]["level"], "phase": wlevels["from"]["phase"]}
                 parts.append(planner.cost(wstart, "weapon", wlevels["to"]["level"], wlevels["to"]["phase"]))
-        if state or weapon_mode:
-            copies = weapon_copies(presenter, archive, profile["id"], lang)
-            every = [x for x in meta.weapon_catalog(lang) if (x["rarity"] or 0) >= 3]
-            if weapon_type:
-                copies = [x for x in copies if x["type"] == weapon_type]
-                every = [x for x in every if x["type"] == weapon_type]
-            every.sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold()))
-            ctx["copies"], ctx["weapons"] = copies, every
-            prefetch(request, [x["icon"] for x in (every if wpick == "all" else copies)])
+        # The weapon list is always there; with a character picked, only its weapon type.
+        copies = weapon_copies(presenter, archive, profile["id"], lang)
+        every = [x for x in meta.weapon_catalog(lang) if (x["rarity"] or 0) >= 3]
+        if weapon_type:
+            copies = [x for x in copies if x["type"] == weapon_type]
+            every = [x for x in every if x["type"] == weapon_type]
+        every.sort(key=lambda x: (-(x["rarity"] or 0), x["name"].casefold()))
+        ctx["copies"], ctx["weapons"] = copies, every
+        prefetch(request, [x["icon"] for x in (every if wpick == "all" else copies)])
         if parts:
             ctx["result"] = planner.rows(profile["id"], parts, lang)
             prefetch(request, [r["icon"] for r in ctx["result"]["rows"]] + [MORA_ICON])

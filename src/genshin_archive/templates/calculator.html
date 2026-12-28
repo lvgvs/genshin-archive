@@ -29,24 +29,15 @@
 {% block content %}
 {{ profile_top(profile, 'calculator') }}
 <div class="page-head"><h1>{{ t('calc.title') }}</h1></div>
-<p class="muted small">{{ t('calc.intro_weapon' if weapon_mode else 'calc.intro') }}</p>
-<div class="chips calc-modes">
-  <a class="chip {% if not weapon_mode %}active{% endif %}" href="?">{{ t('calc.mode_character') }}</a>
-  <a class="chip {% if weapon_mode %}active{% endif %}" href="?mode=weapon">{{ t('calc.mode_weapon') }}</a>
-</div>
+<p class="muted small">{{ t('calc.intro') }}</p>
 
-{% if weapon_mode %}
-<section class="panel calc-picker">
-  <h2>{{ t('calc.pick_weapon_title') }}</h2>
-  {{ weapon_picker('mode=weapon') }}
-</section>
-{% else %}
 <section class="panel calc-picker">
   <h2>{{ t('calc.pick_char_title') }}</h2>
   <div class="section-head">
     <div class="chips">
       <a class="chip {% if pick != 'all' %}active{% endif %}" href="?c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.your_chars') }}</a>
       <a class="chip {% if pick == 'all' %}active{% endif %}" href="?pick=all&c={{ c|urlencode }}{% if el %}&el={{ el }}{% endif %}">{{ t('calc.all_chars') }}</a>
+      {% if c %}<a class="chip" href="?{% if pick %}pick={{ pick }}{% endif %}">✕ {{ t('calc.clear_char') }}</a>{% endif %}
     </div>
     <input type="search" class="pick-filter" placeholder="{{ t('calc.filter') }}" aria-label="{{ t('calc.filter') }}">
   </div>
@@ -58,9 +49,8 @@
     {% endif %}
   </div>
 </section>
-{% endif %}
 
-{% if c == 'traveler' and not weapon_mode %}
+{% if c == 'traveler' %}
 <section class="panel calc-elements">
   <h2>{{ t('calc.traveler_element') }}</h2>
   <div class="chips">
@@ -69,10 +59,11 @@
 </section>
 {% endif %}
 
-{% if state and levels and not weapon_mode %}
+{% if not c or (state and levels) %}
 <section class="panel calc-picker">
   <h2>{{ t('calc.pick_weapon_title') }}</h2>
-  {{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ ('&pick=' ~ pick if pick else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}
+  {% if state %}{{ weapon_picker('c=' ~ c|urlencode ~ ('&el=' ~ el if el else '') ~ ('&pick=' ~ pick if pick else '') ~ '&lf=' ~ levels.from.level ~ '-' ~ levels.from.phase ~ '&lv=' ~ levels.to.level ~ '-' ~ levels.to.phase ~ '&tf=' ~ talents_from|join('-') ~ '&t=' ~ talents_goal|join('-')) }}
+  {% else %}{{ weapon_picker('pick=' ~ pick) }}{% endif %}
 </section>
 {% endif %}
 
@@ -93,7 +84,6 @@
 {% else %}<p class="muted small">{{ t('calc.level_max') }}</p>{% endif %}
 {% endmacro %}
 <form class="calc" id="calc" method="get" action="/p/{{ profile.uid }}/calculator">
-  {% if weapon_mode %}<input type="hidden" name="mode" value="weapon">{% endif %}
   {% if state %}<input type="hidden" name="c" value="{{ c }}">{% if el %}<input type="hidden" name="el" value="{{ el }}">{% endif %}{% endif %}
   {% if weapon %}<input type="hidden" name="w" value="{{ weapon.state.id }}">{% if wn %}<input type="hidden" name="wn" value="{{ wn }}">{% endif %}{% endif %}
   <div class="calc-side">
@@ -202,7 +192,7 @@
 </script>
 {% elif error %}
 {% include "calculator_part.html" %}
-{% elif not c and not weapon_mode %}
+{% elif not c and not w %}
 <p class="empty">{{ t('calc.pick') }}</p>
 {% endif %}
 <script>

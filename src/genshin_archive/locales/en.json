@@ -445,7 +445,7 @@
   "inv.type_fixed": "Level-up items",
   "inv.type_localSpecialty": "Local specialties",
   "calc.title": "Calculator",
-  "calc.intro": "Pick a character. On each slider the hollow handle is where you start, the character's current state by default, and the filled one the target. The list shows what you have and what you need. Items that crafting lower tiers can't cover turn red.",
+  "calc.intro": "Pick a character, a weapon or both. On each slider the hollow handle is where you start, the current state by default, and the filled one the target. A weapon from All Weapons starts from scratch. The list shows what you have and what you need. Items that crafting lower tiers can't cover turn red.",
   "calc.your_chars": "Your Characters",
   "calc.all_chars": "All Characters",
   "calc.filter": "Filter",
@@ -458,7 +458,7 @@
   "calc.weapon_new": "From level 1",
   "calc.no_weapon": "No weapon picked.",
   "calc.update": "Calculate",
-  "calc.pick": "Pick a character to start.",
+  "calc.pick": "Pick a character or a weapon to start.",
   "calc.mora": "Mora needed",
   "calc.short": "Items short: {n}",
   "calc.enough": "You have everything",
@@ -476,8 +476,6 @@
   "calc.some_unknown": "Items unknown: {n}",
   "calc.from": "start",
   "calc.to": "target",
-  "calc.mode_character": "Character + Weapon",
-  "calc.mode_weapon": "Weapon Only",
   "calc.pick_weapon_title": "Pick a Weapon",
   "calc.your_weapons": "Your Weapons",
   "calc.all_weapons": "All Weapons",
@@ -487,6 +485,6 @@
   "calc.has_entry": "in archive",
   "calc.traveler_unknown": "No {element} Traveler in your archive. Level and weapon come from your other Traveler; talents start at 1.",
   "calc_err.free_upgrades": "Manekin and Manekina level up for free, so there is nothing to calculate.",
-  "calc.intro_weapon": "Pick a weapon. A copy from Your Weapons starts where it is now; a weapon from All Weapons starts from scratch, as if you didn't have one. Drag either handle to change where you start or stop.",
-  "calc.pick_char_title": "Pick a Character"
+  "calc.pick_char_title": "Pick a Character",
+  "calc.clear_char": "Clear character"
 }

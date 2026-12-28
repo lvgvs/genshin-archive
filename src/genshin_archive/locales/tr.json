@@ -445,7 +445,7 @@
   "inv.type_fixed": "Seviye eşyaları",
   "inv.type_localSpecialty": "Bölge ürünleri",
   "calc.title": "Hesaplayıcı",
-  "calc.intro": "Bir karakter seç. Her kaydırıcıda boş tutamaç başlangıcı, dolu tutamaç hedefi gösterir. Başlangıç, karakterin şu anki durumudur. Liste sendeki ve gereken miktarı gösterir. Alt kademeleri üretsen bile yetmeyen malzemeler kırmızı görünür.",
+  "calc.intro": "Bir karakter, bir silah ya da ikisini birden seç. Her kaydırıcıda boş tutamaç başlangıcı, dolu tutamaç hedefi gösterir. Başlangıç, şu anki durumdur. Bütün Silahlar listesinden seçtiğin silah sıfırdan başlar. Liste sendeki ve gereken miktarı gösterir. Alt kademeleri üretsen bile yetmeyen malzemeler kırmızı görünür.",
   "calc.your_chars": "Karakterlerin",
   "calc.all_chars": "Bütün Karakterler",
   "calc.filter": "Süz",
@@ -458,7 +458,7 @@
   "calc.weapon_new": "1. seviyeden",
   "calc.no_weapon": "Silah seçilmedi.",
   "calc.update": "Hesapla",
-  "calc.pick": "Başlamak için bir karakter seç.",
+  "calc.pick": "Başlamak için bir karakter ya da silah seç.",
   "calc.mora": "Gereken Mora",
   "calc.short": "{n} eşya eksik",
   "calc.enough": "Hepsi sende var",
@@ -476,8 +476,6 @@
   "calc.some_unknown": "{n} eşya bilinmiyor",
   "calc.from": "başlangıç",
   "calc.to": "hedef",
-  "calc.mode_character": "Karakter + Silah",
-  "calc.mode_weapon": "Sadece Silah",
   "calc.pick_weapon_title": "Silah Seç",
   "calc.your_weapons": "Silahların",
   "calc.all_weapons": "Bütün Silahlar",
@@ -487,6 +485,6 @@
   "calc.has_entry": "arşivde",
   "calc.traveler_unknown": "Arşivinde {element} Gezgin yok. Seviye ve silah diğer Gezgin kaydından geliyor, yetenekler 1'den başlıyor.",
   "calc_err.free_upgrades": "Manekin ve Manekina ücretsiz yükseliyor, hesaplanacak bir şey yok.",
-  "calc.intro_weapon": "Bir silah seç. Silahların listesinden seçtiğin kopya şu anki seviyesinden başlar. Bütün Silahlar listesinden seçtiğin silah, elinde hiç yokmuş gibi sıfırdan başlar. Başlangıcı ve hedefi tutamaçları sürükleyerek değiştirebilirsin.",
-  "calc.pick_char_title": "Karakter Seç"
+  "calc.pick_char_title": "Karakter Seç",
+  "calc.clear_char": "Karakteri kaldır"
 }
